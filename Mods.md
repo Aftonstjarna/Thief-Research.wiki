@@ -40,10 +40,10 @@ Dark Project Remastered*.
 ## 3. Proton config paths & `user.bnd` bindings
 
 Under Linux/Steam Proton, the active user configuration directory lives in the
-compatdata prefix (symlinked from `prefix/` in the game folder):
+Steam compatdata prefix:
 
 ```text
-prefix/pfx/drive_c/users/steamuser/Saved Games/Nightdive Studios/Thief Remastered/
+/home/<username>/.local/share/Steam/steamapps/compatdata/4200960/pfx/drive_c/users/steamuser/Saved Games/Nightdive Studios/Thief Remastered/
   cam_user.cfg
   kexengine.cfg
   user.bnd
