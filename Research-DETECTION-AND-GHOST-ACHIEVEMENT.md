@@ -1,0 +1,129 @@
+> [Home](Home) · [Research](Research)
+
+# Detection mechanics and the Ghost achievement
+
+Both the end-level **Detected?** stat and the Steam **Ghost** achievement
+(`TTDPR_GHOST`) read the same mission quest variable: **`DrAchDetected`**
+(`0` = undetected, `1` = detected).
+
+---
+
+## 1. Source of truth: `DrAchDetected`
+
+`DrAchDetected` is stored as a **mission quest variable** (`kQuestDataMission`).
+Because mission quest variables are serialized inside savegames and reset on
+mission start/restart:
+
+- Reloading a save made *before* detection restores `DrAchDetected = 0`.
+- Loading a save made *after* detection preserves `DrAchDetected = 1`.
+
+---
+
+## 2. Script attachment (`thiefee.kpf`)
+
+In `thiefee.kpf` (`dbmods/ND-achievement.dml`), the remaster defines
+`AchPlayerDetectedScript` (`Script 0 = "AchPlayerDetected"`, `Don't Inherit = FALSE`)
+and applies it to the root **`Creature`** archetype:
+
+```text
+CreateArch "MetaProperty" "AchPlayerDetectedScript"
+{
+   +ObjProp "Scripts"
+   {
+      "Script 0" "AchPlayerDetected"
+      "Don't Inherit" FALSE
+   }
+}
+
++MetaProp "Creature" "AchPlayerDetectedScript"
+```
+
+Every concrete object inheriting from `Creature` (humans, undead, beasts,
+elementals, and `Robot` security cameras) inherits `AchPlayerDetected`. Non-`Creature`
+objects (such as `TheEye` in `miss7`) do not.
+
+---
+
+## 3. `cScr_AchPlayerDetected::OnAlertness` (`gen-windows-x86_64.dll`)
+
+In `gen-windows-x86_64.dll`, `cScr_AchPlayerDetected` (`0x180035aa0`, bound via
+the script message dispatch table at vtable offset `+0x198` for `"Alertness"`)
+handles `sAIAlertnessMsg` transitions and sets `DrAchDetected = 1` when **all**
+of the following checks pass:
+
+1. **High Alert transition**: `msg->level >= 3` (`[rdx + 0x60] >= 3`, `kHighAlert`).
+   - Alert Level `1` (Low) and Alert Level `2` (Moderate) do not trigger it.
+2. **Existing `AIAwareness` link to `"Player"`**:
+   `Link.AnyExist("AIAwareness", self, Object.Named("Player"))` is non-zero.
+3. **Full awareness of Player**: Iterates `AIAwareness` links from `self` to
+   `Player` and checks `LinkTools.LinkGetData(link, "Level") >= 3` (`(3) High`).
+   - It **only** checks `Level >= 3`. It does **not** check `Flags` (`Seen`,
+     `Heard`, `CanRaycast`, `HaveLOS`, `FirstHand`, etc.).
+   - High awareness from sound, bumping into an AI, or alert broadcast counts
+     the same as direct sight.
+4. **No `NoStatDetect` exemption**:
+   `Property.Get(self, "NoStatDetect") == 0` (`"Doesn't Count Detections"`).
+5. **Writes quest variable**:
+   `Quest.Set("DrAchDetected", 1, 0)` (`kQuestDataMission`).
+
+> [!NOTE]
+> **Engine quirk (`OnAlertness` edge-trigger):** Because `AchPlayerDetected`
+> runs inside `"Alertness"`, which only fires when an AI's alert level
+> *transitions*, an AI already stuck at Alert Level `3` (e.g., from fighting a
+> rival faction or reacting to a body) before its `AIAwareness(Player)` reaches
+> `3` will not re-fire `OnAlertness` unless its alert level drops below `3` and
+> returns to `3`.
+
+---
+
+## 4. End-level stats screen & best stats
+
+- **`base.kpf` (`menu/post_stats.rml`)**: Pushes `"DrAchDetected"` (`stats[19]`)
+  and renders `$stats:detected` (`"Detected?"`) as **`No`** when `0` and **`Yes`**
+  when non-zero.
+- **`Thief1Remastered.exe` (`0x14043abfa` / `0x14043acc3`)**: When saving
+  mission best stats on completion, `DrAchDetected` keeps `min(best, current)`,
+  so an undetected run (`0`) overwrites a previous `1`.
+
+---
+
+## 5. Steam `Ghost` achievement (`TTDPR_GHOST`)
+
+Checked on mission completion in `Thief1Remastered.exe` (`0x140430bd0`, called
+from `0x140437d1f`). All of the following gates must pass:
+
+| Gate | Requirement | Notes |
+|---|---|---|
+| Mission skip | `MISSION_SKIP == 0` | Using `win_mission` sets `MISSION_SKIP = 1` and blocks Steam achievements |
+| Campaign | `0x140386320` returns `1` | Base *The Dark Project* only (excludes Fan Missions, *The Tarnished Mirror* `thief-ttm`, and Mission 18 *Blooper Reel*) |
+| Mission ID | `mission != 1` | Excludes Mission 1 (*A Keeper's Training*) |
+| Detection | `DrAchDetected == 0` | Must be `0` at mission completion |
+| Cheats | Not enabled | Checked inside `cAchievementSrv::UnlockAchievement` (`0x1403860f0`) |
+
+### Explicitly NOT checked by `Ghost`
+
+`TTDPR_GHOST` does **not** check difficulty (`Normal`, `Hard`, `Expert` all
+qualify), knockouts (`DrSKnockout`), kills (`DrSKills`), bodies discovered
+(`DrSBodyFound`), damage dealt/taken, or loot.
+
+---
+
+## 6. Related achievements
+
+- **`TTDPR_GUESS_IT_WAS_NOTHING`** (*Guess it was nothing*): Checks
+  `DrSKnockout == 0 && DrSKills == 0` (and `mission != 1`, main campaign, no
+  skip/cheats); does not check `DrAchDetected`.
+- **`TTDPR_FURTA_SACRA`** (*Furta Sacra* — *Undercover*, `miss10`): Uses a
+  separate script `AchStealHammerDetected` attached to object `643`
+  (`thiefee.kpf :: dbmods/miss10.mis/miss10_ach.dml`). It uses the same
+  `Alertness >= 3` + `AIAwareness(Player).Level >= 3` check (without
+  `NoStatDetect`) and writes to `DrAchStealHammerDetected`.
+
+---
+
+## 7. Testing note (`win_mission`)
+
+The `win_mission` command (default binding `end+alt+ctrl+shift` in `user.bnd`)
+jumps immediately to the debrief / stats screen so you can verify `Detected?:
+No / Yes` (`DrAchDetected`), **but** it sets `MISSION_SKIP = 1`, which disables
+Steam achievement unlocks (including `TTDPR_GHOST`) for that skip.

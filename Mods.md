@@ -1,0 +1,69 @@
+> [Home](Home) · Modding & config
+
+# Mods, KEX packaging, and config paths
+
+Reference for standalone Aftonstjarna mods in `mods/`, KEX `.kpf` Squirrel
+packaging conventions, and Proton active configuration paths for *Thief: The
+Dark Project Remastered*.
+
+---
+
+## 1. Standalone mods (`mods/`)
+
+| Mod | Archive | Title & Version | Summary |
+|---|---|---|---|
+| Detection Notification | `mods/detect_notify.kpf` | *Detection Notification* v1.0 | Standalone `IDarkOverlayHandler` watching `DrAchDetected` for `0 -> 1` transitions, matching the end-level `Detected?` stat and Steam `Ghost` achievement. Optional cfg vars: `detect_notify_duration` (default `4000` ms, min `500`), `detect_notify_show_source` (`0`/`1`). |
+| Commitment Issues | `mods/commitment_issues.kpf` | *Commitment Issues* v1.7 | Blocks quicksave/quickload via `qs_hook` when HP is below a configured percentage of difficulty `MAX_HP` or while active hostile AIs are in combat or weapon-raised searching (`AIInvest` + alert threshold). |
+| No Enemy Dark Glow | `mods/no_enemy_glow.kpf` | *No Enemy Dark Glow* v1.0 | Replaces `materials/ND-IR_rim.png` with solid black (`#000000`) to remove the unshaded additive Fresnel rim pass on remastered characters and objects in dark rooms. |
+
+---
+
+## 2. KEX `.kpf` & Squirrel modding notes
+
+- **Archive format**: Standard ZIP archives with a `.kpf` extension placed in
+  `mods/`, packaged with `ZIP_STORED` (uncompressed), containing:
+  - `modinfo.json` (`title`, `author`, `version`, `description`)
+  - `sq_scripts/<name>.nut` (auto-loaded by the KEX Squirrel runtime) and/or asset overrides (`materials/`, `snd/`, etc.).
+- **Overlay handler pattern**:
+  - Subclass `IDarkOverlayHandler`, clean up any prior global instance via
+    `DarkOverlay.RemoveHandler(...)` on reload, and register via
+    `DarkOverlay.AddHandler(...)`.
+  - Store mutable tracking state in a plain Squirrel table (e.g.
+    `g_DetectNotifyState <- { ... }`) rather than member fields directly on the
+    native-derived `IDarkOverlayHandler` subclass to avoid native-class slot
+    issues.
+- **Detecting save/mission reloads in `DrawHUD()`**:
+  - Watch `Engine.SimTime()` moving backward, a large forward jump, or `Object.Named("Player")` changing to reset per-mission state cleanly when loading an earlier save without false-firing on an already-triggered save.
+
+---
+
+## 3. Proton config paths & `user.bnd` bindings
+
+Under Linux/Steam Proton, the active user configuration directory lives in the
+compatdata prefix (symlinked from `prefix/` in the game folder):
+
+```text
+prefix/pfx/drive_c/users/steamuser/Saved Games/Nightdive Studios/Thief Remastered/
+  cam_user.cfg
+  kexengine.cfg
+  user.bnd
+```
+
+### Skipping to the end-level screen without an `End` key
+
+The default mission-skip binding in `user.bnd` is:
+
+```text
+bind end+alt+ctrl+shift win_mission
+```
+
+On keyboards without an `End` key, replace `end` in the active `user.bnd` (for
+example with `backspace`):
+
+```text
+bind backspace+alt+ctrl+shift win_mission
+```
+
+*(Note: `win_mission` opens the debrief/stats screen so you can inspect
+`Detected?: Yes / No`, but sets `MISSION_SKIP = 1`, which disables Steam
+achievement unlocks for that skipped mission.)*
