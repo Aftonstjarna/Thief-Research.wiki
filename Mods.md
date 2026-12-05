@@ -30,18 +30,17 @@ Dark Project Remastered*.
     `DarkOverlay.AddHandler(...)`.
   - Store mutable tracking state in a plain Squirrel table (e.g.
     `g_DetectNotifyState <- { ... }`) rather than member fields directly on the
-    native-derived `IDarkOverlayHandler` subclass to avoid native-class slot
-    issues.
+    `IDarkOverlayHandler` subclass to avoid slot issues on native C++ classes.
 - **Detecting save/mission reloads in `DrawHUD()`**:
-  - Watch `Engine.SimTime()` moving backward, a large forward jump, or `Object.Named("Player")` changing to reset per-mission state cleanly when loading an earlier save without false-firing on an already-triggered save.
+  - Watch `Engine.SimTime()` moving backward, a large forward jump, or `Object.Named("Player")` changing to reset per-mission state cleanly when loading an earlier save without firing again when loading a save where detection already happened.
 - **Overriding Fan Mission assets**:
-  - Normal `mods/*.kpf` archives load in `mod_path` *after* active FMs, so FM-bundled files shadow regular mods. See [FM overrides, mod loading order, and uber_mod_path](Research-FM-OVERRIDES-AND-MOD-LOADING) for `./res/` and `uber_mod_path` (`cam_mod.ini`) override setups.
+  - Normal `mods/*.kpf` archives load in `mod_path` *after* active FMs, so files bundled in an FM shadow regular mods. See [FM overrides, mod loading order, and uber_mod_path](Research-FM-OVERRIDES-AND-MOD-LOADING) for ways to override FM files using `./res/` or `uber_mod_path` in `cam_mod.ini`.
 
 ---
 
 ## 3. Proton config paths & `user.bnd` bindings
 
-Under Linux/Steam Proton, the active user configuration directory lives in the
+Under Linux/Steam Proton, the active user configuration directory is stored in the
 Steam compatdata prefix:
 
 ```text
@@ -54,7 +53,7 @@ Steam compatdata prefix:
 
 ### Skipping to the end-level screen without an `End` key
 
-The default mission-skip binding in `user.bnd` is:
+The default mission skip binding in `user.bnd` is:
 
 ```text
 bind end+alt+ctrl+shift win_mission

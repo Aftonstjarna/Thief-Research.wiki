@@ -17,5 +17,5 @@ binaries, archives, gamesys, and mission files:
 ## Index
 
 - [Detection mechanics and the Ghost achievement](Research-DETECTION-AND-GHOST-ACHIEVEMENT) — `DrAchDetected` quest variable lifecycle, `AchPlayerDetected::OnAlertness` disassembly, end-level `Detected?` stat, and Steam `TTDPR_GHOST` gates.
-- [Detection triggers, silent conversations, and creature audit](Research-DETECTION-TRIGGERS-AND-CREATURES) — all 8 triggering events, Bafford front-gate guard analysis, `Abort >= 3` conversations, non-hostile `Creature`s, security cameras, and exemptions across `miss1`–`miss17`.
-- [FM overrides, mod loading order, and uber_mod_path](Research-FM-OVERRIDES-AND-MOD-LOADING) — `BuildModPaths` priority order, `MountMod` / `MountAllMods` VFS mounting, `mod_*` commands and `modinfo.json` limits, `./res` and `uber_mod_path` strategies (including one-time `cam_mod.ini` switching for FM translations), and `$kexlang` fallback.
+- [Detection triggers, conversations, and creature audit](Research-DETECTION-TRIGGERS-AND-CREATURES) — all 8 triggering events, Bafford front-gate guard analysis, `Abort >= 3` conversations, non-hostile `Creature`s, security cameras, and exemptions across `miss1`–`miss17`.
+- [FM overrides, mod loading order, and uber_mod_path](Research-FM-OVERRIDES-AND-MOD-LOADING) — `BuildModPaths` priority order, `MountMod` / `MountAllMods` VFS mounting, `mod_*` commands and `modinfo.json` limits, `./res` and `uber_mod_path` strategies (including switching FM translations in the Mods menu after a one-time `cam_mod.ini` edit), and `$kexlang` fallback.

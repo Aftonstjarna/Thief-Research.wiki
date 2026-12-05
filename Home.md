@@ -7,12 +7,12 @@ standalone KEX/NewDark mods for *Thief: The Dark Project Remastered*.
 
 - [Research notes](Research) — methodology and index of verified engine/mission findings.
 - [Detection mechanics and the Ghost achievement](Research-DETECTION-AND-GHOST-ACHIEVEMENT) — `DrAchDetected`, `AchPlayerDetected` disassembly, end-level stats, and `TTDPR_GHOST` unlock gates.
-- [Detection triggers, silent conversations, and creature audit](Research-DETECTION-TRIGGERS-AND-CREATURES) — every event, silent conversation (`Abort >= 3`), non-hostile `Creature`, security camera, and exemption across `miss1`–`miss17`.
-- [FM overrides, mod loading order, and uber_mod_path](Research-FM-OVERRIDES-AND-MOD-LOADING) — Dark Engine search order, `MountAllMods` / `modinfo.json` disassembly, `./res` and `cam_mod.ini` `uber_mod_path` overrides, one-time config UI switching for FM translations, and `$kexlang` behavior.
+- [Detection triggers, conversations, and creature audit](Research-DETECTION-TRIGGERS-AND-CREATURES) — every event, NPC conversation (`Abort >= 3`), non-hostile `Creature`, security camera, and exemption across `miss1`–`miss17`.
+- [FM overrides, mod loading order, and uber_mod_path](Research-FM-OVERRIDES-AND-MOD-LOADING) — Dark Engine search order, `MountAllMods` / `modinfo.json` disassembly, `./res` and `cam_mod.ini` `uber_mod_path` overrides, switching FM translations in the Mods menu after a one-time config edit, and `$kexlang` behavior.
 
 ## Mods & configuration
 
-- [Mods, KEX packaging, and config paths](Mods) — standalone `.kpf` mods (`detect_notify.kpf`, `commitment_issues.kpf`, `no_enemy_glow.kpf`), Squirrel `IDarkOverlayHandler` notes, Proton config paths, and `user.bnd` mission-skip bindings.
+- [Mods, KEX packaging, and config paths](Mods) — standalone `.kpf` mods (`detect_notify.kpf`, `commitment_issues.kpf`, `no_enemy_glow.kpf`), Squirrel `IDarkOverlayHandler` notes, Proton config paths, and mission skip bindings in `user.bnd`.
 
 ---
 

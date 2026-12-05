@@ -29,7 +29,7 @@ In *Lord Bafford's Manor* (`miss2.mis`), `FrontGateGuard1` (`587`),
 Because `AI_NonHst`, `AI_InvKnd`, and active conversations do **not** disable an
 AI's senses (`cAISenses`) or cap its alertness (`AI_AlertCap`), walking close
 enough to trigger Garrett's front-gate line still lets their `AIAwareness(Player)`
-and `AI_Alertness` climb to **Level 3**, firing `AchPlayerDetected` silently.
+and `AI_Alertness` climb to **Level 3**, firing `AchPlayerDetected` without any combat bark or chase.
 
 ---
 
@@ -40,9 +40,9 @@ and `AI_Alertness` climb to **Level 3**, firing `AchPlayerDetected` silently.
 | 1 | **Direct sight (Vision)** | Entering a `Creature`'s vision cone (or a security camera's arc) with enough light/proximity for `AIAwareness(Player)` and `AI_Alertness` to reach `3`. |
 | 2 | **Loud / close sound (Hearing)** | Running, jumping, landing, sword swings, noisy items, or footsteps next to an AI. `AchPlayerDetected` does **not** check `Flags` (`Seen`), so pure hearing reaching Level `3` counts even without line of sight. |
 | 3 | **Physical contact (Bumping / Touch)** | Walking into or brushing against a `Creature` spikes `AIAwareness(Player)` and `AI_Alertness` straight to `3`, even in pitch darkness or from behind. (I can personally note that sometimes this is not the case (bug?)) |
-| 4 | **Damaging, flashbombing, or botched KO** | Striking an AI with a weapon, arrow, mine, flashbomb, or a **failed blackjack** (from the front, against an alerted AI, or against KO-immune enemies like zombies, spiders, or elementals) without instantly KOing/killing them before Alert `3` fires. *(Clean one-hit stealth KOs/kills do not count.)* |
+| 4 | **Damaging, flashbombing, or botched KO** | Striking an AI with a weapon, arrow, mine, flashbomb, or a **failed blackjack** (from the front, against an alerted AI, or against enemies immune to knockouts like zombies, spiders, or elementals) without instantly KOing/killing them before Alert `3` fires. *(Clean one-hit stealth KOs/kills do not count.)* |
 | 5 | **Conversations with `Abort level = 3` or `4`** | Senses still reach `AIAwareness = 3` and `Alertness = 3` while the AI keeps talking (or as the conversation breaks), often with no bark or combat reaction. |
-| 6 | **Non-hostile (`AI_NonHst`) / `Don't investigate` NPCs** | Civilians, servants, opera actors/guests, unarmed thieves, prisoners, and Bafford's front gate guards silently hit Alert `3` + Awareness `3` while fleeing, cowering, ringing alarms, or standing still. |
+| 6 | **Non-hostile (`AI_NonHst`) / `Don't investigate` NPCs** | Civilians, servants, opera actors/guests, unarmed thieves, prisoners, and Bafford's front gate guards still reach Alert `3` + Awareness `3` while fleeing, cowering, ringing alarms, or standing still. |
 | 7 | **Alert broadcasts (`Inform others`)** | An alerted AI broadcasting Garrett's position (`Alert three broadcast`) can push nearby AIs to `Alertness = 3` + `AIAwareness(Player) = 3`. |
 | 8 | **Removing alert caps mid-mission** | Blowing cover in *Undercover* (`miss10`, removing `M-AlertCapZero`) or waking a possum zombie (`M-ZombiePossum`) or sleeping servant immediately allows Alert `3`. |
 
@@ -103,7 +103,7 @@ and `AI_NonHst != 0` (so they can trigger `DrAchDetected = 1` without attacking)
 
 ---
 
-## 5. High-risk silent conversations (`Abort level >= 3`)
+## 5. Conversations that can trigger detection (`Abort level >= 3`)
 
 Conversations across `miss1`–`miss17` where actors do **not** abort on Low (`1`)
 or Moderate (`2`) alerts (`4` = **Never** abort):
@@ -137,7 +137,7 @@ or Moderate (`2`) alerts (`4` = **Never** abort):
 - **`P$Scripts` `DontInherit = 1` exemptions** (blocks inheriting `AchPlayerDetected` from `Creature`; only two concrete `Creature` objects across `miss1`–`miss17`):
   - `miss13` (*Strange Bedfellows*): `HostagePriest` (`656`)
   - `miss17` (*Song of the Caverns*): `Hermit` (`884`)
-- **Alert-capped AIs (`AI_AlertCap.Max < 3`) while capped**:
+- **AIs with an alert cap (`AI_AlertCap.Max < 3`) while capped**:
   - `Cutty` (`miss3`, `maxAlert = 0`)
   - Sleeping/capped servants (`M-AlertCapZero`, `M-Sleeping Servant`, `maxAlert = 0` or `1`)
   - `Hermit` (`miss17`, `maxAlert = 0`)

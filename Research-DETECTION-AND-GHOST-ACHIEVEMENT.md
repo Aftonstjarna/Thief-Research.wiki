@@ -67,7 +67,7 @@ of the following checks pass:
    `Quest.Set("DrAchDetected", 1, 0)` (`kQuestDataMission`).
 
 > [!NOTE]
-> **Engine quirk (`OnAlertness` edge-trigger):** Because `AchPlayerDetected`
+> **Engine quirk (`OnAlertness` only fires on transitions):** Because `AchPlayerDetected`
 > runs inside `"Alertness"`, which only fires when an AI's alert level
 > *transitions*, an AI already stuck at Alert Level `3` (e.g., from fighting a
 > rival faction or reacting to a body) before its `AIAwareness(Player)` reaches
