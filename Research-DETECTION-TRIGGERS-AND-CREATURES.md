@@ -2,7 +2,7 @@
 
 # Detection triggers, silent conversations, and creature audit
 
-A complete audit of every event, NPC archetype, security camera, silent
+A complete audit of every event, NPC archetype, security camera, NPC-NPC
 conversation (`Abort level >= 3`), and exemption across *The Dark Project*
 (`t1fdark.gam` and `miss1.mis`–`miss17.mis` in `mods/t1fixed.kpf`).
 
