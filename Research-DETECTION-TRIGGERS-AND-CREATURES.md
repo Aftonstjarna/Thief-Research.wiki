@@ -1,6 +1,6 @@
 > [Home](Home) · [Research](Research)
 
-# Detection triggers, silent conversations, and creature audit
+# Detection triggers, conversations, and creature audit
 
 A complete audit of every event, NPC archetype, security camera, NPC-NPC
 conversation (`Abort level >= 3`), and exemption across *The Dark Project*
