@@ -34,6 +34,8 @@ Dark Project Remastered*.
     issues.
 - **Detecting save/mission reloads in `DrawHUD()`**:
   - Watch `Engine.SimTime()` moving backward, a large forward jump, or `Object.Named("Player")` changing to reset per-mission state cleanly when loading an earlier save without false-firing on an already-triggered save.
+- **Overriding Fan Mission assets**:
+  - Normal `mods/*.kpf` archives load in `mod_path` *after* active FMs, so FM-bundled files shadow regular mods. See [FM overrides, mod loading order, and uber_mod_path](Research-FM-OVERRIDES-AND-MOD-LOADING) for `./res/` and `uber_mod_path` (`cam_mod.ini`) override setups.
 
 ---
 
@@ -44,6 +46,7 @@ Steam compatdata prefix:
 
 ```text
 /home/<username>/.local/share/Steam/steamapps/compatdata/4200960/pfx/drive_c/users/steamuser/Saved Games/Nightdive Studios/Thief Remastered/
+  cam_mod.ini
   cam_user.cfg
   kexengine.cfg
   user.bnd

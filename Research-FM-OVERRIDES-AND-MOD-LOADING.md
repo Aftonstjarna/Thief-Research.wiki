@@ -1,0 +1,107 @@
+> [Home](Home) · [Research](Research)
+
+# FM overrides, mod loading order, and `uber_mod_path`
+
+Reference for how *Thief: The Dark Project Remastered* (`Thief1Remastered.exe`) mounts `.kpf` archives, orders asset search paths, handles Fan Mission (FM) overrides, and resolves `$kexlang` localization directories.
+
+---
+
+## 1. Dark Engine asset search priority (`BuildModPaths`)
+
+In `Thief1Remastered.exe` (`0x1404a34fb`–`0x1404a36ba`), `BuildModPaths` constructs the Dark Engine asset search list in **highest → lowest** priority order:
+
+| Priority | Source | Notes |
+|---|---|---|
+| **1** | `uber_mod_path` | Read from `cam_mod.ini`. Default in `base.kpf` (`defaults/cam_mod.ini`): `./res+kpf:/ubermod`. |
+| **2** | `kpf:/mods/<mod_hd>` | Added only when an FM is active, its `campaigninfo.json` sets `"mod_hd": "<name>"`, **and** Remastered Graphics (`kpf:/mods/thiefee`) is enabled (e.g. `fms/thief-ttm.kpf` → `mods/ttm_hd.kpf`). |
+| **3** | Active FM | `kpf:/fms/<fm_name>` (or `workshop:<id>`). |
+| **4** | `mod_path` | All enabled mods configured in **Extras → Mods** (in list order). |
+| **5** | `resname_base` | `./` + `kpf:/` (hardcoded startup archives: `base.kpf`, `thief.kpf`, `thiefee.kpf`, `t1vault.kpf`). |
+
+Because **Extras → Mods** places mods into `mod_path` (priority **4**), any asset bundled inside the active FM (priority **3**) shadows normal `.kpf` mods—for example, `fms/thief_2.kpf` ships `snd/SFX/BJ_BODY1.wav`, which overrides normal `mods/*.kpf` archives that replace that file.
+
+---
+
+## 2. Why normal `.kpf` mods cannot override FM assets on their own
+
+Disassembly of `modmanager.cpp` and `RmlMods.cpp` confirms there is no built-in way for a normal mod archive alone to promote itself above FMs:
+
+- **No `uber_mod_path` console commands**: The complete set of `mod_*` commands in `Thief1Remastered.exe` is `mod_add`, `mod_remove`, `mod_position`, `mod_sort_up`, `mod_sort_down`, `mod_apply`, `mod_list`, `mod_config_load`, `mod_config_save`, `mod_fm_list`, `mod_fm_set`, and `mod_fm_reset`. All of them operate exclusively on `mod_path`.
+- **No undocumented `modinfo.json` override flag**: `RmlMods.cpp` (`0x14028cb92`–`0x14028d0e7`) only reads UI metadata (`title`, `author`, `version`, `description`, `requirements`) and `hidden`. There is no `uber`, `priority`, or `override_fm` property.
+- **Fixed virtual mount prefix (`MountMod`, `0x1404a3df0`)**: Every `.kpf` in `mods/` is mounted under virtual prefix `mods/<name>/` (`kpf:/mods/<name>/`), never at `kpf:/` root—so a `.kpf` in `mods/` cannot inject files into `kpf:/ubermod/`.
+- **Mount gating (`MountAllMods`, `0x1404a4300`)**: Only calls `kexPakFileLocal::LoadZipFile` for **enabled** entries in `mod_path` (plus the active FM and its `mod_hd`). Disabled mods are stored with a `*` prefix (`*kpf:/mods/<name>`) and are not mounted at all. A `.kpf` referenced *only* in `uber_mod_path` is never mounted and logs `path not found`.
+
+---
+
+## 3. Methods for overriding FM assets
+
+### Method 1: Drop loose files into `./res/` (zero-config, distributable)
+
+The default `cam_mod.ini` (`base.kpf` → `defaults/cam_mod.ini`) already ships with:
+
+```ini
+uber_mod_path ./res+kpf:/ubermod
+```
+
+- Loose files placed under `<game_dir>/res/` using their normal relative path (e.g. `res/snd/SFX/BJ_BODY1.wav`, `res/materials/...`, `res/strings/...`) resolve as `base:/res/` at **priority 1**.
+- Requires no `cam_mod.ini` edits, no `-local` launch flag, and survives clicking **Apply** in **Extras → Mods**.
+- **Trade-off**: Shared loose directory—cannot be toggled per-mod in the Mods UI, and multiple override mods touching the same relative path will overwrite each other on disk.
+
+### Method 2A: Separate unpacked folders in `uber_mod_path` (cleanest isolation; safe for `.dml` & `.nut`)
+
+Place each override mod in its own folder (e.g. `./ubermods/<mod>/...`) and prepend them left-to-right (highest priority first) in `Saved Games/Nightdive Studios/Thief Remastered/cam_mod.ini`:
+
+```ini
+uber_mod_path ./ubermods/my_mod_a+./ubermods/my_mod_b+./res+kpf:/ubermod
+```
+
+`mod_config_save` (`0x14049fd10`, filtered via `0x14049b8e0`) only writes `mod_path`, `fm`, and `fm_path` back to `cam_mod.ini`, so your custom `uber_mod_path` line is **preserved** when players use **Extras → Mods → Apply**.
+
+### Method 2B: One-time `cam_mod.ini` pre-registration for `.kpf` mods (in-game Mods UI switching)
+
+Ideal for **FM translations and static asset packs** (`strings/`, `books/`, `subtitles/`, `intrface/`, `snd/`, `movies/`, `materials/`, `mesh/`, `obj/`, `fam/`), where players want to toggle `.kpf` packs in **Extras → Mods** without editing `cam_mod.ini` repeatedly:
+
+1. Ship each override pack as a standard `.kpf` in `mods/` with a `modinfo.json` (e.g. `mods/ptbr_blackparade.kpf`, `mods/ptbr_ttm.kpf`, `mods/ptbr_thief2.kpf`).
+2. Perform a **one-time** edit in `Saved Games/Nightdive Studios/Thief Remastered/cam_mod.ini`:
+
+   ```ini
+   uber_mod_path kpf:/mods/ptbr_blackparade+kpf:/mods/ptbr_ttm+kpf:/mods/ptbr_thief2+./res+kpf:/ubermod
+   ```
+
+3. Switch packs purely from **Extras → Mods → Enable / Disable → Apply**:
+   - **Disabled** (`*kpf:/mods/<name>` in `mod_path`) → `MountAllMods` skips mounting the `.kpf`, so its `uber_mod_path` slot is an inert `path not found`.
+   - **Enabled** (`kpf:/mods/<name>` in `mod_path`) → `MountAllMods` mounts it at `kpf:/mods/<name>/`, so `uber_mod_path` resolves it **before** the active FM.
+
+> [!WARNING]
+> **Avoid Method 2B for mods with `.dml` patches or `.nut` Squirrel scripts.**
+> `darkdbmod` and the Squirrel loader (`0x1402dc81c`) scan both `uber_mod_path` and `mod_path`, so a `.kpf` present in both lists can have its `.dml` patches or `.nut` scripts queued/executed twice. Use Method 1 (`./res/`) or Method 2A (unpacked folder in `uber_mod_path`) for `.dml`/`.nut` FM overrides.
+
+### Method 3: `"mod_hd"` in an FM's `campaigninfo.json`
+
+When repackaging or authoring an FM, setting `"mod_hd": "<mod_stem>"` in the FM's `campaigninfo.json` causes the engine to automatically mount `mods/<mod_stem>.kpf` at **priority 2** (above that FM), just as `fms/thief-ttm.kpf` mounts `mods/ttm_hd.kpf`.
+
+- **Limitations**: Only applies to that specific FM, requires modifying the FM's `campaigninfo.json`, and is only loaded while Remastered Graphics (`kpf:/mods/thiefee`) is enabled.
+
+### Method 4: `-local` launch flag (`local/ubermod/` & KEX UI `local/menu/`)
+
+At startup (`0x14015e3b0`), the engine loads `base.kpf`, `thief.kpf`, `thiefee.kpf`, and `t1vault.kpf`, and if `-local` is present on the command line calls `kexPakFileLocal::AddPhysicalDirectory(<game_dir>/local)` onto `kpf:/` root:
+
+- `<game_dir>/local/ubermod/` maps to `kpf:/ubermod/`, which is already included in the default `uber_mod_path` (`./res+kpf:/ubermod`).
+- `<game_dir>/local/menu/` overrides KEX-native RmlUI/Lua UI files (`menu/*.rml`, `menu/lua/*.lua`, `menu/rcss/*.rcss`) that read from the KEX VFS rather than Dark Engine's `Datapath`.
+
+---
+
+## 4. Localization & `$kexlang` fallback (FM translations)
+
+- **KEX UI localization**: Uses `base.kpf` `localization/loc_<lang>.txt` (including `loc_portuguese.txt`), mapping `"portuguese"` → `"pt"` and `"brazilian"` → `"pt-BR"` (`0x14026b76f`–`0x14026b7a8`).
+- **Dark Engine `$kexlang` expansion (`0x140590b80`–`0x140590f4c`)**: Only maps `fr` → `french` and `de` → `german`. Every other language—including Portuguese / Brazilian Portuguese—falls back to `english`.
+- Because of that fallback, non-French/German FM translations collide with the FM's own `strings/english/`, `books/english/`, and `subtitles/` assets and must be placed in `uber_mod_path` to override the FM.
+
+---
+
+## 5. Engine limits & gotchas
+
+- **63-path limit**: `uber_mod_path` + `mod_path` combined cannot exceed **63 entries**. Exceeding it aborts FM activation (`0x1404a3600`: `"Too many paths in 'uber_mod_path', can't activate FM!"`). Every entry in `uber_mod_path` counts toward this cap even if its `.kpf` is currently unmounted.
+- **Priority among multiple enabled pre-registered KPFs**: Determined by left-to-right order in `uber_mod_path`, not the sort order shown in **Extras → Mods**.
+- **Authoritative config file**: `uber_mod_path` is read from `cam_mod.ini` (`0x1404a467c`), not `cam_user.cfg`.
+- **Extension precedence & `fm.cfg` exclusions**: Ensure the FM does not ship a higher-priority file extension for the same asset (e.g. `.ogg` vs `.wav`, `.dds`/`.png` vs `.pcx`/`.gif`, or a `.mtl` material override). Additionally, NewDark's `fm.cfg` exclusion handling (`0x1404a53d0`) can strip matching paths (or `*`) from both `mod_path` and `uber_mod_path`.

@@ -8,6 +8,7 @@ standalone KEX/NewDark mods for *Thief: The Dark Project Remastered*.
 - [Research notes](Research) — methodology and index of verified engine/mission findings.
 - [Detection mechanics and the Ghost achievement](Research-DETECTION-AND-GHOST-ACHIEVEMENT) — `DrAchDetected`, `AchPlayerDetected` disassembly, end-level stats, and `TTDPR_GHOST` unlock gates.
 - [Detection triggers, silent conversations, and creature audit](Research-DETECTION-TRIGGERS-AND-CREATURES) — every event, silent conversation (`Abort >= 3`), non-hostile `Creature`, security camera, and exemption across `miss1`–`miss17`.
+- [FM overrides, mod loading order, and uber_mod_path](Research-FM-OVERRIDES-AND-MOD-LOADING) — Dark Engine search order, `MountAllMods` / `modinfo.json` disassembly, `./res` and `cam_mod.ini` `uber_mod_path` overrides, one-time config UI switching for FM translations, and `$kexlang` behavior.
 
 ## Mods & configuration
 
