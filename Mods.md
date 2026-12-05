@@ -12,8 +12,8 @@ Dark Project Remastered*.
 
 | Mod | Archive | Title & Version | Summary |
 |---|---|---|---|
-| Detection Notification | `mods/detect_notify.kpf` | *Detection Notification* v1.0 | Standalone `IDarkOverlayHandler` watching `DrAchDetected` for `0 -> 1` transitions, matching the end-level `Detected?` stat and Steam `Ghost` achievement. Optional cfg vars: `detect_notify_duration` (default `4000` ms, min `500`), `detect_notify_show_source` (`0`/`1`). |
-| Commitment Issues | `mods/commitment_issues.kpf` | *Commitment Issues* v1.7 | Blocks quicksave/quickload via `qs_hook` when HP is below a configured percentage of difficulty `MAX_HP` or while active hostile AIs are in combat or weapon-raised searching (`AIInvest` + alert threshold). |
+| Detection Notification | `mods/detect_notify.kpf` | *Detection Notification* v1.0 | Standalone `IDarkOverlayHandler` watching `DrAchDetected` for `0 -> 1` transitions, matching the end-level `Detected?` stat and Steam `Ghost` achievement. Displays `[DETECTED]` (or `[DETECTED] by <AI> (<id>)` with `detect_notify_show_source 1`); optional cfg vars `detect_notify_duration` (default `4000` ms, min `500`) and `detect_notify_show_source` (`0`/`1`). |
+| Commitment Issues | `mods/commitment_issues.kpf` | *Commitment Issues* v1.7 | Blocks quicksave/quickload via `qs_hook` and displays `Blocked: ...` with `[CAUTION]` / `[CAUTION] (N)` (via `qs_show_alert_level 1`) for weapon-raised searching (`AIInvest`), `[DANGER]` for combat, or low HP below the configured percentage of difficulty `MAX_HP`. |
 | No Enemy Dark Glow | `mods/no_enemy_glow.kpf` | *No Enemy Dark Glow* v1.0 | Replaces `materials/ND-IR_rim.png` with solid black (`#000000`) to remove the unshaded additive Fresnel rim pass on remastered characters and objects in dark rooms. |
 
 ---

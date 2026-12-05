@@ -52,6 +52,16 @@ and `AI_Alertness` climb to **Level 3**, firing `AchPlayerDetected` silently.
 - **Bodies, blood, open doors, doused torches, or missing loot** — awareness attaches to the evidence object, not `Player` (`AIAwareness(Player) < 3`), unless the AI also senses Garrett to Level `3`.
 - **AI vs. AI faction infighting** — reaching Alert `3` against another faction does not count if `AIAwareness(Player) < 3`.
 
+### Zombie knockdown & resurrection (`ZombieRegen` / `M-ZombiePossum`)
+
+Verified against `t1fdark.gam` and `gen-windows-x86_64.dll`:
+
+- `ZombieTypes`, `Undead`, and `Creature` all have `P$Scripts` `DontInherit = 0`, so every `Zombie` and `HammerZombie` inherits `AchPlayerDetected` normally.
+- When knocked down non-lethally (`Slain` with `SlayResult = NoEffect`), `ZombieRegen` saves `AI_Mode` (`OldMode`) and patrol state (`DidPatrol`) and applies `M-ZombiePossum` (`AI_AlertCap = (0, 0, 0)`, `AI_NonHst = 6 Always`, and an `AIWatchObj` watchpoint triggering `Resurrect`).
+- On `Resurrect`, `ZombieRegen` removes `M-ZombiePossum`, removes the self `AIWatchObj` link, and restores `AI_Mode`:
+  - If `DrAchDetected` was still `0` (e.g., stealth knockdown), getting up and spotting or attacking Garrett transitions `Alertness` from `0` to `3` with `AIAwareness(Player) == 3`, setting `DrAchDetected = 1`.
+  - If `DrAchDetected` was already `1` from the earlier encounter, it stays `1` (`DrAchDetected` is a one-way latch and does not re-trigger `0 -> 1` unless you reload an earlier undetected save).
+
 ---
 
 ## 3. Complete `Creature` archetype tree (`t1fdark.gam`, 85 archetypes)
@@ -124,6 +134,9 @@ or Moderate (`2`) alerts (`4` = **Never** abort):
   - `miss1`: `Dummy`, `SparringPartner`
   - `miss11`: `Brother Murus`
   - `miss13`: `TakeOutGuy`
+- **`P$Scripts` `DontInherit = 1` exemptions** (blocks inheriting `AchPlayerDetected` from `Creature`; only two concrete `Creature` objects across `miss1`–`miss17`):
+  - `miss13` (*Strange Bedfellows*): `HostagePriest` (`656`)
+  - `miss17` (*Song of the Caverns*): `Hermit` (`884`)
 - **Alert-capped AIs (`AI_AlertCap.Max < 3`) while capped**:
   - `Cutty` (`miss3`, `maxAlert = 0`)
   - Sleeping/capped servants (`M-AlertCapZero`, `M-Sleeping Servant`, `maxAlert = 0` or `1`)
