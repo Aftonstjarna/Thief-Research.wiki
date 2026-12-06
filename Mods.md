@@ -35,6 +35,10 @@ Dark Project Remastered*.
   - Watch `Engine.SimTime()` moving backward, a large forward jump, or `Object.Named("Player")` changing to reset per-mission state cleanly when loading an earlier save without firing again when loading a save where detection already happened.
 - **Overriding Fan Mission assets**:
   - Normal `mods/*.kpf` archives load in `mod_path` *after* active FMs, so files bundled in an FM shadow regular mods. See [FM overrides, mod loading order, and uber_mod_path](Research-FM-OVERRIDES-AND-MOD-LOADING) for ways to override FM files using `./res/` or `uber_mod_path` in `cam_mod.ini`.
+- **`DrawTOverlay()` vs `DrawHUD()` and `TOverlay` items** (see [HUD status bars, cHPBar, and DarkOverlay](Research-HUD-HPBAR-AND-DARKOVERLAY)):
+  - `DarkOverlay.DrawTOverlayItem(handle)` only renders inside `DrawTOverlay()`, while `DrawBitmap`, `DrawSubBitmap`, `DrawString`, and `DrawLine` run inside `DrawHUD()`. Omitting `DrawTOverlayItem(handle)` on a frame hides that item on that frame; `CreateTOverlayItem` caps active items at `64`.
+  - `DarkOverlay.GetBitmap(name, path)` defaults `path` to `"intrface\\"` and loads `.png`, `.dds`, `.tga`, `.pcx`, `.gif`, `.bmp`, and `.cel` `Image` resources.
+  - `Engine.GetCanvasSize(wRef, hRef)` fills two `int_ref()` values in 1:1 `TOverlay` pixel space, and `Engine.ConfigGetFloat(name, floatRef)` reads float config variables (`floatRef.tofloat()`).
 
 ---
 

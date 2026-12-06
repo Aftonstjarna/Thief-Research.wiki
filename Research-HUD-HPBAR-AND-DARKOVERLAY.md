@@ -1,0 +1,163 @@
+> [Home](Home) · [Research](Research)
+
+# HUD status bars, cHPBar, and DarkOverlay
+
+Engine disassembly and asset notes covering why `hide_maxed_hpbar` is missing in
+*Thief: The Dark Project Remastered*, how the native `cHPBar` and `cStatusBar`
+renderer lay out the health bar, and how `DarkOverlay` / `TOverlay` behave in
+the KEX Squirrel runtime.
+
+---
+
+## 1. Verification scope
+
+Findings below were inspected directly against the installed game files:
+
+- **`Thief1Remastered.exe`**: SHA-256 `6b15368b15c6a1309c4f10e050bd558e218072e7021e26f43415090ae036f31c`
+- **`base.kpf`**: `defaults/dark.cfg`, `defaults/cam.cfg`, `defaults/cam_ext.cfg`
+- **`thief.kpf`**: `obj/shield2.bin`, `obj/txt/shield.GIF`, `obj/mercury.bin`
+- **`thiefee.kpf`** & **`mods/thiefee.kpf`**: `obj/shield2.bin`, `obj/shield2.txt`, `obj/txt16/ND-shield.dds`
+
+---
+
+## 2. Status of `hide_maxed_hpbar` in KexDark
+
+No `hide_maxed_hpbar` string, console command, or `.cfg` variable exists in
+`Thief1Remastered.exe`. Running `hide_maxed_hpbar` in the `Shift + ;` console
+fails because the command and variable were omitted from the KexDark port.
+
+Inside `cStatusBar::Update` (`0x1404309e0`), the engine still retains the
+auto-hide flag check (`flags & 0x8`) at `0x140430a0b`–`0x140430a2e`: when bit
+`0x8` is set, the update interval has elapsed, and `m_val == m_max`, `Update`
+skips redrawing and hides the bar. However, `cHPBar`'s static descriptor
+hardcodes `flags = 0x01` (with bit `0x8` cleared), whereas `cAirBar` sets bit
+`0x8`:
+
+| Class | Instance VA | VTable VA | `sStatusBarDesc` VA | Static ctor | `flags` | Color | `tolerance` | `update_period` |
+|---|---|---|---|---|---|---|---|---|
+| `cHPBar` | `0x1414b3170` | `0x140cb8370` | `0x140f53c30` | `0x140018ae0` | `0x01` | `0x010000ff` | `0` | `100` ms (`0x64`) |
+| `cAirBar` | `0x1414b31f0` | `0x140cb8358` | `0x140f53c18` | `0x140018b60` | `0x0d` (`0x1 \| 0x4 \| 0x8`) | `0x01ff0000` | `500` ms (`0x1f4`) | `1000` ms (`0x3e8`) |
+
+### `cHPBar` config variables are read once
+
+`cHPBar::Init` (`0x140421340`) checks `m_inited` at `[cHPBar + 0x74]`
+(`0x1414b31e4`). When `m_inited == 0`, it sets it to `1` and reads
+`hpbar_spin`, `hpbar_model`, `hpbar_ang`, and `hpbar_zoom`. No code path resets
+`m_inited` during a session, so editing those variables at runtime has no effect
+without restarting or reloading before initialization.
+
+---
+
+## 3. Vanilla `cHPBar` geometry, rendering, and `shield2.bin`
+
+The HUD status-bar renderer (`0x140422950`) checks `inv_enabled` (`0x140f53bc4`,
+default `1`) at `0x14042297f`. Setting `inv_enabled 0` jumps to `0x140422dfc`
+and hides `cHPBar`, `cAirBar`, the light gem, inventory slots, and both
+`IDarkOverlayHandler::DrawHUD` (`0x140422d9a`) and
+`IDarkOverlayHandler::DrawTOverlay` (`0x140422df2`) together (see
+[Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)).
+
+### Screen geometry
+
+1. **Vertical bounds (`0x1404229ff`–`0x140422a5a`)**:
+   - Reads `inv_status_margin` (`0x140f53bc0`, binary default `0.0020833334`,
+     overridden to `-0.008` in `base.kpf :: defaults/dark.cfg`) and
+     `inv_status_height` (`0x140f53bc8`, binary default `0.06`).
+   - `bottom = min(canvas_h - 1, int((1.0 - inv_status_margin) * canvas_h))`
+   - `top = bottom - int(canvas_h * inv_status_height)`
+2. **Horizontal bounds (`0x140421b10`–`0x140421baa`)**:
+   - Clamps effective width to a `16:9` aspect ratio (`0x140dac790` =
+     `1.77777779`): `eff_w = min(canvas_w, int(canvas_h * 16.0 / 9.0))`,
+     centered with `x_off = (canvas_w - eff_w) / 2`.
+   - `cHPBar` spans `left = x_off + int(eff_w / 640)` to
+     `right = x_off + int(eff_w * 275 / 640)`.
+   - The light gem occupies `275..365` / `640` (`0x113` and `0x16d` at
+     `0x140422a7b`–`0x140422a84`).
+3. **Shield slots & brightness (`cHPBar::Draw`, `0x1404214a0`–`0x140421804`)**:
+   - Skips drawing if `m_val <= 0` (`0x1404214bc`); `cStatusBar::Update` clamps
+     `m_val <= m_max` (`0x140430aa3`).
+   - Each slot is square (`slot_w = bottom - top`), with `avail_w = (right - left) - slot_w` and `denom = max(1, m_max - 1)`:
+     - `x_i = left + (i * avail_w) / denom` for `i` in `0 .. m_val - 1`
+   - Left-to-right brightness ramp (`0x1404216cf`, `0x140dac560` = `0.5`):
+     - `brightness_i = 0.5 + 0.5 * (i + 1) / m_val`
+
+### `obj/shield2.bin` exclusivity and LGMD layout
+
+The static constructor (`0x140018b2f`) initializes `cHPBar`'s default model name
+at `0x1414b31cc` (`+0x5c`) to `"shield2"`. Scanning all `.gam`, `.mis`, `.cfg`,
+and `.str` entries in `thief.kpf`, `thiefee.kpf`, and `base.kpf` confirms
+`shield2` is not referenced by any world or mission object.
+
+- **Classic `thief.kpf :: obj/shield2.bin`**: `1011` bytes, `LGMD` v3,
+  `10` polygons, `11` vertices, `1` subobject (`COMBINE`), `1` material
+  (`shield.gif`, `32x64` in `thief.kpf :: obj/txt/shield.GIF`).
+- **Remastered `mods/thiefee.kpf :: obj/shield2.bin`**: `3599` bytes, `LGMD` v4,
+  `38` vertices, referencing `ND-shield.psd` (resolved to
+  `obj/txt16/ND-shield.dds`, `64x128` `DX10`), paired with `obj/shield2.txt`
+  sidecar bounds.
+- **Solid-color `MD_MAT_COLOR` LGMD v3 convention** (verified against
+  `thief.kpf :: obj/mercury.bin`):
+  - Material `type = 1` (`MD_MAT_COLOR`, no external texture), `uv_bytes = 0`.
+  - Polygon `type = 0x59` (`nv = 3`) uses `24` bytes (`12 + 4 * nv`, no UV
+    indices), followed by an `MD_NODE_RAW` (`type = 4`) BSP leaf node listing
+    `u16` polygon byte offsets.
+
+---
+
+## 4. `DarkOverlay` / `TOverlay` and Squirrel runtime findings
+
+Squirrel scripts registered via `DarkOverlay.AddHandler(handler)` can receive
+both `DrawHUD()` and `DrawTOverlay()` callbacks, which gate rendering APIs
+differently:
+
+| API | Allowed in `DrawHUD()` | Allowed in `DrawTOverlay()` | Notes / VA |
+|---|---|---|---|
+| `DrawBitmap`, `DrawSubBitmap`, `DrawString`, `DrawLine` | Yes (`[0x14f720990] == 1`) | No (unless `0x140f64704 != -1`) | `DrawBitmap` internal at `0x140451030` |
+| `DrawTOverlayItem(handle)` | **No** (`[0x14f721c68] == 0`) | Yes (`[0x14f721c68] == 1`) | `0x1404519a0`; `DrawTOverlay` called from HUD pass at `0x140422df2` |
+
+### Key `TOverlay` and `Engine` behaviors
+
+- **Per-frame visibility**: `DrawTOverlay` (`0x140451a00`) clears each drawn
+  item's active flag (`[rbx] = 0` at `0x140451b3a`) after rendering. Any
+  overlay handle not passed to `DrawTOverlayItem(handle)` during a frame stays
+  hidden on that frame without destroying or recreating the handle.
+- **Handle pool cap**: `CreateTOverlayItem` (`0x140450680`) enforces a fixed
+  maximum of `64` (`0x40`) concurrent items (`0x140450698`).
+- **Canvas coordinates**: `TOverlay` scale/offset globals
+  (`0x140f8ae20`–`0x140f8ae30`) are `(1.0, 0.0, 0.0, 1.0, 1.0)`, matching 1:1
+  canvas pixels returned by `Engine.GetCanvasSize(wRef, hRef)` (`0x1402e53a0`,
+  expects two `int_ref()` arguments).
+- **`DarkOverlay.CreateTOverlayItemFromBitmap(x, y, alpha, bm, trans_bg)`**
+  (`0x1403121c0` -> `0x140450b40`): takes 5 Squirrel arguments, allocates a
+  32-bit `BMT_FLAT32` (`0xa`) GPU texture, clears alpha to `0` when
+  `trans_bg != 0` (`0x14045092d`), and sets `BMF_TRANS | BMF_POW2` (`0x62c`) on
+  power-of-two dimensions (`0x1404508a3`–`0x1404508c1`).
+- **`DarkOverlay.GetBitmap(name, path = "intrface\\")`**
+  (`0x140310df0` -> `0x14044fff0`): binds `"Image"` (`0x140c6a660`) resources
+  via `IResMan::Bind`. The `Image` resource factory table (file offset
+  `0xf8a470`) supports `.pcx`, `.tga`, `.cel`, `.gif`, `.bmp`, `.png`, and `.dds`.
+- **`Engine.ConfigGetFloat(name, float_ref)`** (`0x1402e4af0`): returns a
+  boolean (`true` if defined as a float), matching `Engine.ConfigGetInt`
+  (`0x1402e48b0`), using `float_ref.tofloat()` and `int_ref.tointeger()`.
+
+---
+
+## 5. Modding implications & open verification
+
+Because `cHPBar` cannot be toggled dynamically via config vars at runtime and
+`inv_enabled 0` hides the light gem as well, a standalone `.kpf` mod can emulate
+`hide_maxed_hpbar` without modifying `Thief1Remastered.exe` by:
+
+1. Overriding `obj/shield2.bin` (ordered above `mods/thiefee.kpf`) with a
+   minimal degenerate LGMD v3 mesh (`MD_MAT_COLOR`, zero-area triangle) so the
+   native 3D `cHPBar` renders zero pixels while `cAirBar` and the light gem stay
+   untouched.
+2. Implementing `IDarkOverlayHandler.DrawTOverlay()` in Squirrel to draw
+   replacement shield sprites using the vanilla `cHPBar` geometry only when
+   `HitPoints` is below the configured threshold.
+
+### Unverified at runtime
+
+- Live in-game Vulkan/Proton rendering of the degenerate `MD_MAT_COLOR`
+  `obj/shield2.bin` override and `DrawTOverlay` shield sprite positioning across
+  resolutions and mission transitions still requires direct playtesting.

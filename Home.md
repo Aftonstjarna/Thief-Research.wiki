@@ -9,6 +9,9 @@ standalone KEX/NewDark mods for *Thief: The Dark Project Remastered*.
 - [Detection mechanics and the Ghost achievement](Research-DETECTION-AND-GHOST-ACHIEVEMENT) — `DrAchDetected`, `AchPlayerDetected` disassembly, end-level stats, and `TTDPR_GHOST` unlock gates.
 - [Detection triggers, conversations, and creature audit](Research-DETECTION-TRIGGERS-AND-CREATURES) — every event, NPC conversation (`Abort >= 3`), non-hostile `Creature`, security camera, and exemption across `miss1`–`miss17`.
 - [FM overrides, mod loading order, and uber_mod_path](Research-FM-OVERRIDES-AND-MOD-LOADING) — Dark Engine search order, `MountAllMods` / `modinfo.json` disassembly, `./res` and `cam_mod.ini` `uber_mod_path` overrides, switching FM translations in the Mods menu after a one-time config edit, and `$kexlang` behavior.
+- [HUD status bars, cHPBar, and DarkOverlay](Research-HUD-HPBAR-AND-DARKOVERLAY) — `hide_maxed_hpbar` status, `cHPBar` / `cStatusBar` geometry, `shield2.bin` structure, and `DarkOverlay` / `TOverlay` Squirrel APIs.
+- [First-person camera, vertical pitch, and head-offset mechanics](Research-FIRST-PERSON-CAMERA-AND-PITCH) — `CameraUpdate` / `PhysPlayerCameraOffset` disassembly, `eyeloc` and `.cfg` camera options, `cPlayerMotion` submodel offsets, and Squirrel/native neck-pivot modding paths.
+- [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG) — three config stores, why console `set` skips `cam_user.cfg`, `g_region` / `modscript.lua` startup persistence, bare-flag checks, `inv_enabled`, and `highlight_level` findings.
 
 ## Mods & configuration
 

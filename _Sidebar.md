@@ -6,6 +6,9 @@
 - [Detection & Ghost achievement](Research-DETECTION-AND-GHOST-ACHIEVEMENT)
 - [Detection triggers & creatures](Research-DETECTION-TRIGGERS-AND-CREATURES)
 - [FM overrides & mod loading](Research-FM-OVERRIDES-AND-MOD-LOADING)
+- [HUD, cHPBar & DarkOverlay](Research-HUD-HPBAR-AND-DARKOVERLAY)
+- [Camera, pitch & head offsets](Research-FIRST-PERSON-CAMERA-AND-PITCH)
+- [Config stores & .cfg mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)
 
 ### Modding & config
 

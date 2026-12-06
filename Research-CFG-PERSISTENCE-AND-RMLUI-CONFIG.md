@@ -1,0 +1,172 @@
+> [Home](Home) · [Research](Research)
+
+# Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics
+
+Engine disassembly and script-runtime findings for configuration stores, why
+console `set` changes do not write to `cam_user.cfg`, what RmlUi Lua and
+Squirrel can read or persist at runtime, and how key HUD, subtitle, and
+highlight `.cfg` variables behave in *Thief: The Dark Project Remastered*.
+
+---
+
+## 1. Verification scope
+
+All findings below were verified against the installed game binary and archives:
+
+- **`Thief1Remastered.exe`**: SHA-256 `6b15368b15c6a1309c4f10e050bd558e218072e7021e26f43415090ae036f31c`
+- **`base.kpf`**: `defaults/cam.cfg`, `defaults/cam_ext.cfg`, `defaults/dark.cfg`, `menu/main.rml`, `menu/lua/modscript.lua`, `menu/lua/gscript.lua`
+- **`mods/thiefee.kpf`**: `sq_scripts/libs/player.nut`, `sq_scripts/libs/reticule_handler.nut`
+
+---
+
+## 2. Three config stores and `thief.save_config()`
+
+Thief Remastered splits settings across three independent runtime stores, each
+saved to its own file when `thief.save_config()` (`0x1402c17b0` -> `0x140294f60`)
+runs:
+
+1. **KEX cvar manager -> `kexengine.cfg`** (`0x140294f87` calls
+   `WriteUserConfig`): writes registered KEX cvars flagged with `CVF_ARCHIVE`
+   (`0x10`) using `seta <name> "<val>"\n`.
+2. **Dark Engine config hash table (`0x141898dc0`) -> `cam_user.cfg`**
+   (`0x140295023` calls `config_write_file("cam_user.cfg", filter_0x14049b7f0)`
+   at `0x140947b70`): holds Dark Engine / NewDark `set` variables and
+   `thief_options` graphics/HUD settings.
+3. **`IInputBinder` (`0x141579b58`) -> `user.bnd`** (`0x1402950d7` calls
+   `IInputBinder::SaveBndFile` on `"user:user.bnd"`): holds key bindings plus
+   control and camera toggles (`climb_touch`, `auto_search`, `bow_zoom`,
+   `goal_notify`, `auto_equip`, `joystick_*`, and `mouse_*`).
+
+---
+
+## 3. Why console `set` does not persist to `cam_user.cfg`
+
+Both Dark Engine's `set` command (`0x1404829b0`) and its KEX wrapper
+(`0x140334e30`) update the in-memory table (`0x141898dc0`) through `config_set`
+(`0x1409488e0` -> `0x140947270`), and then immediately overwrite the entry's
+priority field `[entry + 0x1c]` with `0` (`0x140482a94` and `0x140334fb1`):
+
+```text
+mov DWORD PTR [rcx+0x1c], 0x0
+```
+
+When `thief.save_config()` later calls `config_write_file` (`0x140947b70`), both
+its in-place update loop (`0x1409480f2`) and its new-variable append loop
+(`0x140948406`) skip every entry whose `priority` (`[rdi + 0x1c]`) is `0` or
+`-1`. In addition, the `cam_user.cfg` filter `filter_0x14049b7f0` (`0x14049b7f0`)
+checks `[entry + 0x20]` (`origin_filename`) and only allows appending variables
+whose origin is `NULL` or matches the target filename (`"cam_user.cfg"`).
+
+By contrast, native `thief_options` setters (such as `0x1402c26e0` for
+`inv_item_timeout`, `0x1402c28f0` for `reticule_enabled`, and `0x1402c0374`–
+`0x1402c0a78`) call `config_set` without zeroing priority, so those native
+options persist into `cam_user.cfg`. Any arbitrary Dark Engine variable modified
+via `kex.execute("set ...")` or the in-game console stays active in memory only
+for the current session.
+
+---
+
+## 4. RmlUi Lua config access, KEX cvars, and `modscript.lua`
+
+### Lua sandbox and command contexts
+
+- **`loadedlibs` (`0x140da30b0`)**: RmlUi Lua opens `_G`, `package`,
+  `coroutine`, `table`, `string`, `math`, `utf8`, and `debug`. File and process
+  libraries (`io`, `os`) are omitted, so menu Lua scripts cannot write
+  `cam_user.cfg` directly.
+- **`HK_ALL` vs mission-only commands**: `set`, `unset`, `eval`, `ifdef`, and
+  `ifndef` carry `ctx = 0xffffffff` and run via `kex.execute(...)` as early as
+  the Main Menu. `quest_create` carries `ctx = 0x6` (`0x1404579f0`) and does not
+  run at the Main Menu before a mission loads.
+
+### Reading live Dark Engine config from RmlUi Lua
+
+Most `thief_options` data-model getters (for `joystick_*`, `mouse_*`,
+`auto_equip`, and `climb_touch`) read `IInputBinder` (`0x141579b58`) or clamp
+their output. Three numeric `thief_options` getters read directly from
+`config_get_int` / `config_get_float` (`0x140948980` on `0x141898dc0`) without
+clamping and can be probed from an RmlUi document after updating the context:
+
+| Binding | VA | Type | Fallback default when undefined |
+|---|---|---|---|
+| `bob_factor` | `0x1402c2530` | `float` (`0x66`) | `1.0` |
+| `fov` | `0x1402c2640` | `float` (`0x66`) / `double` | `90.0` (when undefined or `<= 0`) |
+| `inv_item_timeout` | `0x1402c2740` | `int32` (`0x69`) | `1` (ms / int; writes directly from `[rsp+0x40]`) |
+
+### Persisting data through KEX cvars (`kexengine.cfg`)
+
+- `kex.cvar_get` (`0x1401e0020`, string branch `0x1401e028f`) and `kex.cvar_set`
+  (`0x1401e0370`, string branch `0x1401e05bc`) read and write registered KEX
+  cvars from RmlUi Lua. Console `seta` (`0x14013f970`) only updates cvars that
+  are already registered and flagged `CVF_ARCHIVE` (`0x10`).
+- `WriteUserConfig` (`0x1401b766f`–`0x1401b78c9`) checks `0x1401428b0` (requiring
+  the value string plus overhead `<= 0x400`, `1024` bytes) and formats each
+  `seta {} "{}"\n` line into a `1023`-byte (`0x3ff`) buffer at `0x1401b7893`.
+- Eight string cvars (flag bit `0x08`) are registered via `0x140142c30` in
+  `Thief1Remastered.exe`:
+
+| Cvar | Flags | Default | Role / binary consumers |
+|---|---|---|---|
+| `g_language` | `0x18` | `""` | Active UI/text localization language |
+| `con_consoleKey` | `0x18` | `"backquote"` | Console toggle key |
+| `r_gamepadStyle` | `0x818` | `"detect"` | Prompt icon style (`detect`, etc.) |
+| `g_region` | `0x18` | `""` | Locale override (`0x1419c6690`), read only at `0x1402b7d0e` -> `0x1401b1b80` for save-slot timestamp formatting; non-locale strings fail validation in `0x14016ebd0` and fall back to `"en-US"` (`0x1401b1c76`) |
+| `r_rhirenderfamily` | `0x18` | `"vulkan"` | Graphics API backend |
+| `snd_device` | `0x18` | `""` | Audio device (`openal` / `kexsnd`) |
+| `snd_voice_language` | `0x18` | `""` | Voice audio language folder |
+| `kf_basepath` | `0x8` | `""` | Base search path (not archived) |
+
+### Main Menu startup hook (`modscript.lua`)
+
+`base.kpf :: menu/main.rml` loads `<script src="lua/modscript.lua"></script>`
+(vanilla stub: `-- Mods can override this file`) automatically on Main Menu
+startup. Overriding `local/menu/lua/modscript.lua` lets a menu mod restore saved
+`set` / `unset` overrides into `0x141898dc0` once per boot before any mission or
+submenu opens.
+
+---
+
+## 5. Verified `.cfg` variable behaviors & Squirrel config APIs
+
+- **Bare-flag boolean checks (`config_is_defined`, `0x140949080`)**: reads the
+  string value (`0x1409490dc` / `0x1409490fb`) and returns `false` only when
+  missing or equal to `"0"` (`0x140949108`–`0x140949114`). Any other value,
+  including an empty string `""` produced by bare flags in
+  `base.kpf :: defaults/cam_ext.cfg` (such as `new_mantle` and
+  `subtitles_show_volume`), evaluates to `true`.
+  - `subtitles_bg_textwidth` (`0x1404b935c`), `subtitles_show_volume`
+    (`0x1404b926e`), `new_mantle` (`0x140513b6e`), and `postprocess`
+    (`0x140297619`) all use `0x140949080`.
+- **Subtitle formatting**: `subtitles_font_name` (`0x1404b7cad` via
+  `0x140948bb0`) and `subtitles_bg_textwidth` (`0x1404b935c` via `0x140949080`)
+  read from `0x141898dc0`.
+- **HUD visibility (`inv_enabled`) vs init-only size vars**:
+  - `inv_status_height` (`0x1404227db`) and `inv_obj_height` (`0x140422772`) are
+    read during HUD initialization, whereas `inv_enabled` (`0x14042296c`) is
+    checked every frame inside `inv_render` (`0x140422950`).
+  - When `inv_enabled == 0`, `inv_render` branches at `0x14042298e` straight to
+    `0x140422dfc`, skipping both `IDarkOverlayHandler::DrawHUD` (`0x140422d9a`)
+    and `IDarkOverlayHandler::DrawTOverlay` (`0x140422df2`). Any mod that needs
+    code to keep running while the HUD is hidden must use a simulation-loop
+    `SqRootScript` (e.g., `SetOneShotTimer` / `OnTimer` attached via
+    `gamesys.dml` `+MetaProp "Avatar" ...`) rather than relying only on
+    `DrawHUD()`.
+  - `reticule_enabled` (`0x1402c2974`) is polled on frame updates by
+    `mods/thiefee.kpf :: sq_scripts/libs/player.nut` (`ConfigSubscribe`) and
+    consumed in `reticule_handler.nut`.
+- **Interact (frob) highlight (`highlight_level`)**:
+  - `highlight_level` (`base.kpf :: defaults/dark.cfg` has `;highlight_level 23`)
+    is read once during initialization at `0x140579eb0`, divided by `100.0`
+    (`0x140dac9e0`), and written to `0x140f7e498` (binary default `0.35`).
+  - On every frame while focusing a frobbable object (`0x14f723094 != 0`),
+    `0x14044c18a`–`0x14044c1de` overwrites `0x140f7e498` with a hardcoded fade
+    from `0.21` (`0x140dac0b0`) to `0.47` (`0x140dac158`) over `129.0` ms
+    (`0x140daccf0`), which the object renderer copies at `0x14055de9a`. No
+    config variable or console command disables interact highlighting.
+- **Squirrel config API behavior**:
+  - `Engine.ConfigIsDefined` (`0x14031f260` -> `0x14038ed50`) checks raw
+    hash-table membership in `0x141898dc0` (returning `true` even when the value
+    is `"0"`, unlike `0x140949080`).
+  - `Engine.ConfigGetInt` (`0x14031f360` -> `0x14038eda0`) expects an `int_ref`
+    out-parameter and returns a boolean (`true` if present) rather than the
+    integer value.
