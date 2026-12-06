@@ -12,6 +12,7 @@ standalone KEX/NewDark mods for *Thief: The Dark Project Remastered*.
 - [HUD status bars, cHPBar, and DarkOverlay](Research-HUD-HPBAR-AND-DARKOVERLAY) — `hide_maxed_hpbar` status, `cHPBar` / `cStatusBar` geometry, `shield2.bin` structure, and `DarkOverlay` / `TOverlay` Squirrel APIs.
 - [First-person camera, vertical pitch, and head-offset mechanics](Research-FIRST-PERSON-CAMERA-AND-PITCH) — `CameraUpdate` / `PhysPlayerCameraOffset` disassembly, `eyeloc` and `.cfg` camera options, `cPlayerMotion` submodel offsets, and Squirrel/native neck-pivot modding paths.
 - [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG) — three config stores, why console `set` skips `cam_user.cfg`, `g_region` / `modscript.lua` startup persistence, bare-flag checks, `inv_enabled`, and `highlight_level` findings.
+- [Subtitles, `.SUB` lookup tables, and `base.kpf` localization](Research-SUBTITLES-AND-LOCALIZATION) — `thiefee.kpf` and `thief-ttm.kpf` `.SUB` mappings, `base.kpf/localization/loc_*.txt` sections, `$` token resolution and literal text fallback in `Thief1Remastered.exe`, `movies/*.srt` subtitles, and extraction quirks.
 
 ## Mods & configuration
 

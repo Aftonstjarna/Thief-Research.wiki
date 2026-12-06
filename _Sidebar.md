@@ -10,6 +10,7 @@
 - [Camera, pitch & head offsets](Research-FIRST-PERSON-CAMERA-AND-PITCH)
 - [Config stores & .cfg mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)
 - [Thief II FM quirks](Research-THIEF2-FM-COMPATIBILITY-AND-ENGINE-QUIRKS)
+- [Subtitles & localization](Research-SUBTITLES-AND-LOCALIZATION)
 
 ### Modding & config
 
