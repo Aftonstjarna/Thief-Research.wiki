@@ -9,6 +9,7 @@
 - [HUD, cHPBar & DarkOverlay](Research-HUD-HPBAR-AND-DARKOVERLAY)
 - [Camera, pitch & head offsets](Research-FIRST-PERSON-CAMERA-AND-PITCH)
 - [Config stores & .cfg mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)
+- [Thief II FM quirks](Research-THIEF2-FM-COMPATIBILITY-AND-ENGINE-QUIRKS)
 
 ### Modding & config
 
