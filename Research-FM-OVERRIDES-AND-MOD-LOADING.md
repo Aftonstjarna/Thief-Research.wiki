@@ -105,3 +105,31 @@ At startup (`0x14015e3b0`), the engine loads `base.kpf`, `thief.kpf`, `thiefee.k
 - **Priority when multiple `uber_mod_path` KPFs are enabled**: Left-to-right order in `uber_mod_path` takes precedence over the sort order shown in **Extras → Mods**.
 - **Config file to edit**: Put `uber_mod_path` in `cam_mod.ini` (`0x1404a467c`); `cam_user.cfg` is separate.
 - **Extension precedence & `fm.cfg` exclusions**: Ensure the FM does not ship another file extension with higher priority for the same asset (e.g. `.ogg` vs `.wav`, `.dds`/`.png` vs `.pcx`/`.gif`, or a `.mtl` material override). Additionally, NewDark's `fm.cfg` exclusion handling (`0x1404a53d0`) can strip matching paths (or `*`) from both `mod_path` and `uber_mod_path`.
+
+---
+
+## 6. Launching directly into a Fan Mission on startup (`-fm=name` vs `cam_mod.ini`)
+
+`-fm=name` is still parsed by `Thief1Remastered.exe`, but it fails for `.kpf` Fan Missions because `ModManagerInit` (`0x1404a45d0`) mounts archives before reading command-line FM flags:
+
+1. `0x1404a467c` loads `cam_mod.ini`.
+2. `0x1404a473d`–`0x1404a4757` reads `fm` from `cam_mod.ini` into `g_ActiveFM` (`0x14049c750`).
+3. `0x1404a475c` calls `MountAllMods()` (`0x1404a4300`), which mounts `fms/<g_ActiveFM>.kpf` (or `workshop:<id>`) into KEX VFS (`kpf:/fms/<name>/`) and mounts its `mod_hd` archive if configured.
+4. `0x1404a476b` calls `mod_config_save()` (`0x14049fd10`), which clears `fm` and `fm_path` whenever `g_ActiveFM` is empty (leaving `fm_path` at the default physical folder `fms`).
+5. `0x1404a4779` calls `InitModPaths` (`0x1404a3340`) last, which finally parses `-fm=name` (`0x1404a3450`–`0x1404a34f6`) and calls `SetCurrentFM(name)` (`0x1404a2f50`).
+
+Because `-fm=name` runs after `MountAllMods()`, the `.kpf` archive is never mounted, so `-fm=thief_2` looks for a loose directory `./fms/thief_2/` instead of `fms/thief_2.kpf`. KEX's `-setvar` (`0x140142a50`) only sets KEX cvars and does not set Dark Engine's `fm` config variable either.
+
+### Working startup options
+
+- **Set `fm` in `cam_mod.ini` before launching (works for `.kpf` and Workshop FMs)**:
+  Add the `.kpf` stem (or `workshop:<id>`) to `Saved Games/Nightdive Studios/Thief Remastered/cam_mod.ini`:
+
+  ```ini
+  fm thief_2
+  fm_path kpf:/fms
+  ```
+
+  Because `ModManagerInit` reads `fm` before calling `MountAllMods()`, it mounts the `.kpf`, loads any `"mod_hd"` pack from `campaigninfo.json`, and boots straight into that FM. Per-FM shortcuts can use a small wrapper script to write or clear the `fm` line right before launching `Thief1Remastered.exe`.
+- **Extract the FM into a physical folder (`<game_dir>/fms/<folder_name>/`)**:
+  Unpacked loose-folder FMs do load via `-fm=<folder_name>`, because `SetCurrentFM` resolves against `./fms/`. However, `g_ActiveFM` remains empty on this path, so KEX features tied to `g_ActiveFM` (such as auto-mounting `"mod_hd"` from `campaigninfo.json`) are skipped.
