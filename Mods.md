@@ -39,6 +39,10 @@ Dark Project Remastered*.
   - `DarkOverlay.DrawTOverlayItem(handle)` only renders inside `DrawTOverlay()`, while `DrawBitmap`, `DrawSubBitmap`, `DrawString`, and `DrawLine` run inside `DrawHUD()`. Omitting `DrawTOverlayItem(handle)` on a frame hides that item on that frame; `CreateTOverlayItem` caps active items at `64`.
   - `DarkOverlay.GetBitmap(name, path)` defaults `path` to `"intrface\\"` and loads `.png`, `.dds`, `.tga`, `.pcx`, `.gif`, `.bmp`, and `.cel` `Image` resources.
   - `Engine.GetCanvasSize(wRef, hRef)` fills two `int_ref()` values in 1:1 `TOverlay` pixel space, and `Engine.ConfigGetFloat(name, floatRef)` reads float config variables (`floatRef.tofloat()`).
+- **Dynamic keybinds & raw key capture** (see [HUD status bars, cHPBar, and DarkOverlay](Research-HUD-HPBAR-AND-DARKOVERLAY)):
+  - `DarkUI.IsCommandBound(cmd)` and `DarkUI.DescribeKeyBinding(cmd)` inspect `user.bnd` bindings filtered to the active input device (KBM vs. gamepad), letting mods fall back to `IDarkOverlayHandler::HandleKey(ch, keycode)` (`DarkOverlay.SetKeyboardInputCapture(true)`) only when unbound and show live keybind prompts.
+- **Overlay visibility, sizing, & reload state**:
+  - Check `Quest.Get("HideInterface") != 0` in `DrawHUD()` to hide with the native HUD, measure text dynamically with `DarkOverlay.GetStringSize(text, wRef, hRef)` (`int_ref()`), read the active map via `Version.GetMap(str)`, and initialize reload-persistent flags with `if (!("g_..." in getroottable()))`.
 
 ---
 

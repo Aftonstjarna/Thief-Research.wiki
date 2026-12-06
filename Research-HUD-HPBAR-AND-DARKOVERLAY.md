@@ -140,6 +140,45 @@ differently:
   boolean (`true` if defined as a float), matching `Engine.ConfigGetInt`
   (`0x1402e48b0`), using `float_ref.tofloat()` and `int_ref.tointeger()`.
 
+### Keyboard capture, `DarkUI` keybinds, and overlay helpers
+
+- **Raw keyboard capture (`IDarkOverlayHandler::HandleKey(ch, keycode)`)**
+  (observed in Kinboat's `achievement_ui_tracker.nut`):
+  - Calling `DarkOverlay.SetKeyboardInputCapture(true)` inside `DrawHUD()`
+    enables raw keyboard callbacks to `HandleKey(ch, keycode)`.
+  - Special/function keys OR `0x800` with the scancode (for example,
+    `F10 = 0x844`), key-down is tested with `(keycode & KB_FLAG_DOWN) != 0`, and
+    returning `true` consumes the key. Tracking `m_sawKeyDown` provides a
+    release-event fallback if key-down events are absent.
+  - When disabling a fallback keybind, stop calling `SetKeyboardInputCapture(true)`
+    and return `false` from `HandleKey` rather than calling
+    `SetKeyboardInputCapture(false)`, which could disrupt other overlay mods.
+- **`DarkUI.IsCommandBound(cmd)` & `DarkUI.DescribeKeyBinding(cmd)`**
+  (verified in `Thief1Remastered.exe` and `mods/t1fixed.kpf :: sq_scripts/TutorialScripts.nut`):
+  - `DarkUI.IsCommandBound(cmd)` (`0x14030d330` -> `cDarkUISrv::IsCommandBound`
+    `0x140452640`): takes one `user.bnd` command string (including multi-word
+    commands such as `"inv_toggle_select sword"` or `"set aut_toggle 1"`) and
+    returns a Squirrel `bool` (`OT_BOOL`).
+  - `DarkUI.DescribeKeyBinding(cmd)` (`0x14030d4c0` -> `cDarkUISrv::DescribeKeyBinding`
+    `0x1404526d0`): collects up to `16` bound controls, wraps each formatted
+    control name in `[` and `]` (`0x140c20fe8` / `0x140c081d4`), joins multiple
+    bindings with `intrface/english/MISC.STR :: between_key_bindings` (`" or "`),
+    and returns `""` when unbound.
+  - Both route through `0x1404245d0`, which queries `IInputBinder`
+    (`0x141579b58`) and filters `"joy*"` vs. keyboard/mouse controls against the
+    last active input device timestamps (`0x1414aa7e8` vs.
+    `max(0x1414aa7f8, 0x1414aa800)`). This allows a single dynamic keybind with
+    automatic fallback and device-aware HUD prompts.
+- **Overlay layout & environment helpers** (observed in `achievement_ui_tracker.nut`):
+  - `Quest.Get("HideInterface") != 0` indicates the native HUD is hidden.
+  - `DarkOverlay.GetStringSize(text, wRef, hRef)` fills two `int_ref()` values
+    for dynamic line-height and column-width calculations across resolutions and
+    UI scales.
+  - `Version.GetMap(strRef)` populates a `string()` with the current `.mis`
+    filename (e.g., `"miss2.mis"`).
+  - `if (!("g_..." in getroottable()))` initializes lightweight global state
+    (such as overlay visibility) that survives mission and script reloads.
+
 ---
 
 ## 5. Modding implications & open verification

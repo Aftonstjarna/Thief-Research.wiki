@@ -119,6 +119,23 @@ qualify), knockouts (`DrSKnockout`), kills (`DrSKills`), bodies discovered
   `Alertness >= 3` + `AIAwareness(Player).Level >= 3` check (without
   `NoStatDetect`) and writes to `DrAchStealHammerDetected`.
 
+### Other achievement & playthrough quest variables
+
+The following counters and rules were observed in Kinboat's Achievement UI Tracker (`achievement_ui_tracker.nut`) and cross-checked end-of-mission screens:
+
+- **Mission vs. campaign split (`DrS*` + `DrSCm*`)**: The engine merges a mission's `DrS*` stats into campaign totals (`DrSCm*`) only on mission completion, so live playthrough progress is `DrSCm* + DrS*`:
+  - `DrSCmKnockout + DrSKnockout` (*Pleasant Dreams*, goal `50`)
+  - `DrSCmLockPickDoors + DrSLockPickDoors` (*Breaking and Entering*, goal `25`)
+  - `DrSCmAerials + DrSAerials` (*Aerial Assault*, goal `10`)
+  - `DrSCmDmgDeal + DrSDmgDealt` (*Pacifist*, `< 20`)
+  - `DrSCmLootTotal - DrSCmLoot` (*Master Thief*, missed loot across completed missions `<= 0`)
+  - `DrSCmMissions`: completed mission count, compared against the current mission's campaign index (`0`–`15`) to distinguish full runs from mission-select starts.
+- **Direct achievement counters**: `DrAchAsperseZombies` (`10`), `DrAchBreakDoors` (`3`), `DrAchFindAllLoot` (`3`), `DrAchDouseTorches` (`100`), and `DrAchMinDifficulty` (unset until first recorded on a new campaign; mission-select runs initialize it to `0`).
+- **Difficulty & loot caveats**:
+  - Difficulty is stored in `difficulty` (lowercase) with fallback to `Difficulty`.
+  - `TOTAL_LOOT` updates only on mission completion; live carried loot must sum `Loot` (`Gold`, `Gems`, `Art`) across `Link.GetAll("Contains", player)`.
+  - *Break from Cragscleft Prison* (`miss3`) total loot differs between Normal (`1938`) and Expert (`1688`), and *The Lost City* (`miss9`) total (`3205` vs. `2845`) includes `360` in masks that only have loot value if the papyrus was purchased from Gervasius.
+
 ---
 
 ## 7. Testing note (`win_mission`)
