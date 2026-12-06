@@ -14,7 +14,7 @@ highlight `.cfg` variables behave in *Thief: The Dark Project Remastered*.
 All findings below were verified against the installed game binary and archives:
 
 - **`Thief1Remastered.exe`**: SHA-256 `6b15368b15c6a1309c4f10e050bd558e218072e7021e26f43415090ae036f31c`
-- **`base.kpf`**: `defaults/cam.cfg`, `defaults/cam_ext.cfg`, `defaults/dark.cfg`, `menu/main.rml`, `menu/lua/modscript.lua`, `menu/lua/gscript.lua`
+- **`base.kpf`**: `defaults/cam.cfg`, `defaults/cam_ext.cfg`, `defaults/dark.cfg`, `menu/main.rml`, `menu/mods.rml`, `menu/lua/modscript.lua`, `menu/lua/mods.lua`, `menu/lua/gscript.lua`
 - **`mods/thiefee.kpf`**: `sq_scripts/libs/player.nut`, `sq_scripts/libs/reticule_handler.nut`
 
 ---
@@ -170,3 +170,41 @@ submenu opens.
   - `Engine.ConfigGetInt` (`0x14031f360` -> `0x14038eda0`) expects an `int_ref`
     out-parameter and returns a boolean (`true` if present) rather than the
     integer value.
+
+---
+
+## 6. Dynamic mod discovery (`shock2_mods`), `.kpf` VFS mounting, and RmlUi `LoadDocument`
+
+### `.kpf` VFS mount prefix (`mods/<slug>/`)
+
+- When the mod loader mounts enabled archives from `mods/` (`0x1404a38f5`–`0x1404a391e`),
+  `kexPakFileLocal::LoadZipFile` (`0x14007d830`) copies the configured mount prefix into
+  the archive's `mountPoint` buffer at `[archive + 0x20c]` via `0x14007d020` (appending
+  `'/'` if missing) and prepends `mods/<slug>/` to every indexed entry path in the archive
+  (`0x14007e0d6`–`0x14007e1db`).
+- Because of that `mods/<slug>/` prefix, two `.kpf` archives with the same internal relative
+  path do not collide under `mods/<slug>/<file>`, whereas RmlUi Lua's `require` searcher
+  uses the hardcoded pattern `"luamod/{}.lua"` (`0x1401d95d4`, `kexRml.cpp`), which searches
+  `local/luamod/` or unprefixed archives rather than `mods/<slug>/`. Clearing
+  `package.loaded[name]` before calling `require` allows Lua modules to re-execute across
+  repeated RmlUi document opens.
+
+### Probing enabled mods via `shock2_mods`
+
+- `RmlMods.cpp` exposes the `shock2_mods` data model (`installed_mods`, used by
+  `base.kpf :: menu/mods.rml`), populated by `BuildModsList` (`0x14028cd00`). Each element
+  exposes `name` (such as `"kpf:/mods/<slug>"` or `"*kpf:/mods/<slug>"`), `displayName`,
+  and `enabled` (`setne al` from `name[0] != '*'` at `0x14028d72e`–`0x14028d734`).
+- Calling `shock2.mods_enable("")` (`0x140292dd0`–`0x140292eb1`) finds no matching mod name
+  (making no config changes) and calls `BuildModsList()` at `0x140292ea0`, refreshing
+  `shock2_mods` synchronously. An RmlUi Lua menu can inject a hidden `data-model="shock2_mods"`
+  DOM snippet (`data-for="installed_mods"`), call `rmlui.contexts.main:Update()`, and read
+  the live enabled mod list.
+
+### Loading self-contained manifests with `LoadDocument` / `UnloadDocument`
+
+- `rmlui.contexts.main` exposes `LoadDocument(path)` and `UnloadDocument(doc)` to RmlUi Lua.
+- Iterating enabled `.kpf` slugs `<slug>` and calling
+  `rmlui.contexts.main:LoadDocument("mods/" .. slug .. "/mcm.rml")` executes any inline or
+  `<script src="...">` script inside that archive's `mcm.rml` in the shared RmlUi Lua state,
+  after which `rmlui.contexts.main:UnloadDocument(doc)` frees the temporary document cleanly.
