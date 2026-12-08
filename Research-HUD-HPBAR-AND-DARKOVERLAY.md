@@ -139,6 +139,20 @@ differently:
 - **`Engine.ConfigGetFloat(name, float_ref)`** (`0x1402e4af0`): returns a
   boolean (`true` if defined as a float), matching `Engine.ConfigGetInt`
   (`0x1402e48b0`), using `float_ref.tofloat()` and `int_ref.tointeger()`.
+- **Do not call `DarkOverlay.RemoveHandler(...)` inside `DrawHUD()`**
+  (verified in `Thief1Remastered.exe` `1.1.7314`): the HUD pass (`0x140422d9a`
+  -> `0x1402d6cad` -> `0x1402d5c40`) traverses the registered
+  `IDarkOverlayHandler` linked list recursively (`0x1402d5c4a`–`0x1402d5c53`)
+  and invokes `"DrawHUD"` (`0x140c83a18`) via `0x1402d57d0` while unwinding,
+  keeping raw node pointers (`rbx`) on the C++ call stack for every outer
+  handler. Calling `DarkOverlay.RemoveHandler(...)` on another handler (or on
+  the currently executing handler) from inside `DrawHUD()` unlinks and
+  releases its `SQInstance` while an enclosing recursive frame still points
+  to it; unwinding to that frame dereferences a null `_class` pointer at
+  `0x1409f7554` (`mov 0x30(%rcx), %rcx`, access violation reading
+  `0x0000000000000030`). Call `DarkOverlay.RemoveHandler(...)` only at
+  top-level script load/reload, and use a shared Squirrel boolean flag to
+  pause or disable a handler at runtime.
 
 ### Keyboard capture, `DarkUI` keybinds, and overlay helpers
 

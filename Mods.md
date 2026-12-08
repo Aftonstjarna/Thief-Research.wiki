@@ -30,8 +30,10 @@ Dark Project Remastered*.
   - `sq_scripts/<name>.nut` (auto-loaded by the KEX Squirrel runtime) and/or asset overrides (`materials/`, `snd/`, etc.).
 - **Overlay handler pattern**:
   - Subclass `IDarkOverlayHandler`, clean up any prior global instance via
-    `DarkOverlay.RemoveHandler(...)` on reload, and register via
-    `DarkOverlay.AddHandler(...)`.
+    `DarkOverlay.RemoveHandler(...)` at top-level script reload (never inside
+    `DrawHUD()`, which walks the handler list recursively and crashes if a
+    handler is removed mid-pass; gate runtime pausing on a flag instead), and
+    register via `DarkOverlay.AddHandler(...)`.
   - Store mutable tracking state in a plain Squirrel table (e.g.
     `g_DetectNotifyState <- { ... }`) rather than member fields directly on the
     `IDarkOverlayHandler` subclass to avoid slot issues on native C++ classes.

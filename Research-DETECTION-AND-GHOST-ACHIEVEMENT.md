@@ -74,6 +74,16 @@ of the following checks pass:
 > `3` will not re-fire `OnAlertness` unless its alert level drops below `3` and
 > returns to `3`.
 
+### Detection vs. Alert Level 3 vs. Combat
+
+These three AI states overlap in normal play, though each tracks a distinct condition in Dark Engine:
+
+| State | Condition | Cases where it differs from the others |
+|---|---|---|
+| **Detection (`DrAchDetected`)** | `Alertness >= 3` **and** `AIAwareness(Player).Level >= 3` on a `Creature` without `NoStatDetect` | Requires awareness directly attached to `Player`; skips indirect Alert `3` searches (bodies, missing loot, rival faction fights) where `AIAwareness(Player) < 3`, and fires even for non-combatants (`AI_NonHst`) that never attack. |
+| **Alert Level 3 (`AI.GetAlertLevel(ai) >= 3`)** | High-alert state on an AI | Fires on indirect triggers (`AIInvest` high-alert searches from explosions, loud noises, bodies, stolen loot, or alert broadcasts) and on fleeing/cowering non-combatants (`AI_NonHst`, servants, civilians) without entering combat. Also persists while searching after active combat drops. |
+| **Combat (`AIAttack` / `AITarget` / `AI_Mode == 4`)** | Active offensive targeting (e.g., `AIAttack` or `AITarget` link to `Player`, or `AI_Mode == 4`) | Excludes fleeing non-combatants and indirect Alert `3` searches. Direct provocation (slashing or bumping an enemy in the dark) or scripted encounters can also attach an `AIAttack` / `AITarget` link before `AI.GetAlertLevel` finishes ramping to `3`. |
+
 ---
 
 ## 4. End-level stats screen & best stats
