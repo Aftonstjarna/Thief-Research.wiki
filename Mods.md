@@ -18,6 +18,7 @@ Dark Project Remastered*.
 | Mid-Mission Stats | `mods/mid_mission_stats.kpf` | *Mid-Mission Stats* v2.1.0 | Press a hotkey mid-level (`I` by default when unbound, or bound `"set mid_stats_open 1"`) to view live Mission Stats and optional Campaign Stats in a standalone `IDarkOverlayHandler` window with configurable panel opacity, backdrop dimming, and placement. |
 | Safe Autosave | `mods/safe_autosave.kpf` + `local/menu/sim_map.rml` | *Safe Autosave* v1.1.0 | Periodically autosaves at mission start and on a configurable interval when HP and enemy alert thresholds are safe, supporting single-slot (`File 1`–`File 15` or Quicksave) or static One Mission per Slot mode, rotating hidden backups (`game0100.sav`+), and MCM integration. |
 | No Enemy Dark Glow | `mods/no_enemy_glow.kpf` | *No Enemy Dark Glow* v1.0 | Replaces `materials/ND-IR_rim.png` with solid black (`#000000`) to remove the unshaded additive Fresnel rim pass on remastered characters and objects in dark rooms. |
+| Classic Character Contrast | `mods/classic_character_contrast.kpf` | *Classic Character Contrast* v1.0.0 | Grades the 58 remastered character diffuse textures (`mesh/txt16/*.dds`) for deeper shadow contrast and richer cloth/armor saturation, and tones down the `env/env_def` metallic reflection pass across 48 character `.mtl` files to match the original *Thief* models. |
 
 ---
 
