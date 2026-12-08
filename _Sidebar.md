@@ -11,6 +11,7 @@
 - [Config stores & .cfg mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)
 - [Thief II FM quirks](Research-THIEF2-FM-COMPATIBILITY-AND-ENGINE-QUIRKS)
 - [Subtitles & localization](Research-SUBTITLES-AND-LOCALIZATION)
+- [Character materials & grading](Research-CHARACTER-MATERIALS-AND-COLOR-GRADING)
 
 ### Modding & config
 
