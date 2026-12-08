@@ -12,6 +12,7 @@
 - [Thief II FM quirks](Research-THIEF2-FM-COMPATIBILITY-AND-ENGINE-QUIRKS)
 - [Subtitles & localization](Research-SUBTITLES-AND-LOCALIZATION)
 - [Character materials & grading](Research-CHARACTER-MATERIALS-AND-COLOR-GRADING)
+- [Non-vanilla MCM settings & movement binds](Research-MCM-NON-VANILLA-SETTINGS-AND-MOVEMENT-BINDS)
 
 ### Modding & config
 

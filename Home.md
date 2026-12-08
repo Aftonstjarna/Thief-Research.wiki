@@ -14,6 +14,7 @@ standalone KEX/NewDark mods for *Thief: The Dark Project Remastered*.
 - [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG) — three config stores, why console `set` skips `cam_user.cfg`, `g_region` / `modscript.lua` startup persistence, bare-flag checks, `inv_enabled`, and `highlight_level` findings.
 - [Subtitles, `.SUB` lookup tables, and `base.kpf` localization](Research-SUBTITLES-AND-LOCALIZATION) — `thiefee.kpf` and `thief-ttm.kpf` `.SUB` mappings, `base.kpf/localization/loc_*.txt` sections, `$` token resolution and literal text fallback in `Thief1Remastered.exe`, `movies/*.srt` subtitles, and extraction quirks.
 - [Remastered character materials, textures, and OG color comparison](Research-CHARACTER-MATERIALS-AND-COLOR-GRADING) — measured OG vs. Remaster character luminance and saturation comparison, `specular_special` / `env_def` material stack analysis, and `mesh/*.bin` texture pairing inventory.
+- [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-NON-VANILLA-SETTINGS-AND-MOVEMENT-BINDS) — all 31 config settings and 12 keybinds exposed by `thief-mcm` beyond the vanilla menus, plus the hidden `+walk` / `+runon` / `creepon` movement alias table.
 
 ## Mods & configuration
 
