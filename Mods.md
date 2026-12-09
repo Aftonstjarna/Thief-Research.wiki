@@ -17,6 +17,7 @@ Dark Project Remastered*.
 | Commitment Issues | `mods/commitment_issues.kpf` | *Commitment Issues* v1.9.0 | Blocks quicksave/quickload via `qs_hook` and displays `Blocked: ...` with `[CAUTION]` / `[CAUTION] (N)` (via `qs_show_alert_level 1`) for weapon-raised searching (`AIInvest`), `[DANGER]` for combat, or low HP below the configured percentage of difficulty `MAX_HP`, and built-in MCM integration. |
 | Mid-Mission Stats | `mods/mid_mission_stats.kpf` | *Mid-Mission Stats* v2.1.0 | Press a hotkey mid-level (`I` by default when unbound, or bound `"set mid_stats_open 1"`) to view live Mission Stats and optional Campaign Stats in a standalone `IDarkOverlayHandler` window with configurable panel opacity, backdrop dimming, and placement. |
 | Safe Autosave | `mods/safe_autosave.kpf` + `local/menu/sim_map.rml` | *Safe Autosave* v1.1.0 | Periodically autosaves at mission start and on a configurable interval when HP and enemy alert thresholds are safe, supporting single-slot (`File 1`–`File 15` or Quicksave) or static One Mission per Slot mode, rotating hidden backups (`game0100.sav`+), and MCM integration. |
+| Director Tools | `mods/ae_dt.kpf` | *Director Tools* v1.0.0 | Video capture and sandbox toolkit providing Godmode, AI Disable, AI Sleep toggle, free-flight Noclip, Zero Gravity, configurable Superspeed (`100%`–`500%`), optional HUD toggle notices, and MCM keyboard/gamepad hotkeys. |
 | No Enemy Dark Glow | `mods/no_enemy_glow.kpf` | *No Enemy Dark Glow* v1.0 | Replaces `materials/ND-IR_rim.png` with solid black (`#000000`) to remove the unshaded additive Fresnel rim pass on remastered characters and objects in dark rooms. |
 | Classic Character Contrast | `mods/classic_character_contrast.kpf` | *Classic Character Contrast* v1.1.0 | Per-character OG calibration across all 59 remastered character diffuse textures (`mesh/txt16/*.dds`) against `thief.kpf` using monotone PCHIP luminance curves and vibrance saturation matching, plus `env/env_def` reduction across 49 character `.mtl` files. |
 
@@ -49,6 +50,8 @@ Dark Project Remastered*.
   - `DarkUI.IsCommandBound(cmd)` and `DarkUI.DescribeKeyBinding(cmd)` inspect `user.bnd` bindings filtered to the active input device (KBM vs. gamepad), letting mods fall back to `IDarkOverlayHandler::HandleKey(ch, keycode)` (`DarkOverlay.SetKeyboardInputCapture(true)`) only when unbound and show live keybind prompts.
 - **Overlay visibility, sizing, & reload state**:
   - Check `Quest.Get("HideInterface") != 0` in `DrawHUD()` to hide with the native HUD, measure text dynamically with `DarkOverlay.GetStringSize(text, wRef, hRef)` (`int_ref()`), read the active map via `Version.GetMap(str)`, and initialize reload-persistent flags with `if (!("g_..." in getroottable()))`.
+- **Property, velocity, link, and `HandleKey` quirks** (see [Squirrel cheats, physics control, and AI suppression](Research-SQUIRREL-CHEATS-PHYSICS-AND-AI-CONTROL)):
+  - Use 4-argument `Property.Set(obj, prop, "", val)` for single-field properties, `Property.Get`/`Set` on `PhysState` (`"Velocity"`) and `PhysControl` (`"Velocity"`) instead of nonexistent `Physics.GetVelocity`/`SetVelocity`, `sLink(l)` instead of `LinkSource`/`LinkDest`, `Engine.SimTime() / 1000.0`, and `ch` (not colliding numeric scan codes) for printable keys in `HandleKey(ch, keycode)`.
 
 ---
 

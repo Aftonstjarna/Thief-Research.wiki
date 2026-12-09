@@ -13,6 +13,7 @@
 - [Subtitles & localization](Research-SUBTITLES-AND-LOCALIZATION)
 - [Character materials & grading](Research-CHARACTER-MATERIALS-AND-COLOR-GRADING)
 - [Non-vanilla MCM settings & movement binds](Research-MCM-NON-VANILLA-SETTINGS-AND-MOVEMENT-BINDS)
+- [Squirrel cheats, physics & AI control](Research-SQUIRREL-CHEATS-PHYSICS-AND-AI-CONTROL)
 
 ### Modding & config
 
