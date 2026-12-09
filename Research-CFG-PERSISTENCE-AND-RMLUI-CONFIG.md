@@ -208,3 +208,22 @@ submenu opens.
   `rmlui.contexts.main:LoadDocument("mods/" .. slug .. "/mcm.rml")` executes any inline or
   `<script src="...">` script inside that archive's `mcm.rml` in the shared RmlUi Lua state,
   after which `rmlui.contexts.main:UnloadDocument(doc)` frees the temporary document cleanly.
+
+### Re-entrant `rmlui.contexts.main:Update()` crash inside `onanimationend`
+
+- `Rml::Context::Update()` (`0x1401e367c` -> `0x140828ab0`) walks the active
+  document element trees (`0x140831870` -> `0x140831940`) and dispatches
+  animation completion handlers (`onanimationend`, such as `dialog_saving.rml`'s
+  `delay` animation) synchronously during the pass.
+- Mutating the DOM (`AppendChild` / `RemoveChild`) and calling
+  `rmlui.contexts.main:Update()` re-entrantly from inside `onanimationend` (or
+  from an `onshow` fired synchronously by `gscript.pop_sim()` inside
+  `onanimationend`) frees elements while the outer `Rml::Element::Update` loop
+  still holds pointers to them, crashing on unwind in
+  `Rml::ElementStyle::UpdateDefinition` (`0x140886b60`, virtual call at
+  `0x140886b85` jumping to freed heap memory, verified in `Thief1Remastered.exe`
+  `1.1.7314`).
+- Keep `rmlui.contexts.main:Update()` probes strictly inside user-input or
+  top-level menu-open callbacks (`onshow` outside `Update`, `onclick`,
+  `onkeydown`), cache the result, and guard against re-entry during
+  `onanimationend` and `gscript.pop_sim()`.
