@@ -1,11 +1,11 @@
 > [Home](Home) · [Research](Research)
 
-# Squirrel cheats, physics control, AI suppression, and RmlUi UAF notes
+# Squirrel cheats, physics control, and AI suppression
 
 Verified engine cheat-gate checks, KEX Squirrel API quirks (`thiefee.kpf`),
-achievement-safe sandbox patterns used in **Director Tools** (`mods/ae_dt.kpf`),
-and an RmlUi `Update()` use-after-free hazard discovered while integrating
-RmlUi startup probes with simulation loading.
+and achievement-safe sandbox patterns used in **Director Tools**
+(`mods/ae_dt.kpf`). (For RmlUi `Update()` UAF findings, see
+[Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG).)
 
 ---
 
@@ -87,16 +87,3 @@ Verified against `mods/thiefee.kpf` (`sq_scripts/defines/defines_props.nut`,
     keyboard and Left Stick movement on controller (via `PhysControl.Velocity` /
     `PhysState.Velocity` / position delta projection onto horizontal forward &
     right axes, flown along 3D `forward`).
-
----
-
-## 4. RmlUi `Update()` UAF hazard (`0x140ae927f`)
-
-Calling `rmlui.contexts.main:Update()` from a Lua script running inside an
-active RmlUi document can execute queued frame events from other active
-documents in the same context. When `sim_map.rml` calls `gscript.pop_sim()`, the
-engine frees the active menu document tree immediately; any subsequent write to
-an element property (such as setting `inner_rml` at `0x140ae927f`) crashes
-with a use-after-free unless the script checks `kex.get_document_stack_depth()`
-and `kex.get_document_path()` after `Update()` and exits early if the document
-changed or was popped.

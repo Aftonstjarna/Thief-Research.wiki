@@ -88,11 +88,11 @@ Two layers stack together inside `mods/thiefee.kpf`:
 
 ## 4. Intentional mod overrides
 
-- **`classic_character_contrast.kpf`:** Grades character diffuse textures locally
+- **`ae_c3.kpf` (*Classic Character Contrast*):** Grades character diffuse textures locally
   from `mods/thiefee.kpf` and patches the `env/env_def` pass in the
   `specular_special` character `.mtl` files from `blend DST_COLOR SRC_COLOR` to
   `blend DST_COLOR ZERO` with `RGB 0.65 0.65 0.65`, leaving the `ND-IR_rim` fill
   and rim passes untouched.
-- **`no_enemy_glow.kpf`:** Replaces `materials/ND-IR_rim.png` with solid black
+- **`ae_neg.kpf` (*No Enemy Dark Glow*):** Replaces `materials/ND-IR_rim.png` with solid black
   (`#000000`) to remove the unshaded additive Fresnel rim pass independently, so
   both mods compose without conflict.

@@ -3,7 +3,7 @@
 # Non-vanilla MCM settings & Thief 2 movement binds
 
 Audit of every configuration setting and keybind exposed by **Mod Configuration
-Menu (MCM)** (`thief-mcm`) **Engine Tweaks** that does not appear in the
+Menu (MCM)** (`ae-mcm.kpf` v1.5.0) **Engine Tweaks** that does not appear in the
 vanilla *Thief: The Dark Project Remastered* menus (`base.kpf/menu/*.rml`),
 alongside the Dark Engine movement command table in `Thief1Remastered.exe`.
 
@@ -14,8 +14,8 @@ alongside the Dark Engine movement command table in `Thief1Remastered.exe`.
 Comparing `local/menu/lua/mcm_registry.lua` (`id = "engine_tweaks"`) against
 `base.kpf` (`menu/options_game.rml`, `options_video.rml`,
 `options_controls.rml`, `options_audio.rml`, `options_kbmbinds.rml`,
-`options_padbinds.rml`, and `options_oummbinds.rml`) yields **48** configurable
-entries in **Engine Tweaks**: **43** non-vanilla controls (**31** settings + **12**
+`options_padbinds.rml`, and `options_oummbinds.rml`) yields **43** configurable
+entries in **Engine Tweaks**: **38** non-vanilla controls (**32** settings + **6**
 keybinds) and **5** controls that also appear in vanilla Options menus:
 
 | Control | Store / Command | Vanilla menu location | Reason kept in MCM |
@@ -24,11 +24,11 @@ keybinds) and **5** controls that also appear in vanilla Options menus:
 | `fogging` | `cam_user.cfg` | `menu/options_video.rml` | Grouped with bloom and atmosphere options |
 | `render_weather` | `cam_user.cfg` | `menu/options_video.rml` | Grouped with atmosphere options |
 | `enhanced_sky` | `cam_user.cfg` | `menu/options_video.rml` | Grouped with atmosphere options |
-| `+creepon` (`Walk`) | `user.bnd` | `menu/options_kbmbinds.rml`, `options_padbinds.rml`, `options_oummbinds.rml` | Paired next to `creepon` (toggle) and `+runon` / `runon` |
+| `+creepon` (`Walk`) | `user.bnd` | `menu/options_kbmbinds.rml`, `options_padbinds.rml`, `options_oummbinds.rml` | Paired next to `creepon` (toggle) and `+walkslow` / `+backslow` |
 
 ---
 
-## 2. Settings in MCM not in vanilla menus (31 settings)
+## 2. Settings in MCM not in vanilla menus (32 settings)
 
 Unless noted otherwise, settings persist through `local/menu/lua/mcm_store.lua`
 inside `kexengine.cfg` (`g_region`) and are re-applied to `cam_user.cfg` on
@@ -38,6 +38,7 @@ Main Menu startup.
 | --- | --- | --- | --- | --- | --- |
 | Startup & Campaigns | Default Startup FM | `mcm_default_fm` | `kexengine.cfg` | `nil` (Last Played) / campaign / FM | Auto-selects the startup campaign or Fan Mission on next launch |
 | Startup & Campaigns | Advanced: Show Config & Bind Details | `mcm_show_cfg_details` | `kexengine.cfg` | `0` (`0` / `1`) | Shows `(cam_user.cfg)` / `(user.bnd)` headers and the active footer config line |
+| Startup & Campaigns | Always Show Mod Path Limit Banner | `mcm_show_modpath_status` | `kexengine.cfg` | `0` (`0` / `1`) | Keeps the 255-character `mod_path` usage banner visible in MCM even below the warning threshold |
 | UI Scaling | Integer UI Scaling | `ui_scale_integral` | `cam_user.cfg` | `0` (`0` / `1`) | Snaps HUD scale to integer multiples; disable for fractional `ui_scale_factor` |
 | UI Scaling | UI Scale Factor | `ui_scale_factor` | `cam_user.cfg` | `nil` (Auto) / `1.0`–`4.0` | Overrides HUD/UI scale multiplier |
 | UI Scaling | UI Scale Multiples | `ui_scale_multiples_of` | `cam_user.cfg` | `nil` (Off) / `2`, `3`, `4` | Snaps UI scaling to multiples of the chosen integer factor |
@@ -70,23 +71,17 @@ Main Menu startup.
 
 ---
 
-## 3. Keybinds in MCM not in vanilla menus (12 binds)
+## 3. Keybinds in MCM not in vanilla menus (6 binds)
 
 All MCM keybinds save directly to `user.bnd` using KEX's native `shock2_bind`
 control.
 
 | MCM Section | Label | Filter | `user.bnd` Command | Effect |
 | --- | --- | --- | --- | --- |
-| Movement Keybinds | Walk Forward | `kbm` | `+walk` | Hold to walk forward at normal walking speed (`+forward 2`) |
-| Movement Keybinds | Walk Backwards | `kbm` | `+back` | Hold to walk backwards (`+forward -2`) |
-| Movement Keybinds | Walk Sidestep Left | `kbm` | `+moveleft` | Hold to sidestep left at walking speed (`+sidestep -1`) |
-| Movement Keybinds | Walk Sidestep Right | `kbm` | `+moveright` | Hold to sidestep right at walking speed (`+sidestep 1`) |
-| Movement Keybinds | Run (Hold) | `kbm` | `+runon` | Hold to run while walking by default |
-| Movement Keybinds | Run (Toggle) | `kbm` | `runon` | Toggle run modifier on or off |
 | Movement Keybinds | Creep (Toggle) | `kbm` | `creepon` | Toggle creep modifier on or off (hold `+creepon` is in vanilla KBM binds) |
 | Movement Keybinds | Creep Forward | `kbm` | `+walkslow` | Move forward directly at creep speed (`+forward 1`) |
 | Movement Keybinds | Creep Backwards | `kbm` | `+backslow` | Move backwards directly at creep speed (`+forward -1`) |
-| Utility Keybinds | Toggle HUD (KBM) | `kbm` | `set mcm_hud_toggle 1` | Toggles `inv_enabled` (and optionally crosshair) live via `thief-mcm.kpf` |
+| Utility Keybinds | Toggle HUD (KBM) | `kbm` | `set mcm_hud_toggle 1` | Toggles `inv_enabled` (and optionally crosshair) live via `ae-mcm.kpf` |
 | Utility Keybinds | Toggle HUD (Gamepad) | `gamepad` | `set mcm_hud_toggle 1` | Gamepad equivalent of Toggle HUD |
 | Utility Keybinds | Edit Console Command | `kbm` | `edit_command` | Opens the Dark Engine interactive command prompt |
 
@@ -102,23 +97,23 @@ defaults plus `+creepon`:
 | Hold command | Toggle command | Engine action | Vanilla `defaults/dark.bnd` binding | Exposed in vanilla UI? |
 | --- | --- | --- | --- | --- |
 | `+walkfast` | `walkfast` | `+forward 4` | `w`, `up`, `keypad_up` | Yes (`$bind:walkfast`) |
-| `+walk` | `walk` | `+forward 2` | Unbound | No (MCM only) |
-| `+walkslow` | `walkslow` | `+forward 1` | Unbound | No (MCM only) |
+| `+walk` | `walk` | `+forward 2` | Unbound | No (`user.bnd` only) |
+| `+walkslow` | `walkslow` | `+forward 1` | Unbound | No (MCM) |
 | `+backfast` | `backfast` | `+forward -4` (`toggle -2`) | `s`, `down`, `keypad_center` | Yes (`$bind:backfast`) |
-| `+back` | `back` | `+forward -2` | Unbound | No (MCM only) |
-| `+backslow` | `backslow` | `+forward -1` | Unbound | No (MCM only) |
+| `+back` | `back` | `+forward -2` | Unbound | No (`user.bnd` only) |
+| `+backslow` | `backslow` | `+forward -1` | Unbound | No (MCM) |
 | `+moveleftfast` | `moveleftfast` | `+sidestep -2` | `a`, `left`, `keypad_left` | Yes (`$bind:moveleftfast`) |
-| `+moveleft` | `moveleft` | `+sidestep -1` | Unbound | No (MCM only) |
+| `+moveleft` | `moveleft` | `+sidestep -1` | Unbound | No (`user.bnd` only) |
 | `+moverightfast` | `moverightfast` | `+sidestep 2` | `d`, `right`, `keypad_right` | Yes (`$bind:moverightfast`) |
-| `+moveright` | `moveright` | `+sidestep 1` | Unbound | No (MCM only) |
-| `+runon` | `runon` | Run speed modifier | Unbound | No (MCM only) |
-| `+creepon` | `creepon` | Creep modifier (`Walk` in UI) | `shift`, `keypad_enter` | Hold only (`+creepon`) |
+| `+moveright` | `moveright` | `+sidestep 1` | Unbound | No (`user.bnd` only) |
+| `+runon` | `runon` | Run speed modifier | Unbound | No (`user.bnd` only) |
+| `+creepon` | `creepon` | Creep modifier (`Walk` in UI) | `shift`, `keypad_enter` | Hold only (`+creepon`; toggle in MCM) |
 
 ### Thief 2 walk-by-default setup
 
-1. Replace the default `*fast` directional binds in `user.bnd` (or via MCM **Engine Tweaks** → **Movement Keybinds**):
+1. Replace the default `*fast` directional binds in `user.bnd`:
    - Forward `W`: `+walk` (instead of `+walkfast`)
    - Optionally Back `S`: `+back`, Strafe Left `A`: `+moveleft`, Strafe Right `D`: `+moveright` (otherwise `S`/`A`/`D` stay at run speed)
-2. Bind **Run (Hold)** (`+runon`) to `Shift`.
-3. Bind **Creep (Hold)** (`+creepon`) to a separate key such as `C` (or `Left Ctrl` / `Alt`). Note that vanilla `defaults/dark.bnd` binds `c` to `crouch` (toggle), so rebinding `C` to `+creepon` replaces toggle-crouch unless `crouch` is moved to another key.
+2. Bind `+runon` (or `runon` for toggle) to `Shift` in `user.bnd`.
+3. Bind **Creep (Hold)** (`+creepon`) to a separate key such as `C` (or `Left Ctrl` / `Alt`), either in `user.bnd` or under MCM **Engine Tweaks** → **Movement Keybinds** (alongside `creepon`, `+walkslow`, and `+backslow`). Note that vanilla `defaults/dark.bnd` binds `c` to `crouch` (toggle), so rebinding `C` to `+creepon` replaces toggle-crouch unless `crouch` is moved to another key.
 4. Remove the leading `+` prefix (`runon`, `creepon`) for toggle behavior instead of hold behavior.

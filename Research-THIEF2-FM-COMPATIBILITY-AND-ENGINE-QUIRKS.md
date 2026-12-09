@@ -1,8 +1,8 @@
-> [Home](Home) · [Research notes](Research) · Thief II FM compatibility & engine quirks
+> [Home](Home) · [Research](Research)
 
 # Thief II FM compatibility & KEX engine quirks
 
-Reverse-engineering notes, binary addresses, DML/property pitfalls, Squirrel runtime details, and native `.dll` vs. 32-bit `.osm` differences discovered while porting *Thief II: The Metal Age* into *Thief: The Dark Project Remastered* (`Thief1Remastered.exe`) as an `.fms` package.
+Reverse-engineering notes, binary addresses, DML/property pitfalls, Squirrel runtime details, and native `.dll` vs. 32-bit `.osm` differences discovered while porting *Thief II: The Metal Age* into *Thief: The Dark Project Remastered* (`Thief1Remastered.exe`) as a `.kpf` FM package.
 
 ---
 
@@ -54,7 +54,7 @@ In Thief II's `dark.gam`, C++ scripts often subclassed another script in 32-bit 
 - `miss11-windows-x86_64.dll` provides `HealingWaterFont` cleanly via `#script "miss11"` in `miss9.mis` and `miss16.mis`. Avoid loading `miss03` (`ExtractionZone` conflict) or `miss05` (`RamirezAlarm`).
 
 ### Squirrel API & C++ `userdata` quirks in `Thief1Remastered.exe`
-- **42 bound Squirrel services** live around `0xf31000`–`0xf31400` in `.rdata`, including `DrkInv` (`CapabilityControl`, `AddSpeedControl`, `RemoveSpeedControl`), `DrkPowerups` (`TriggerWorldFlash`, `ObjTryDeploy`, `CleanseBlood`), `eEnvSoundLoc` (`kEnvSoundOnObj = 0`, `kEnvSoundAtObjLoc = 1`, `kEnvSoundAmbient = 2`), `Locked.IsLocked`, `Container`, `PGroup`, and `Listener`.
+- **42 bound Squirrel services** are registered around `0xf31000`–`0xf31400` in `.rdata`, including `DrkInv` (`CapabilityControl`, `AddSpeedControl`, `RemoveSpeedControl`), `DrkPowerups` (`TriggerWorldFlash`, `ObjTryDeploy`, `CleanseBlood`), `eEnvSoundLoc` (`kEnvSoundOnObj = 0`, `kEnvSoundAtObjLoc = 1`, `kEnvSoundAmbient = 2`), `Locked.IsLocked`, `Container`, `PGroup`, and `Listener`.
 - **`cScrMsg` `userdata` `_get` vs. `in` operator**: `sFrobMsg` (`Frobber`, `Abort`, `SrcObjId`, `DstObjId`) and other C++ script message objects are bound as Squirrel `userdata` resolving fields through `_get`, not Squirrel tables. Expressions like `"Frobber" in message()` fail table-slot checks; use `try { local f = message().Frobber; } catch (e) {}` instead.
 - **`Sound.PlayEnvSchema` vs. `PlaySchemaAtObject` & inventory `Enter` debounce**: `OnFrobInvEnd()` can fire twice in a single simulation tick when activated with `Enter` (debounce with `GetTime()` and check `message().Abort`). When `SignalWhistle` is frobbed from inventory, `Sound.PlaySchemaAtObject(self, "use_birdcall", player)` triggers `"use_birdcall"` reliably even where `PlayEnvSchema(..., "Event Activate", ...)` does not, and range checks (`WhistleCall`) must measure from the live `frobber` / `Player` position rather than the contained inventory item `self`.
 - **`eContainEvent` constants**: `kContainQueryAdd = 0`, `kContainQueryCombine = 1`, `kContainAdd = 2`, `kContainRemove = 3`, `kContainCombine = 4` (verified against `Lugged` at `thief_2/gen.osm` `0x1002e8e0`). Note `Container.Add` in Remastered takes `(obj, container, flags, combine)` or `(obj, container)`.

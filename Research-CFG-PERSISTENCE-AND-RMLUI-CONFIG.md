@@ -122,7 +122,11 @@ clamping and can be probed from an RmlUi document after updating the context:
 (vanilla stub: `-- Mods can override this file`) automatically on Main Menu
 startup. Overriding `local/menu/lua/modscript.lua` lets a menu mod restore saved
 `set` / `unset` overrides into `0x141898dc0` once per boot before any mission or
-submenu opens.
+submenu opens. However, Fan Missions (such as *The Tarnished Mirror* and *The
+Black Parade*) can bundle their own `lua/modscript.lua` and shadow
+`local/menu/lua/modscript.lua`, so menu mods should load a dedicated script
+(for example `local/menu/lua/mcm_store.lua`) from `local/menu/main.rml` after
+`modscript.lua`.
 
 ---
 
@@ -209,21 +213,31 @@ submenu opens.
   `<script src="...">` script inside that archive's `mcm.rml` in the shared RmlUi Lua state,
   after which `rmlui.contexts.main:UnloadDocument(doc)` frees the temporary document cleanly.
 
-### Re-entrant `rmlui.contexts.main:Update()` crash inside `onanimationend`
+### Re-entrant `rmlui.contexts.main:Update()` & freed-document UAF hazards
 
 - `Rml::Context::Update()` (`0x1401e367c` -> `0x140828ab0`) walks the active
   document element trees (`0x140831870` -> `0x140831940`) and dispatches
   animation completion handlers (`onanimationend`, such as `dialog_saving.rml`'s
-  `delay` animation) synchronously during the pass.
-- Mutating the DOM (`AppendChild` / `RemoveChild`) and calling
-  `rmlui.contexts.main:Update()` re-entrantly from inside `onanimationend` (or
-  from an `onshow` fired synchronously by `gscript.pop_sim()` inside
-  `onanimationend`) frees elements while the outer `Rml::Element::Update` loop
-  still holds pointers to them, crashing on unwind in
-  `Rml::ElementStyle::UpdateDefinition` (`0x140886b60`, virtual call at
-  `0x140886b85` jumping to freed heap memory, verified in `Thief1Remastered.exe`
-  `1.1.7314`).
-- Keep `rmlui.contexts.main:Update()` probes strictly inside user-input or
-  top-level menu-open callbacks (`onshow` outside `Update`, `onclick`,
-  `onkeydown`), cache the result, and guard against re-entry during
-  `onanimationend` and `gscript.pop_sim()`.
+  `delay` animation) synchronously during the pass, as well as queued frame
+  events from other active documents in the context.
+- **Re-entrant `onanimationend` DOM mutation (`0x140886b60`)**: Mutating the
+  DOM (`AppendChild` / `RemoveChild`) and calling `rmlui.contexts.main:Update()`
+  re-entrantly from inside `onanimationend` (or from an `onshow` fired
+  synchronously by `gscript.pop_sim()` inside `onanimationend`) frees elements
+  while the outer `Rml::Element::Update` loop still holds pointers to them,
+  crashing on unwind in `Rml::ElementStyle::UpdateDefinition` (`0x140886b60`,
+  virtual call at `0x140886b85` jumping to freed heap memory, verified in
+  `Thief1Remastered.exe` `1.1.7314`).
+- **Queued document pop during `Update()` (`0x140ae927f`)**: When a background
+  document (such as `sim_map.rml`) calls `gscript.pop_sim()` inside an event
+  drained by `rmlui.contexts.main:Update()`, the engine frees the active menu
+  document tree immediately; any subsequent write to an element property (such
+  as setting `inner_rml` at `0x140ae927f`) crashes with a use-after-free unless
+  the script checks `kex.get_document_stack_depth()` and
+  `kex.get_document_path()` after `Update()` and exits early if the document
+  changed or was popped.
+- **Mitigation**: Keep `rmlui.contexts.main:Update()` probes strictly inside
+  user-input or top-level menu-open callbacks (`onshow` outside `Update`,
+  `onclick`, `onkeydown`), cache the result, guard against re-entry during
+  `onanimationend` and `gscript.pop_sim()`, and re-check the active document
+  stack right after calling `Update()`.
