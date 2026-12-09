@@ -110,6 +110,7 @@ At startup (`0x14015e3b0`), the engine loads `base.kpf`, `thief.kpf`, `thiefee.k
     2. **Remove** unused mods from the active list in **Extras → Mods** instead of leaving them disabled there, so `*kpf:/mods/<name>` entries do not consume characters.
     3. **Use unpacked loose directories in `uber_mod_path`** (Method 1 `./res/` or Method 2A `./ubermods/<mod>/`) for always-on non-MCM mods, which uses no characters in `mod_path`.
     4. **Remove corrupted trailing fragments** (such as `kpf:/m` or partial mod names) from `mod_path` in `cam_mod.ini` and `cam_user.cfg` if truncation already happened.
+  - **Patch status:** Nightdive CM Bundle85 confirmed on Dec 8, 2026: *"Thanks for finding this, we should get this fixed in the next scheduled patch (not the upcoming hot fix)."*
 - **63-path limit**: `uber_mod_path` + `mod_path` combined cannot exceed **63 entries**. Exceeding it aborts FM activation (`0x1404a3600`: `"Too many paths in 'uber_mod_path', can't activate FM!"`). Every entry in `uber_mod_path` counts toward this cap even if its `.kpf` is currently unmounted.
 - **Priority when multiple `uber_mod_path` KPFs are enabled**: Left-to-right order in `uber_mod_path` takes precedence over the sort order shown in **Extras → Mods**.
 - **Config file to edit**: Put `uber_mod_path` in `cam_mod.ini` (`0x1404a467c`); `cam_user.cfg` is separate.
