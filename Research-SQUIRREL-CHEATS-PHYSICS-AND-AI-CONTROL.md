@@ -11,18 +11,21 @@ and achievement-safe sandbox patterns used in **Director Tools**
 
 ## 1. Engine cheat command gates (`Thief1Remastered.exe`)
 
-| Command / Function | Address / Gate | Behavior under `cam_user.cfg` |
+`Thief1Remastered.exe` separates command context checks from the cheat/achievement lock:
+
+- **`[0x140f6da00]` (command context bitmask)**: Checks whether a game context is active (`& 1` requires in-game mode `HK_GAME_MODE`; non-zero requires any active context).
+- **`0x14f71eb00` (`g_bCheatsEnabled` cheat gate)**: Flipped by the KEX console command `enable_cheats <true|false|int>` (`0x1403383e0`) or loaded from the `enable_cheats` config key (`0x14045daf1`). Enabling cheats sets bit `0` of `[0x141578748] + 0x8` and prints `"Cheats have been enabled. All achievements will be disabled."`
+
+| Command / Function | Address / Gate | Behavior & Notes |
 |---|---|---|
-| `noclip` | `0x140336440` → `0x140492e10` (checks internal flag `0x140f6da00`) | Blocked even when `enable_cheats 1` is set in `cam_user.cfg`. |
-| `ai_aware_of_player` | `0x1403d3050` (checks internal flag `0x14f71eb00`) | Blocked even when `enable_cheats 1` is set in `cam_user.cfg`. |
+| `noclip` | `0x140336440` → `0x140492e10`; checks `[0x140f6da00] & 1` and `0x14f71eb00` | Blocked unless cheats are enabled (which disables achievements); setting `enable_cheats 1` in `cam_user.cfg` alone did not unlock it in-game. |
+| `unfly <integer>` | KEX table only (`0x1414ae2d8` → `0x1403363e0` → `0x140492da0`); checks `[0x140f6da00] & 1` only | **No cheat gate and leaves achievements enabled.** Inverted argument: `unfly 1` (any non-zero int) calls `0x140518120(player, 0.0f)` (`PhysSetGravity`) and writes `320.0f` (`0x43a00000`) air damping to `playerPhysModel + 0xa0`; `unfly 0` restores gravity to `1.0f` and resets `+0xa0` to `0.0f`. Absent from the legacy Dark Engine table, so Squirrel `Debug.Command` cannot resolve it directly. |
+| `aiawareofplayer` / `ai_aware_of_player` | Dark table (`0x140f3e060` / `0x140f3e088` → `0x1403d3050`) and KEX table (`0x1414ad878` / `0x1414ad898` → `0x1403332a0`); checks `0x14f71eb00` | Exact aliases gated by `0x14f71eb00` (blocked unless cheats are enabled; `cam_user.cfg` alone did not unlock it in-game). Accepts `0`, `1`, or no argument (toggles) and writes global `0x140f39e10` (default `1`, prints `"Set AI Aware to %d"`). When `0`, AI awareness/vision checks (`0x1403bfa91`, `0x1403c05ab`, `0x1403c0682`, `0x1404156ca`) skip the `Player` object (`0x14f71eb78`), making NPCs ignore you. Sibling `aiforgetplayer` (`0x1403d30b0`, flag `0x14f720594`) sits right next to it in both tables behind the same `0x14f71eb00` gate. |
 | `ai_sleep_all` / `ai_wake_all` | Exposed via `Debug.Command` | Works directly mid-mission without setting internal cheat flags. |
 | `Physics.SetGravity` / `Physics.GetGravity` | Squirrel `Physics` service | Works directly mid-mission on the `Player` object. |
 | `DrkInv.AddSpeedControl` / `RemoveSpeedControl` | Squirrel `DrkInv` service | Works directly mid-mission for movement multipliers. |
 
-Setting `CollisionType = 0` on `Player` also fails as a noclip replacement: it
-only affects object-to-object collisions and does not disable world/terrain brush
-collisions. Likewise, setting `AI_Team = 0` (Neutral) on `Player` leaves AIs
-hostile/alerting normally.
+Compared to `noclip`, `unfly` leaves world/terrain collisions active and adds no `NoclipTimeScale` speed scaling, while the legacy `fly` bind (`0x140f6e450` → `0x14002d730`) is a stub (`xor eax, eax; ret`), so `unfly 1` provides damped zero-gravity hover (without full noclip). Setting `CollisionType = 0` on `Player` also fails as a noclip replacement: it only affects object-to-object collisions and does not disable world/terrain brush collisions. Likewise, setting `AI_Team = 0` (Neutral) on `Player` leaves AIs hostile/alerting normally.
 
 ---
 

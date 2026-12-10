@@ -16,7 +16,7 @@ standalone KEX/NewDark mods for *Thief: The Dark Project Remastered*.
 - [Subtitles, `.SUB` lookup tables, and `base.kpf` localization](Research-SUBTITLES-AND-LOCALIZATION) — `thiefee.kpf` and `thief-ttm.kpf` `.SUB` mappings, `base.kpf/localization/loc_*.txt` sections, `$` token resolution and literal text fallback in `Thief1Remastered.exe`, `movies/*.srt` subtitles, and extraction quirks.
 - [Remastered character materials, textures, and OG color comparison](Research-CHARACTER-MATERIALS-AND-COLOR-GRADING) — measured OG vs. Remaster character luminance and saturation comparison, `specular_special` / `env_def` material stack analysis, and `mesh/*.bin` texture pairing inventory.
 - [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-NON-VANILLA-SETTINGS-AND-MOVEMENT-BINDS) — all 32 config settings and 6 keybinds exposed by `ae-mcm.kpf` beyond the vanilla menus, plus the compiled `+walk` / `+runon` / `creepon` movement alias table in `Thief1Remastered.exe`.
-- [Squirrel cheats, physics control, and AI suppression](Research-SQUIRREL-CHEATS-PHYSICS-AND-AI-CONTROL) — engine cheat gates (`noclip`, `ai_aware_of_player`), `Property.Set` / `PhysState` / `sLink` / `HandleKey` Squirrel quirks, and achievement-safe sandbox patterns (`ae_dt.kpf`).
+- [Squirrel cheats, physics control, and AI suppression](Research-SQUIRREL-CHEATS-PHYSICS-AND-AI-CONTROL) — engine cheat gates (`noclip`, `unfly`, `aiawareofplayer` / `ai_aware_of_player`), `Property.Set` / `PhysState` / `sLink` / `HandleKey` Squirrel quirks, and achievement-safe sandbox patterns (`ae_dt.kpf`).
 
 ## Mods & configuration
 
