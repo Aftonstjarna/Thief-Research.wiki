@@ -100,7 +100,7 @@ Verified against `mods/thiefee.kpf` (`sq_scripts/defines/defines_props.nut`,
 
 ## See also
 
-- [AI senses, vision cones, and creature profiles](Research-AI-SENSES-AND-CREATURE-PROFILES)
-- [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)
+- [AI senses, vision cones, and creature profiles](Research-AI-Senses-and-Creature-Profiles)
+- [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-Cfg-Persistence-and-RmlUi-Config)
 - [Mods, KEX packaging, and config paths](Mods)
-- [Squirrel runtime, services, and overlay API](Research-SQUIRREL-RUNTIME-AND-API)
+- [Squirrel runtime, services, and overlay API](Research-Squirrel-Runtime-and-API)

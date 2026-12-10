@@ -128,6 +128,6 @@ defaults plus `+creepon`:
 
 ## See also
 
-- [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)
+- [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-Cfg-Persistence-and-RmlUi-Config)
 - [Mods, KEX packaging, and config paths](Mods)
-- [Subtitles, `.SUB` lookup tables, and `base.kpf` localization](Research-SUBTITLES-AND-LOCALIZATION)
+- [Subtitles, `.SUB` lookup tables, and `base.kpf` localization](Research-Subtitles-and-Localization)

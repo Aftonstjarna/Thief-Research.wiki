@@ -2,25 +2,25 @@
 
 ### Gameplay, AI, and Stealth
 
-- [AI senses & creature profiles](Research-AI-SENSES-AND-CREATURE-PROFILES)
-- [Detection & Ghost achievement](Research-DETECTION-AND-GHOST-ACHIEVEMENT)
-- [Detection triggers & creatures](Research-DETECTION-TRIGGERS-AND-CREATURES)
-- [Squirrel cheats, physics & AI control](Research-SQUIRREL-CHEATS-PHYSICS-AND-AI-CONTROL)
+- [AI senses & creature profiles](Research-AI-Senses-and-Creature-Profiles)
+- [Detection & Ghost achievement](Research-Detection-and-Ghost-Achievement)
+- [Detection triggers & creatures](Research-Detection-Triggers-and-Creatures)
+- [Squirrel cheats, physics & AI control](Research-Squirrel-Cheats-Physics-and-AI-Control)
 
 ### Engine, Camera, HUD, and Media
 
-- [Camera, pitch & head offsets](Research-FIRST-PERSON-CAMERA-AND-PITCH)
-- [Character materials & grading](Research-CHARACTER-MATERIALS-AND-COLOR-GRADING)
-- [HUD, cHPBar & DarkOverlay](Research-HUD-HPBAR-AND-DARKOVERLAY)
-- [Subtitles & localization](Research-SUBTITLES-AND-LOCALIZATION)
+- [Camera, pitch & head offsets](Research-First-Person-Camera-and-Pitch)
+- [Character materials & grading](Research-Character-Materials-and-Color-Grading)
+- [HUD, cHPBar & DarkOverlay](Research-HUD-HPBar-and-DarkOverlay)
+- [Subtitles & localization](Research-Subtitles-and-Localization)
 
 ### Configuration and Modding
 
-- [Config stores & .cfg mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)
-- [FM overrides & mod loading](Research-FM-OVERRIDES-AND-MOD-LOADING)
-- [Non-vanilla MCM settings & movement binds](Research-MCM-NON-VANILLA-SETTINGS-AND-MOVEMENT-BINDS)
-- [Squirrel runtime & overlay API](Research-SQUIRREL-RUNTIME-AND-API)
-- [Thief II FM quirks](Research-THIEF2-FM-COMPATIBILITY-AND-ENGINE-QUIRKS)
+- [Config stores & .cfg mechanics](Research-Cfg-Persistence-and-RmlUi-Config)
+- [FM overrides & mod loading](Research-FM-Overrides-and-Mod-Loading)
+- [Non-vanilla MCM settings & movement binds](Research-MCM-Non-Vanilla-Settings-and-Movement-Binds)
+- [Squirrel runtime & overlay API](Research-Squirrel-Runtime-and-API)
+- [Thief II FM quirks](Research-Thief2-FM-Compatibility-and-Engine-Quirks)
 
 ### Mods and Setup
 

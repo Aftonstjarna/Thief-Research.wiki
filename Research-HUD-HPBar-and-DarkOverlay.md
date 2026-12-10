@@ -52,7 +52,7 @@ default `1`) at `0x14042297f`. Setting `inv_enabled 0` jumps to `0x140422dfc`
 and hides `cHPBar`, `cAirBar`, the light gem, inventory slots, and both
 `IDarkOverlayHandler::DrawHUD` (`0x140422d9a`) and
 `IDarkOverlayHandler::DrawTOverlay` (`0x140422df2`) together (see
-[Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)).
+[Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-Cfg-Persistence-and-RmlUi-Config)).
 
 ### Screen geometry
 
@@ -218,7 +218,7 @@ Because `cHPBar` cannot be toggled dynamically via config vars at runtime and
 
 ## See also
 
-- [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)
-- [First-person camera, vertical pitch, and head-offset mechanics](Research-FIRST-PERSON-CAMERA-AND-PITCH)
+- [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-Cfg-Persistence-and-RmlUi-Config)
+- [First-person camera, vertical pitch, and head-offset mechanics](Research-First-Person-Camera-and-Pitch)
 - [Mods, KEX packaging, and config paths](Mods)
-- [Squirrel runtime, services, and overlay API](Research-SQUIRREL-RUNTIME-AND-API)
+- [Squirrel runtime, services, and overlay API](Research-Squirrel-Runtime-and-API)

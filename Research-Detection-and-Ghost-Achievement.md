@@ -169,6 +169,6 @@ for rebinding this shortcut on keyboards without an `End` key.
 
 ## See also
 
-- [AI senses, vision cones, and creature profiles](Research-AI-SENSES-AND-CREATURE-PROFILES)
-- [Detection triggers, conversations, and creature audit](Research-DETECTION-TRIGGERS-AND-CREATURES)
+- [AI senses, vision cones, and creature profiles](Research-AI-Senses-and-Creature-Profiles)
+- [Detection triggers, conversations, and creature audit](Research-Detection-Triggers-and-Creatures)
 - [Mods, KEX packaging, and config paths](Mods)

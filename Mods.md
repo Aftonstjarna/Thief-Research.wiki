@@ -24,7 +24,7 @@ Dark Project Remastered*.
 | Director Tools | `mods/ae_dt.kpf` | *Director Tools* v1.0.0 | Video capture and sandbox toolkit providing Godmode, AI Disable, AI Sleep toggle, free-flight Noclip, Zero Gravity, configurable Superspeed (`100%`–`500%`), optional HUD toggle notices, and MCM keyboard/gamepad hotkeys. |
 | Lockpick Toggle | `mods/ae_lpt.kpf` | *Lockpick Toggle* v1.0.0 | Single-key Square ↔ Triangle lockpick toggle (`set lpt_toggle 1`) reading active selection via `DarkUI.InvItem()` and checking owned picks via `Contains` links, with optional `[Lockpick] Square` / `[Lockpick] Triangle` HUD notices (`lpt_notify`) and MCM keyboard/gamepad hotkey support. |
 | Mid-Mission Stats | `mods/ae_mms.kpf` | *Mid-Mission Stats* v2.0.1 | Press a hotkey mid-level (`I` by default when unbound, or bound `"set mid_stats_open 1"`) to view live Mission Stats and optional Campaign Stats in a standalone `IDarkOverlayHandler` window with configurable panel opacity, backdrop dimming, and placement. |
-| Mod Configuration Menu (MCM) | `mods/ae-mcm.kpf` + `local/menu/` | *Mod Configuration Menu (MCM)* v1.5.1 | In-game RmlUi Mod Config menu under **Extras** for `cam_user.cfg` settings and `user.bnd` keybinds, persisting overrides in `kexengine.cfg` (`g_region`) via `local/menu/lua/mcm_store.lua`, with **Engine Tweaks** (non-vanilla cvars and creep keybinds documented in [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-NON-VANILLA-SETTINGS-AND-MOVEMENT-BINDS)), live search, **Default Startup FM**, **Advanced: Show Config & Bind Details**, **Always Show Mod Path Limit Banner** (`255`-char `mod_path` truncation warning), confirmation dialogs, and dynamic `.kpf` `mcm.rml` discovery. |
+| Mod Configuration Menu (MCM) | `mods/ae-mcm.kpf` + `local/menu/` | *Mod Configuration Menu (MCM)* v1.5.1 | In-game RmlUi Mod Config menu under **Extras** for `cam_user.cfg` settings and `user.bnd` keybinds, persisting overrides in `kexengine.cfg` (`g_region`) via `local/menu/lua/mcm_store.lua`, with **Engine Tweaks** (non-vanilla cvars and creep keybinds documented in [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-Non-Vanilla-Settings-and-Movement-Binds)), live search, **Default Startup FM**, **Advanced: Show Config & Bind Details**, **Always Show Mod Path Limit Banner** (`255`-char `mod_path` truncation warning), confirmation dialogs, and dynamic `.kpf` `mcm.rml` discovery. |
 | No Enemy Dark Glow | `mods/ae_neg.kpf` | *No Enemy Dark Glow* v1.0 | Replaces `materials/ND-IR_rim.png` with solid black (`#000000`) to remove the unshaded additive Fresnel rim pass on remastered characters and objects in dark rooms. |
 | Safe Autosave | `mods/ae_sas.kpf` + `local/menu/sim_map.rml` | *Safe Autosave* v1.1.0 | Periodically autosaves at mission start and on a configurable interval when HP and enemy alert thresholds are safe, supporting single-slot (`File 1`–`File 15` or Quicksave) or static One Mission per Slot mode, rotating hidden backups (`game0100.sav`+), and MCM integration. |
 
@@ -32,7 +32,7 @@ Dark Project Remastered*.
 
 ## KEX `.kpf` & Squirrel modding notes
 
-For the full list of bound Squirrel services (`DarkUI` / `DrkInv`), `Property` / `sLink` / `cScrMsg` quirks, and overlay/script rules, see [Squirrel runtime, services, and overlay API](Research-SQUIRREL-RUNTIME-AND-API).
+For the full list of bound Squirrel services (`DarkUI` / `DrkInv`), `Property` / `sLink` / `cScrMsg` quirks, and overlay/script rules, see [Squirrel runtime, services, and overlay API](Research-Squirrel-Runtime-and-API).
 
 - **Archive format**: Standard ZIP archives with a `.kpf` extension placed in
   `mods/`, packaged with `ZIP_STORED` (uncompressed), containing:
@@ -50,16 +50,16 @@ For the full list of bound Squirrel services (`DarkUI` / `DrkInv`), `Property` /
 - **Detecting save/mission reloads in `DrawHUD()`**:
   - Watch `Engine.SimTime()` moving backward, a large forward jump, or `Object.Named("Player")` changing to reset per-mission state cleanly when loading an earlier save without firing again when loading a save where detection already happened.
 - **Overriding Fan Mission assets**:
-  - Normal `mods/*.kpf` archives load in `mod_path` *after* active FMs, so files bundled in an FM shadow regular mods. See [FM overrides, mod loading order, and uber_mod_path](Research-FM-OVERRIDES-AND-MOD-LOADING) for ways to override FM files using `./res/` or `uber_mod_path` in `cam_mod.ini`.
-- **`DrawTOverlay()` vs `DrawHUD()` and `TOverlay` items** (see [HUD status bars, cHPBar, and DarkOverlay](Research-HUD-HPBAR-AND-DARKOVERLAY)):
+  - Normal `mods/*.kpf` archives load in `mod_path` *after* active FMs, so files bundled in an FM shadow regular mods. See [FM overrides, mod loading order, and uber_mod_path](Research-FM-Overrides-and-Mod-Loading) for ways to override FM files using `./res/` or `uber_mod_path` in `cam_mod.ini`.
+- **`DrawTOverlay()` vs `DrawHUD()` and `TOverlay` items** (see [HUD status bars, cHPBar, and DarkOverlay](Research-HUD-HPBar-and-DarkOverlay)):
   - `DarkOverlay.DrawTOverlayItem(handle)` only renders inside `DrawTOverlay()`, while `DrawBitmap`, `DrawSubBitmap`, `DrawString`, and `DrawLine` run inside `DrawHUD()`. Omitting `DrawTOverlayItem(handle)` on a frame hides that item on that frame; `CreateTOverlayItem` caps active items at `64`.
   - `DarkOverlay.GetBitmap(name, path)` defaults `path` to `"intrface\\"` and loads `.png`, `.dds`, `.tga`, `.pcx`, `.gif`, `.bmp`, and `.cel` `Image` resources.
   - `Engine.GetCanvasSize(wRef, hRef)` fills two `int_ref()` values in 1:1 `TOverlay` pixel space, and `Engine.ConfigGetFloat(name, floatRef)` reads float config variables (`floatRef.tofloat()`).
-- **Dynamic keybinds & raw key capture** (see [HUD status bars, cHPBar, and DarkOverlay](Research-HUD-HPBAR-AND-DARKOVERLAY)):
+- **Dynamic keybinds & raw key capture** (see [HUD status bars, cHPBar, and DarkOverlay](Research-HUD-HPBar-and-DarkOverlay)):
   - `DarkUI.IsCommandBound(cmd)` and `DarkUI.DescribeKeyBinding(cmd)` inspect `user.bnd` bindings filtered to the active input device (KBM vs. gamepad), letting mods fall back to `IDarkOverlayHandler::HandleKey(ch, keycode)` (`DarkOverlay.SetKeyboardInputCapture(true)`) only when unbound and show live keybind prompts.
 - **Overlay visibility, sizing, & reload state**:
   - Check `Quest.Get("HideInterface") != 0` in `DrawHUD()` to hide with the native HUD, measure text dynamically with `DarkOverlay.GetStringSize(text, wRef, hRef)` (`int_ref()`), read the active map via `Version.GetMap(str)`, and initialize reload-persistent flags with `if (!("g_..." in getroottable()))`.
-- **Property, velocity, link, and `HandleKey` quirks** (see [Squirrel cheats, physics control, and AI suppression](Research-SQUIRREL-CHEATS-PHYSICS-AND-AI-CONTROL)):
+- **Property, velocity, link, and `HandleKey` quirks** (see [Squirrel cheats, physics control, and AI suppression](Research-Squirrel-Cheats-Physics-and-AI-Control)):
   - Use 4-argument `Property.Set(obj, prop, "", val)` for single-field properties, `Property.Get`/`Set` on `PhysState` (`"Velocity"`) and `PhysControl` (`"Velocity"`) instead of nonexistent `Physics.GetVelocity`/`SetVelocity`, `sLink(l)` instead of `LinkSource`/`LinkDest`, `Engine.SimTime() / 1000.0`, and `ch` (not colliding numeric scan codes) for printable keys in `HandleKey(ch, keycode)`.
 - **Inventory selection APIs on `DarkUI`**: `InvItem()` (`0x14030d060`), `InvWeapon()` (`0x14030d100`), and `InvSelect(...)` (`0x14030d1a0`) are bound in the `DarkUI` method table (`0x140f33aa0`) rather than `DrkInv` (`0x140f339f0`), and `dark.gam` defines lockpick archetypes in mixed case (`LockPickSM` / `LockPickLG`).
 
@@ -101,8 +101,8 @@ achievement unlocks for that skipped mission.)*
 
 ## See also
 
-- [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)
-- [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-OVERRIDES-AND-MOD-LOADING)
-- [HUD status bars, cHPBar, and DarkOverlay](Research-HUD-HPBAR-AND-DARKOVERLAY)
-- [Squirrel cheats, physics control, and AI suppression](Research-SQUIRREL-CHEATS-PHYSICS-AND-AI-CONTROL)
-- [Squirrel runtime, services, and overlay API](Research-SQUIRREL-RUNTIME-AND-API)
+- [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-Cfg-Persistence-and-RmlUi-Config)
+- [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-Overrides-and-Mod-Loading)
+- [HUD status bars, cHPBar, and DarkOverlay](Research-HUD-HPBar-and-DarkOverlay)
+- [Squirrel cheats, physics control, and AI suppression](Research-Squirrel-Cheats-Physics-and-AI-Control)
+- [Squirrel runtime, services, and overlay API](Research-Squirrel-Runtime-and-API)

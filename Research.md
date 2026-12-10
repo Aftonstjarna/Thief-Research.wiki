@@ -12,10 +12,10 @@ Complete categorized catalog of verified disassembly notes, gamesys schemas, mis
 
 | Article | Scope | Key Sources / Symbols |
 |---|---|---|
-| [AI senses, vision cones, and creature profiles](Research-AI-SENSES-AND-CREATURE-PROFILES) | `AI_AwareCap`, `AI_Sloth`, `AI_Vision`, `AI_Hearing`, `AI_VisDesc` cones, complete `dark.gam` creature matrix, zombie awareness decay, and vanilla vs. `t1fixed.kpf` burricks | `dark.gam`, `t1fdark.gam`, `0x1403c136f`, `0x140f39d60`, `0x141578d18` |
-| [Detection mechanics and the Ghost achievement](Research-DETECTION-AND-GHOST-ACHIEVEMENT) | `DrAchDetected` quest variable lifecycle, `AchPlayerDetected::OnAlertness` disassembly, end-level `Detected?` stat, and Steam `TTDPR_GHOST` gates | `gen-windows-x86_64.dll`, `ND-achievement.dml`, `post_stats.rml` |
-| [Detection triggers, conversations, and creature audit](Research-DETECTION-TRIGGERS-AND-CREATURES) | All 8 triggering events, Bafford front-gate guard analysis, `Abort >= 3` conversations, non-hostile `Creature`s, cameras, and exemptions across `miss1`–`miss17` | `t1fdark.gam`, `miss1.mis`–`miss17.mis`, `M-ZombiePossum` |
-| [Squirrel cheats, physics control, and AI suppression](Research-SQUIRREL-CHEATS-PHYSICS-AND-AI-CONTROL) | Context bitmask `[0x140f6da00]` vs. cheat gate `0x14f71eb00` (`noclip`, `unfly`, `aiawareofplayer`), Squirrel API quirks, and achievement-safe sandbox patterns | `Thief1Remastered.exe`, `thiefee.kpf`, `ae_dt.kpf` |
+| [AI senses, vision cones, and creature profiles](Research-AI-Senses-and-Creature-Profiles) | `AI_AwareCap`, `AI_Sloth`, `AI_Vision`, `AI_Hearing`, `AI_VisDesc` cones, complete `dark.gam` creature matrix, zombie awareness decay, and vanilla vs. `t1fixed.kpf` burricks | `dark.gam`, `t1fdark.gam`, `0x1403c136f`, `0x140f39d60`, `0x141578d18` |
+| [Detection mechanics and the Ghost achievement](Research-Detection-and-Ghost-Achievement) | `DrAchDetected` quest variable lifecycle, `AchPlayerDetected::OnAlertness` disassembly, end-level `Detected?` stat, and Steam `TTDPR_GHOST` gates | `gen-windows-x86_64.dll`, `ND-achievement.dml`, `post_stats.rml` |
+| [Detection triggers, conversations, and creature audit](Research-Detection-Triggers-and-Creatures) | All 8 triggering events, Bafford front-gate guard analysis, `Abort >= 3` conversations, non-hostile `Creature`s, cameras, and exemptions across `miss1`–`miss17` | `t1fdark.gam`, `miss1.mis`–`miss17.mis`, `M-ZombiePossum` |
+| [Squirrel cheats, physics control, and AI suppression](Research-Squirrel-Cheats-Physics-and-AI-Control) | Context bitmask `[0x140f6da00]` vs. cheat gate `0x14f71eb00` (`noclip`, `unfly`, `aiawareofplayer`), Squirrel API quirks, and achievement-safe sandbox patterns | `Thief1Remastered.exe`, `thiefee.kpf`, `ae_dt.kpf` |
 
 ---
 
@@ -23,10 +23,10 @@ Complete categorized catalog of verified disassembly notes, gamesys schemas, mis
 
 | Article | Scope | Key Sources / Symbols |
 |---|---|---|
-| [First-person camera, vertical pitch, and head-offset mechanics](Research-FIRST-PERSON-CAMERA-AND-PITCH) | `CameraUpdate`, `PhysPlayerCameraOffset`, `eyeloc` / `.cfg` camera variables, `cPlayerMotion` offset table, and `Physics.PlayerMotionSetOffset` / native hook options | `0x140538930`, `0x1404fa0e0`, `0x140f74010` |
-| [HUD status bars, cHPBar, and DarkOverlay](Research-HUD-HPBAR-AND-DARKOVERLAY) | `hide_maxed_hpbar` status in KexDark, `cHPBar` / `cAirBar` descriptors, `shield2.bin` layout, and `DarkOverlay` / `TOverlay` Squirrel rendering rules | `Thief1Remastered.exe`, `thief.kpf`, `IDarkOverlayHandler` |
-| [Remastered character materials, textures, and OG color comparison](Research-CHARACTER-MATERIALS-AND-COLOR-GRADING) | Measured OG vs. Remaster luminance and saturation breakdown, 6-pass `specular_special` / `env_def` washout math, and `mesh/*.bin` texture inventory | `thief.kpf`, `thiefee.kpf`, `ae_c3.kpf`, `ae_neg.kpf` |
-| [Subtitles, `.SUB` lookup tables, and `base.kpf` localization](Research-SUBTITLES-AND-LOCALIZATION) | `subtitles/*.SUB` lookup tables (`thiefee.kpf`, `fms/thief-ttm.kpf`), `base.kpf/localization/loc_*.txt` sections, `$` token fallback, `movies/*.srt` subtitles, and config vars | `Thief1Remastered.exe`, `base.kpf`, `thiefee.kpf` |
+| [First-person camera, vertical pitch, and head-offset mechanics](Research-First-Person-Camera-and-Pitch) | `CameraUpdate`, `PhysPlayerCameraOffset`, `eyeloc` / `.cfg` camera variables, `cPlayerMotion` offset table, and `Physics.PlayerMotionSetOffset` / native hook options | `0x140538930`, `0x1404fa0e0`, `0x140f74010` |
+| [HUD status bars, cHPBar, and DarkOverlay](Research-HUD-HPBar-and-DarkOverlay) | `hide_maxed_hpbar` status in KexDark, `cHPBar` / `cAirBar` descriptors, `shield2.bin` layout, and `DarkOverlay` / `TOverlay` Squirrel rendering rules | `Thief1Remastered.exe`, `thief.kpf`, `IDarkOverlayHandler` |
+| [Remastered character materials, textures, and OG color comparison](Research-Character-Materials-and-Color-Grading) | Measured OG vs. Remaster luminance and saturation breakdown, 6-pass `specular_special` / `env_def` washout math, and `mesh/*.bin` texture inventory | `thief.kpf`, `thiefee.kpf`, `ae_c3.kpf`, `ae_neg.kpf` |
+| [Subtitles, `.SUB` lookup tables, and `base.kpf` localization](Research-Subtitles-and-Localization) | `subtitles/*.SUB` lookup tables (`thiefee.kpf`, `fms/thief-ttm.kpf`), `base.kpf/localization/loc_*.txt` sections, `$` token fallback, `movies/*.srt` subtitles, and config vars | `Thief1Remastered.exe`, `base.kpf`, `thiefee.kpf` |
 
 ---
 
@@ -34,11 +34,11 @@ Complete categorized catalog of verified disassembly notes, gamesys schemas, mis
 
 | Article | Scope | Key Sources / Symbols |
 |---|---|---|
-| [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG) | `kexengine.cfg` / `cam_user.cfg` / `user.bnd` split, why console `set` skips `cam_user.cfg`, `g_region` persistence, bare-flag booleans, and RmlUi `Update()` UAF hazards | `thief.save_config()`, `shock2_mods`, `0x140886b60`, `0x140ae927f` |
-| [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-OVERRIDES-AND-MOD-LOADING) | `BuildModPaths` priority order, `MountMod` / `MountAllMods` VFS mounting, `modinfo.json` limits, `./res` and `uber_mod_path` overrides, and `$kexlang` fallback | `0x1404a34fb`, `campaigninfo.json`, `cam_mod.ini` |
-| [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-NON-VANILLA-SETTINGS-AND-MOVEMENT-BINDS) | All 32 settings and 6 keybinds in `ae-mcm.kpf` absent from vanilla `base.kpf` menus, vanilla overlap notes, and `+walk` / `+runon` / `creepon` movement aliases | `local/menu/lua/mcm_registry.lua`, `base.kpf`, `defaults/dark.bnd` |
-| [Squirrel runtime, services, and overlay API](Research-SQUIRREL-RUNTIME-AND-API) | Consolidated 42 bound Squirrel services (`DarkUI` / `DrkInv`), `Property` / `sLink` / `cScrMsg` quirks, `IDarkOverlayHandler` / `TOverlay` rules, and script packaging | `0x140f33aa0`, `0x140f339f0`, `IDarkOverlayHandler` |
-| [Thief II FM compatibility & KEX engine quirks](Research-THIEF2-FM-COMPATIBILITY-AND-ENGINE-QUIRKS) | 32-bit BGRA `.dds` & recursive `SetObjScripts` crashes, `++Receptron` & radius raycast defaults, `gen-windows-x86_64.dll` vs. `gen.osm`, `cScrMsg` `userdata`, and FM packaging rules | `0x1409cc629`, `0x140966de0`, `0x14039ffe0`, `convict` |
+| [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-Cfg-Persistence-and-RmlUi-Config) | `kexengine.cfg` / `cam_user.cfg` / `user.bnd` split, why console `set` skips `cam_user.cfg`, `g_region` persistence, bare-flag booleans, and RmlUi `Update()` UAF hazards | `thief.save_config()`, `shock2_mods`, `0x140886b60`, `0x140ae927f` |
+| [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-Overrides-and-Mod-Loading) | `BuildModPaths` priority order, `MountMod` / `MountAllMods` VFS mounting, `modinfo.json` limits, `./res` and `uber_mod_path` overrides, and `$kexlang` fallback | `0x1404a34fb`, `campaigninfo.json`, `cam_mod.ini` |
+| [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-Non-Vanilla-Settings-and-Movement-Binds) | All 32 settings and 6 keybinds in `ae-mcm.kpf` absent from vanilla `base.kpf` menus, vanilla overlap notes, and `+walk` / `+runon` / `creepon` movement aliases | `local/menu/lua/mcm_registry.lua`, `base.kpf`, `defaults/dark.bnd` |
+| [Squirrel runtime, services, and overlay API](Research-Squirrel-Runtime-and-API) | Consolidated 42 bound Squirrel services (`DarkUI` / `DrkInv`), `Property` / `sLink` / `cScrMsg` quirks, `IDarkOverlayHandler` / `TOverlay` rules, and script packaging | `0x140f33aa0`, `0x140f339f0`, `IDarkOverlayHandler` |
+| [Thief II FM compatibility & KEX engine quirks](Research-Thief2-FM-Compatibility-and-Engine-Quirks) | 32-bit BGRA `.dds` & recursive `SetObjScripts` crashes, `++Receptron` & radius raycast defaults, `gen-windows-x86_64.dll` vs. `gen.osm`, `cScrMsg` `userdata`, and FM packaging rules | `0x1409cc629`, `0x140966de0`, `0x14039ffe0`, `convict` |
 
 ---
 

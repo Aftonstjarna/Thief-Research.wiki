@@ -244,7 +244,7 @@ Black Parade*) can bundle their own `lua/modscript.lua` and shadow
 
 ## See also
 
-- [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-OVERRIDES-AND-MOD-LOADING)
+- [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-Overrides-and-Mod-Loading)
 - [Mods, KEX packaging, and config paths](Mods)
-- [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-NON-VANILLA-SETTINGS-AND-MOVEMENT-BINDS)
-- [Squirrel runtime, services, and overlay API](Research-SQUIRREL-RUNTIME-AND-API)
+- [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-Non-Vanilla-Settings-and-Movement-Binds)
+- [Squirrel runtime, services, and overlay API](Research-Squirrel-Runtime-and-API)

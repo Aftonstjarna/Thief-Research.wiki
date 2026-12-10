@@ -11,7 +11,7 @@ conversation (`Abort level >= 3`), and exemption across *The Dark Project*
 | **Category** | [Gameplay, AI, and Stealth](Research#gameplay-ai-and-stealth) |
 | **Verified Against** | `mods/t1fixed.kpf` (`t1fdark.gam`, `miss1.mis`–`miss17.mis`), `gen-windows-x86_64.dll` |
 | **Key Triggers** | Sight, hearing, contact, damage/botched KO, `Abort >= 3` conversations, `Inform others` |
-| **Companion Page** | [Detection mechanics and the Ghost achievement](Research-DETECTION-AND-GHOST-ACHIEVEMENT) |
+| **Companion Page** | [Detection mechanics and the Ghost achievement](Research-Detection-and-Ghost-Achievement) |
 
 **Contents:** [Case study: Bafford's front door guards (`miss2.mis`)](#case-study-baffords-front-door-guards-miss2mis) · [Actions & events that trigger `DrAchDetected = 1`](#actions--events-that-trigger-drachdetected--1) · [Complete `Creature` archetype tree (`t1fdark.gam`, 85 archetypes)](#complete-creature-archetype-tree-t1fdarkgam-85-archetypes) · [Surprising non-hostile & special `Creature`s per mission](#surprising-non-hostile--special-creatures-per-mission) · [Conversations that can trigger detection (`Abort level >= 3`)](#conversations-that-can-trigger-detection-abort-level--3) · [Who CANNOT trigger detection](#who-cannot-trigger-detection) · [Notes & bugs](#notes--bugs) · [See also](#see-also)
 
@@ -66,7 +66,7 @@ Verified against `t1fdark.gam` and `gen-windows-x86_64.dll`:
 - On `Resurrect`, `ZombieRegen` removes `M-ZombiePossum`, removes the self `AIWatchObj` link, and restores `AI_Mode`:
   - If `DrAchDetected` was still `0` (e.g., stealth knockdown), getting up and spotting or attacking Garrett transitions `Alertness` from `0` to `3` with `AIAwareness(Player) == 3`, setting `DrAchDetected = 1`.
   - If `DrAchDetected` was already `1` from the earlier encounter, it stays `1` (`DrAchDetected` is a one-way latch and does not re-trigger `0 -> 1` unless you reload an earlier undetected save).
-- For why zombies (`ZombieTypes`) drop `AIAwareness(Player)` unpredictably during a chase (`AI_AwareCap = (0, 0, 0)`), `AI_Sloth`, and `M-Swaying Burrick` details, see [AI senses, vision cones, and creature profiles](Research-AI-SENSES-AND-CREATURE-PROFILES).
+- For why zombies (`ZombieTypes`) drop `AIAwareness(Player)` unpredictably during a chase (`AI_AwareCap = (0, 0, 0)`), `AI_Sloth`, and `M-Swaying Burrick` details, see [AI senses, vision cones, and creature profiles](Research-AI-Senses-and-Creature-Profiles).
 
 ---
 
@@ -167,6 +167,6 @@ or Moderate (`2`) alerts (`4` = **Never** abort):
 
 ## See also
 
-- [AI senses, vision cones, and creature profiles](Research-AI-SENSES-AND-CREATURE-PROFILES)
-- [Detection mechanics and the Ghost achievement](Research-DETECTION-AND-GHOST-ACHIEVEMENT)
-- [Squirrel cheats, physics control, and AI suppression](Research-SQUIRREL-CHEATS-PHYSICS-AND-AI-CONTROL)
+- [AI senses, vision cones, and creature profiles](Research-AI-Senses-and-Creature-Profiles)
+- [Detection mechanics and the Ghost achievement](Research-Detection-and-Ghost-Achievement)
+- [Squirrel cheats, physics control, and AI suppression](Research-Squirrel-Cheats-Physics-and-AI-Control)
