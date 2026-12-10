@@ -5,6 +5,7 @@
 - [AI senses & creature profiles](Research-AI-Senses-and-Creature-Profiles)
 - [Detection & Ghost achievement](Research-Detection-and-Ghost-Achievement)
 - [Detection triggers & creatures](Research-Detection-Triggers-and-Creatures)
+- [Footsteps, materials & sound propagation](Research-Footsteps-Materials-and-Sound-Propagation)
 - [Squirrel cheats, physics & AI control](Research-Squirrel-Cheats-Physics-and-AI-Control)
 
 ### Engine, Camera, HUD, and Media

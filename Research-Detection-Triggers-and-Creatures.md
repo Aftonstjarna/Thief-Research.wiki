@@ -192,4 +192,5 @@ or Moderate (`2`) alerts (`4` = **Never** abort):
 
 - [AI senses, vision cones, and creature profiles](Research-AI-Senses-and-Creature-Profiles)
 - [Detection mechanics and the Ghost achievement](Research-Detection-and-Ghost-Achievement)
+- [Footsteps, surface materials, and AI sound propagation](Research-Footsteps-Materials-and-Sound-Propagation)
 - [Squirrel cheats, physics control, and AI suppression](Research-Squirrel-Cheats-Physics-and-AI-Control)

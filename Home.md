@@ -17,6 +17,7 @@ Encyclopedia of verified engine mechanics, gamesys data, mission audits, and sta
 | [AI senses, vision cones, and creature profiles](Research-AI-Senses-and-Creature-Profiles) | `AI_AwareCap`, `AI_Sloth`, `AI_Vision`, `AI_Hearing`, `AI_VisDesc` cones, complete `dark.gam` creature matrix, zombie awareness decay, and vanilla vs. `t1fixed.kpf` burricks. |
 | [Detection mechanics and the Ghost achievement](Research-Detection-and-Ghost-Achievement) | `DrAchDetected` quest variable lifecycle, `AchPlayerDetected::OnAlertness` disassembly, end-level `Detected?` stat, and Steam `TTDPR_GHOST` gates. |
 | [Detection triggers, conversations, and creature audit](Research-Detection-Triggers-and-Creatures) | Every detection trigger, Bafford front-gate guards, `Abort >= 3` conversations, non-hostile `Creature`s, security cameras, and exemptions across `miss1`–`miss17`. |
+| [Footsteps, surface materials, and AI sound propagation](Research-Footsteps-Materials-and-Sound-Propagation) | `AISNDTWK` / `AIHearStat` thresholds, dynamic speed and landing volume offsets, exact hearing distances by surface material, and `P$Fungus` moss muffling. |
 | [Squirrel cheats, physics control, and AI suppression](Research-Squirrel-Cheats-Physics-and-AI-Control) | Engine context and cheat gates (`[0x140f6da00]`, `0x14f71eb00`, `noclip`, `unfly`, `aiawareofplayer`), Squirrel API quirks, and achievement-safe sandbox patterns (`ae_dt.kpf`). |
 
 ---

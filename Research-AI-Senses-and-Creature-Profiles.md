@@ -166,4 +166,5 @@ Inherited values across `thief.kpf` (`dark.gam`), grouped by category and sorted
 
 - [Detection mechanics and the Ghost achievement](Research-Detection-and-Ghost-Achievement)
 - [Detection triggers, conversations, and creature audit](Research-Detection-Triggers-and-Creatures)
+- [Footsteps, surface materials, and AI sound propagation](Research-Footsteps-Materials-and-Sound-Propagation)
 - [Squirrel cheats, physics control, and AI suppression](Research-Squirrel-Cheats-Physics-and-AI-Control)
