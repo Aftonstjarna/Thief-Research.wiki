@@ -39,6 +39,7 @@ Encyclopedia of verified engine mechanics, gamesys data, mission audits, and sta
 | [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG) | Three config stores, why console `set` skips `cam_user.cfg`, `g_region` startup persistence, RmlUi `Update()` UAF hazards, bare-flag checks, `inv_enabled`, and `highlight_level`. |
 | [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-OVERRIDES-AND-MOD-LOADING) | `BuildModPaths` priority order, `MountAllMods` / `modinfo.json` limits, `./res` and `uber_mod_path` overrides, switching FM translations in the Mods menu, and `$kexlang` behavior. |
 | [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-NON-VANILLA-SETTINGS-AND-MOVEMENT-BINDS) | All 32 config settings and 6 keybinds exposed by `ae-mcm.kpf` outside vanilla menus, plus the compiled `+walk` / `+runon` / `creepon` alias table in `Thief1Remastered.exe`. |
+| [Squirrel runtime, services, and overlay API](Research-SQUIRREL-RUNTIME-AND-API) | All 42 bound Squirrel services (`DarkUI` / `DrkInv` addresses), `Property` / `sLink` / `cScrMsg` quirks, `IDarkOverlayHandler` / `TOverlay` rendering, and script packaging rules. |
 | [Thief II FM compatibility & KEX engine quirks](Research-THIEF2-FM-COMPATIBILITY-AND-ENGINE-QUIRKS) | 32-bit BGRA `.dds` and recursive `SetObjScripts` crashes, `++Receptron` / radius raycast defaults, `gen-windows-x86_64.dll` vs. `gen.osm`, `cScrMsg` `userdata`, and FM packaging rules. |
 
 ---

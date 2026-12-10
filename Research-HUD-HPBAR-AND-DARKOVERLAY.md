@@ -10,23 +10,14 @@ the KEX Squirrel runtime.
 | At a Glance | Details |
 |---|---|
 | **Category** | [Engine, Camera, HUD, and Media](Research#engine-camera-hud-and-media) |
-| **Verified Against** | `Thief1Remastered.exe`, `thief.kpf`, `thiefee.kpf`, `ae_dn.kpf` |
+| **Verified Against** | `Thief1Remastered.exe` (SHA-256 `6b15368b15c6a1309c4f10e050bd558e218072e7021e26f43415090ae036f31c`), `base.kpf` (`defaults/dark.cfg`, `cam.cfg`, `cam_ext.cfg`), `thief.kpf` (`obj/shield2.bin`, `shield.GIF`, `mercury.bin`), `thiefee.kpf` / `mods/thiefee.kpf`, `ae_dn.kpf` |
 | **Key Targets** | `cHPBar`, `cStatusBar`, `shield2.bin`, `DarkOverlay`, `TOverlay`, `DarkUI` |
 
----
-
-## 1. Verification scope
-
-Findings below were inspected directly against the installed game files:
-
-- **`Thief1Remastered.exe`**: SHA-256 `6b15368b15c6a1309c4f10e050bd558e218072e7021e26f43415090ae036f31c`
-- **`base.kpf`**: `defaults/dark.cfg`, `defaults/cam.cfg`, `defaults/cam_ext.cfg`
-- **`thief.kpf`**: `obj/shield2.bin`, `obj/txt/shield.GIF`, `obj/mercury.bin`
-- **`thiefee.kpf`** & **`mods/thiefee.kpf`**: `obj/shield2.bin`, `obj/shield2.txt`, `obj/txt16/ND-shield.dds`
+**Contents:** [Status of `hide_maxed_hpbar` in KexDark](#status-of-hide_maxed_hpbar-in-kexdark) · [Vanilla `cHPBar` geometry, rendering, and `shield2.bin`](#vanilla-chpbar-geometry-rendering-and-shield2bin) · [`DarkOverlay` / `TOverlay` and Squirrel runtime findings](#darkoverlay--toverlay-and-squirrel-runtime-findings) · [Modding implications](#modding-implications) · [Notes & open verification](#notes--open-verification) · [See also](#see-also)
 
 ---
 
-## 2. Status of `hide_maxed_hpbar` in KexDark
+## Status of `hide_maxed_hpbar` in KexDark
 
 No `hide_maxed_hpbar` string, console command, or `.cfg` variable exists in
 `Thief1Remastered.exe`. Running `hide_maxed_hpbar` in the `Shift + ;` console
@@ -54,7 +45,7 @@ without restarting or reloading before initialization.
 
 ---
 
-## 3. Vanilla `cHPBar` geometry, rendering, and `shield2.bin`
+## Vanilla `cHPBar` geometry, rendering, and `shield2.bin`
 
 The HUD status-bar renderer (`0x140422950`) checks `inv_enabled` (`0x140f53bc4`,
 default `1`) at `0x14042297f`. Setting `inv_enabled 0` jumps to `0x140422dfc`
@@ -110,7 +101,7 @@ and `.str` entries in `thief.kpf`, `thiefee.kpf`, and `base.kpf` confirms
 
 ---
 
-## 4. `DarkOverlay` / `TOverlay` and Squirrel runtime findings
+## `DarkOverlay` / `TOverlay` and Squirrel runtime findings
 
 Squirrel scripts registered via `DarkOverlay.AddHandler(handler)` can receive
 both `DrawHUD()` and `DrawTOverlay()` callbacks, which gate rendering APIs
@@ -201,7 +192,7 @@ differently:
 
 ---
 
-## 5. Modding implications & open verification
+## Modding implications
 
 Because `cHPBar` cannot be toggled dynamically via config vars at runtime and
 `inv_enabled 0` hides the light gem as well, a standalone `.kpf` mod can emulate
@@ -215,7 +206,9 @@ Because `cHPBar` cannot be toggled dynamically via config vars at runtime and
    replacement shield sprites using the vanilla `cHPBar` geometry only when
    `HitPoints` is below the configured threshold.
 
-### Unverified at runtime
+---
+
+## Notes & open verification
 
 - Live in-game Vulkan/Proton rendering of the degenerate `MD_MAT_COLOR`
   `obj/shield2.bin` override and `DrawTOverlay` shield sprite positioning across
@@ -228,3 +221,4 @@ Because `cHPBar` cannot be toggled dynamically via config vars at runtime and
 - [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)
 - [First-person camera, vertical pitch, and head-offset mechanics](Research-FIRST-PERSON-CAMERA-AND-PITCH)
 - [Mods, KEX packaging, and config paths](Mods)
+- [Squirrel runtime, services, and overlay API](Research-SQUIRREL-RUNTIME-AND-API)

@@ -10,9 +10,18 @@ Reverse-engineering notes, binary addresses, DML/property pitfalls, Squirrel run
 | **Verified Against** | `Thief1Remastered.exe`, `gen-windows-x86_64.dll`, `thiefee.kpf`, `thief.kpf`, `thief_2/gen.osm` |
 | **Key Targets** | `0x1409cc629` (`.dds`), `0x140966de0` (`SetObjScripts`), `++Receptron`, `StdTrap`, `convict`, `NDPlayer` |
 
+**Contents:** [Engine crashes & DML hazards](#engine-crashes--dml-hazards) · [Native 64-bit DLLs vs. 32-bit `gen.osm` & Squirrel runtime](#native-64-bit-dlls-vs-32-bit-genosm--squirrel-runtime) · [KEX FM packaging, media & unshadowing rules](#kex-fm-packaging-media--unshadowing-rules) · [See also](#see-also)
+
 ---
 
-## 1. Engine crashes & DML hazards
+## Engine crashes & DML hazards
+
+| Hazard | Address / Cause | Fix |
+|---|---|---|
+| **Uncompressed 32-bit BGRA `.dds`** | Crash at `+0x9cc629` (`PF_RGB` `0x40`, no FourCC, `bpp == 32`) | Convert `.dds` textures to lossless 8-bit RGBA `.png`. |
+| **Recursive `SetObjScripts`** | Crash (`0xc0000005`) at `+0x966de0` from `Object.AddMetaProperty` inside `OnBeginScript()` | Defer initial `Object.AddMetaProperty` calls to `OnSim()` (`message().starting` + flag). |
+| **Non-idempotent `.dml` Act/React** | Bare or `+Receptron` / `+StimSource` leaks `ILinkQuery` across mission reloads | Use `++Receptron` and `++StimSource` in `.dml` overlays. |
+| **`cRadiusPropagator` raycast default** | `+0x39ffe0` sets `Flags = 1` (LOS raycast) + Thief II `WaterArrFX` lacks `WaterStim` | Add `++StimSource "WaterArrFX" "WaterStim"` with `"Flags" "[None]"` in `Life` and `Shape`. |
 
 ### Uncompressed 32-bit BGRA `.dds` crash (`0x1409cc629`)
 - **Symptom**: Instant crash in `Thief1Remastered.exe` at `+0x9cc629` when loading Thief II `.dds` textures (often shipped via T2Fix / EP2) that use uncompressed 32-bit RGB/BGRA pixel formats (`PF_RGB` `0x40` without FourCC `0x04`, `bpp == 32`).
@@ -35,7 +44,7 @@ Reverse-engineering notes, binary addresses, DML/property pitfalls, Squirrel run
 
 ---
 
-## 2. Native 64-bit DLLs vs. 32-bit `gen.osm` & Squirrel runtime
+## Native 64-bit DLLs vs. 32-bit `gen.osm` & Squirrel runtime
 
 ### `sq_scripts/init.nut` shadowing
 - Putting `sq_scripts/init.nut` inside an FM `.kpf` completely shadows `mods/thiefee.kpf/sq_scripts/init.nut`, breaking `NDPlayer`, `PlayerCore`, archetypes, UI overlays, and Remastered fixes. Keep `sq_scripts/init.nut` absent from FMs and place all FM scripts in custom-named `.nut` files (`sq_scripts/<name>.nut`), which the engine auto-loads.
@@ -46,10 +55,13 @@ Reverse-engineering notes, binary addresses, DML/property pitfalls, Squirrel run
 - **Workaround**: Override archetype traps carrying default `TrapFlags` (`Inverter`, `CreateTrap`) and any concrete mission object with `TrapFlags != 0` via fingerprinted DML (`"Don't Inherit" TRUE`) to `TrapFlags`-aware Squirrel subclasses, preserving any extra non-trap script slots (e.g., `VOSounds`).
 
 ### `Don't Inherit = TRUE` blocking native 64-bit base scripts
-In Thief II's `dark.gam`, C++ scripts often subclassed another script in 32-bit `gen.osm` and therefore set `"Don't Inherit" = TRUE` on the Thief II archetype. When that subclass is re-implemented in Squirrel (extending `SqRootScript` rather than the C++ script), `"Don't Inherit" = TRUE` blocks the native parent script in `gen-windows-x86_64.dll`:
-- `gaslights` (`-3364`): Blocks native `Extinguishable` (leaves `SelfIllum`, model-5 swap `CfgTweqModels`, `AmbientHacked`, and `~ParticleAttachement` unextinguished). Fix: set `"Don't Inherit" FALSE` on `gaslights` and let native `Extinguishable` handle extinguishing.
-- `NumberButton` (`-2249`): Blocks native `StdButton` (`-447`) click sound (`"Event StateChange"`), `Locked` check, joint animation, and `"TurnOn"`. Fix: set `"Don't Inherit" FALSE` on `NumberButton` and let Squirrel `NumberButton` handle only `TrapQVar` updates.
-- `HealingPotion` (`-2547`): Retail `TimedPotion` inherits C++ `EatFood`. In Squirrel, attaching native `"EatFood"` + `"CloneContactFrob"` alongside `"TimedPotion"` (`"Don't Inherit" FALSE`) restores potion consumption/healing.
+In Thief II's `dark.gam`, C++ scripts often subclassed another script in 32-bit `gen.osm` and therefore set `"Don't Inherit" = TRUE` on the Thief II archetype. When that subclass is re-implemented in Squirrel (extending `SqRootScript`), `"Don't Inherit" = TRUE` blocks the native parent script in `gen-windows-x86_64.dll`:
+
+| Archetype | Blocked Native Script & Impact | Fix |
+|---|---|---|
+| `gaslights` (`-3364`) | Blocks `Extinguishable` (leaves `SelfIllum`, model-5 `CfgTweqModels`, `AmbientHacked`, and `~ParticleAttachement` lit). | Set `"Don't Inherit" FALSE` on `gaslights` so native `Extinguishable` handles extinguishing. |
+| `NumberButton` (`-2249`) | Blocks `StdButton` (`-447`) click sound (`"Event StateChange"`), `Locked` check, joint animation, and `"TurnOn"`. | Set `"Don't Inherit" FALSE`; keep Squirrel `NumberButton` focused on `TrapQVar` updates. |
+| `HealingPotion` (`-2547`) | Blocks inherited `EatFood` potion consumption and healing on `TimedPotion`. | Set `"Don't Inherit" FALSE` and attach native `"EatFood"` + `"CloneContactFrob"` alongside `"TimedPotion"`. |
 
 ### `Garrett` (`-2099`) slot-3 `PlayerCheatScript` & `NDPlayer`
 - Thief II `dark.gam` fills all 4 `Scripts` slots on `Garrett` (`["Sanctifier", "CamReturn", "SecretSounds", "PlayerCheatScript"]`). Nightdive's `mods/thiefee.kpf` attempts to append `NDPlayer` via slot assignment and logs `Couldn't find an empty slot for script 'NDPlayer'` if slot 3 is occupied by nonexistent dev script `PlayerCheatScript`. Clearing slot 3 on `Garrett` allows `NDPlayer` to attach cleanly.
@@ -69,13 +81,15 @@ In Thief II's `dark.gam`, C++ scripts often subclassed another script in 32-bit 
 
 ---
 
-## 3. KEX FM packaging, media & unshadowing rules
+## KEX FM packaging, media & unshadowing rules
 
-- **Archive format**: FMs stored in `fms/<name>.kpf` must be **100% `ZIP_STORED`** with unique case-insensitive lowercase paths (`0` duplicates).
-- **Movies & thumbnails**:
-  - Original `.avi` files must be transcoded to VP9 + Opus `.webm` (`movies/*.webm`).
-  - Campaign badge `campaignimage.png` renders at `347×187` (e.g., aspect-fitted from `intrface/english/main_1.pcx` rather than the raw `Main.pcx` menu screen).
-  - Mission select cards (`menu/miss/miss*.png`) render at `264×198`; extracting briefing frames must seek past the opening quote card / fade-in (`~27s+`, not `00:00:03`).
+| Asset / Rule | Specification | Notes |
+|---|---|---|
+| **Archive format** | `fms/<name>.kpf`, `100% ZIP_STORED` | Enforce unique case-insensitive lowercase paths (`0` duplicates). |
+| **Cutscene / briefing video** | VP9 + Opus `.webm` (`movies/*.webm`) | Transcode original `.avi` videos. |
+| **Campaign badge** | `campaignimage.png` at `347×187` | Aspect-fit from `intrface/english/main_1.pcx` instead of raw `Main.pcx`. |
+| **Mission select cards** | `menu/miss/miss*.png` at `264×198` | Seek past opening quote card / fade-in (`~27s+`, not `00:00:03`). |
+
 - **Remaster asset unshadowing**:
   - Because files bundled inside an active `fms/<fm>.kpf` take VFS precedence over `mods/*.kpf`, `thiefee.kpf`, and `thief.kpf` (see [FM overrides & mod loading](Research-FM-OVERRIDES-AND-MOD-LOADING)), keeping stock Thief II copies in an FM shadows Remastered fonts, strings, models, and audio mods. Stripping overlapping Remaster fonts (`*.fon` matching `thiefee.kpf`), non-mission UI `.str` files (preserving `debrief.str`, `loadout.str`, and `miss*/`), `books/*/bookr.bin`, HD models (`mesh/*`, `obj/*.bin`), identical `thief.kpf`/`mods/thiefee.kpf` entries, and byte/waveform-identical shared SFX (`snd/sfx/bj_body1.wav`) lets Remastered HD assets and audio mods work automatically.
 
@@ -86,3 +100,4 @@ In Thief II's `dark.gam`, C++ scripts often subclassed another script in 32-bit 
 - [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-OVERRIDES-AND-MOD-LOADING)
 - [Remastered character materials, textures, and OG color comparison](Research-CHARACTER-MATERIALS-AND-COLOR-GRADING)
 - [Squirrel cheats, physics control, and AI suppression](Research-SQUIRREL-CHEATS-PHYSICS-AND-AI-CONTROL)
+- [Squirrel runtime, services, and overlay API](Research-SQUIRREL-RUNTIME-AND-API)

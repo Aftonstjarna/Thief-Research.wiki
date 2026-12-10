@@ -14,7 +14,7 @@ character models (`thief.kpf`) against the **Remastered Graphics** pack
 
 ---
 
-## 1. OG vs. Remaster visual breakdown (measured)
+## OG vs. Remaster visual breakdown (measured)
 
 Measuring both in-game screenshots (Hammerite guard) and the raw diffuse textures
 in `thief.kpf` vs. `mods/thiefee.kpf` shows the exact gap:
@@ -48,7 +48,7 @@ in `thief.kpf` vs. `mods/thiefee.kpf` shows the exact gap:
 
 ---
 
-## 2. Why remastered characters look washed out (vanilla behavior)
+## Why remastered characters look washed out (vanilla behavior)
 
 Two layers stack together inside `mods/thiefee.kpf`:
 
@@ -72,7 +72,7 @@ Two layers stack together inside `mods/thiefee.kpf`:
 
 ---
 
-## 3. Character asset inventory and OG pairing
+## Character asset inventory and OG pairing
 
 - **`mods/thiefee.kpf` `mesh/*.bin` (73 meshes):** **71 of 73** meshes (all
   character and viewmodel meshes; only `rope.bin` and `ropevine.bin` omit `.gif`
@@ -92,7 +92,7 @@ Two layers stack together inside `mods/thiefee.kpf`:
 
 ---
 
-## 4. Intentional mod overrides
+## Intentional mod overrides
 
 - **`ae_c3.kpf` (*Classic Character Contrast*):** Grades character diffuse textures locally
   from `mods/thiefee.kpf` and patches the `env/env_def` pass in the

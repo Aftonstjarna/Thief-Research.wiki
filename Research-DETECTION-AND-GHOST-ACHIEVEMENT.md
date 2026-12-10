@@ -12,9 +12,11 @@ Both the end-level **Detected?** stat and the Steam **Ghost** achievement
 | **Verified Against** | `gen-windows-x86_64.dll`, `thiefee.kpf`, `base.kpf` (`achievements.json`, `post_stats.rml`), `t1fixed.kpf` |
 | **Key Symbols** | `DrAchDetected`, `AchPlayerDetected::OnAlertness`, `TTDPR_GHOST`, `AIAwareness` |
 
+**Contents:** [Source of truth: `DrAchDetected`](#source-of-truth-drachdetected) · [Script attachment (`thiefee.kpf`)](#script-attachment-thiefeekpf) · [`cScr_AchPlayerDetected::OnAlertness` (`gen-windows-x86_64.dll`)](#cscr_achplayerdetectedonalertness-gen-windows-x86_64dll) · [End-level stats screen & best stats](#end-level-stats-screen--best-stats) · [Steam `Ghost` achievement (`TTDPR_GHOST`)](#steam-ghost-achievement-ttdpr_ghost) · [Related achievements](#related-achievements) · [Testing note (`win_mission`)](#testing-note-win_mission) · [See also](#see-also)
+
 ---
 
-## 1. Source of truth: `DrAchDetected`
+## Source of truth: `DrAchDetected`
 
 `DrAchDetected` is stored as a **mission quest variable** (`kQuestDataMission`).
 Because mission quest variables are serialized inside savegames and reset on
@@ -25,7 +27,7 @@ mission start/restart:
 
 ---
 
-## 2. Script attachment (`thiefee.kpf`)
+## Script attachment (`thiefee.kpf`)
 
 In `thiefee.kpf` (`dbmods/ND-achievement.dml`), the remaster defines
 `AchPlayerDetectedScript` (`Script 0 = "AchPlayerDetected"`, `Don't Inherit = FALSE`)
@@ -50,7 +52,7 @@ objects (such as `TheEye` in `miss7`) do not.
 
 ---
 
-## 3. `cScr_AchPlayerDetected::OnAlertness` (`gen-windows-x86_64.dll`)
+## `cScr_AchPlayerDetected::OnAlertness` (`gen-windows-x86_64.dll`)
 
 In `gen-windows-x86_64.dll`, `cScr_AchPlayerDetected` (`0x180035aa0`, bound via
 the script message dispatch table at vtable offset `+0x198` for `"Alertness"`)
@@ -92,7 +94,7 @@ These three AI states overlap in normal play, though each tracks a distinct cond
 
 ---
 
-## 4. End-level stats screen & best stats
+## End-level stats screen & best stats
 
 - **`base.kpf` (`menu/post_stats.rml`)**: Pushes `"DrAchDetected"` (`stats[19]`)
   and renders `$stats:detected` (`"Detected?"`) as **`No`** when `0` and **`Yes`**
@@ -103,7 +105,7 @@ These three AI states overlap in normal play, though each tracks a distinct cond
 
 ---
 
-## 5. Steam `Ghost` achievement (`TTDPR_GHOST`)
+## Steam `Ghost` achievement (`TTDPR_GHOST`)
 
 Checked on mission completion in `Thief1Remastered.exe` (`0x140430bd0`, called
 from `0x140437d1f`). All of the following gates must pass:
@@ -124,7 +126,7 @@ qualify), knockouts (`DrSKnockout`), kills (`DrSKills`), bodies discovered
 
 ---
 
-## 6. Related achievements
+## Related achievements
 
 - **`TTDPR_GUESS_IT_WAS_NOTHING`** (*Guess it was nothing*): Checks
   `DrSKnockout == 0 && DrSKills == 0` (and `mission != 1`, main campaign, no
@@ -154,12 +156,14 @@ The following counters and rules were observed in Kinboat's Achievement UI Track
 
 ---
 
-## 7. Testing note (`win_mission`)
+## Testing note (`win_mission`)
 
 The `win_mission` command (default binding `end+alt+ctrl+shift` in `user.bnd`)
 jumps immediately to the debrief / stats screen so you can verify `Detected?:
-No / Yes` (`DrAchDetected`), **but** it sets `MISSION_SKIP = 1`, which disables
-Steam achievement unlocks (including `TTDPR_GHOST`) for that skip.
+No / Yes` (`DrAchDetected`), though it sets `MISSION_SKIP = 1`, which disables
+Steam achievement unlocks (including `TTDPR_GHOST`) for that skip. See
+[Mods, KEX packaging, and config paths](Mods#skipping-to-the-end-level-screen-without-an-end-key)
+for rebinding this shortcut on keyboards without an `End` key.
 
 ---
 

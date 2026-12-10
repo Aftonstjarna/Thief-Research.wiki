@@ -19,6 +19,7 @@
 - [Config stores & .cfg mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)
 - [FM overrides & mod loading](Research-FM-OVERRIDES-AND-MOD-LOADING)
 - [Non-vanilla MCM settings & movement binds](Research-MCM-NON-VANILLA-SETTINGS-AND-MOVEMENT-BINDS)
+- [Squirrel runtime & overlay API](Research-SQUIRREL-RUNTIME-AND-API)
 - [Thief II FM quirks](Research-THIEF2-FM-COMPATIBILITY-AND-ENGINE-QUIRKS)
 
 ### Mods and Setup

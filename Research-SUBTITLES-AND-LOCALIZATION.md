@@ -10,9 +10,11 @@ Reference for how *Thief: The Dark Project Remastered* (`Thief1Remastered.exe`) 
 | **Verified Against** | `Thief1Remastered.exe`, `base.kpf`, `thiefee.kpf`, `fms/thief-ttm.kpf`, `movies/*.srt` |
 | **Key Files** | `subtitles/*.SUB`, `localization/loc_<lang>.txt`, `movies/*.srt` |
 
+**Contents:** [Architecture overview](#architecture-overview) · [In-game `.SUB` files (`subtitles/*.SUB`)](#in-game-sub-files-subtitlessub) · [Localization tables (`base.kpf/localization/loc_*.txt`)](#localization-tables-basekpflocalizationloc_txt) · [Engine token resolution and literal text fallback (`Thief1Remastered.exe`)](#engine-token-resolution-and-literal-text-fallback-thief1remasteredexe) · [Cutscene & briefing subtitles (`movies/*.srt`)](#cutscene--briefing-subtitles-moviessrt) · [Subtitle config variables](#subtitle-config-variables) · [Extraction notes and known quirks](#extraction-notes-and-known-quirks) · [See also](#see-also)
+
 ---
 
-## 1. Architecture overview
+## Architecture overview
 
 | Component | Location | Role |
 |---|---|---|
@@ -23,7 +25,7 @@ Reference for how *Thief: The Dark Project Remastered* (`Thief1Remastered.exe`) 
 
 ---
 
-## 2. In-game `.SUB` files (`subtitles/*.SUB`)
+## In-game `.SUB` files (`subtitles/*.SUB`)
 
 - **`thiefee.kpf`** contains **29** files in `subtitles/` (`TG_APE1.SUB` through `TG_THIEF2.SUB`), covering **2,708** line references across **22** speaker names (`TYPE` values: `BARK`, `CONVO`, `PLAYER`, `URGENT`).
 - **`fms/thief-ttm.kpf`** (*The Tarnished Mirror*) contains **15** files in `subtitles/` (`TTM_*.SUB`), covering **1,635** line references across **12** speaker names (`TYPE` values: `BARK`, `CONVO`, `PLAYER`).
@@ -45,7 +47,7 @@ At `0x1404b8b70`–`0x1404b8cc0`, the subtitle loader enumerates `subtitles/` fo
 
 ---
 
-## 3. Localization tables (`base.kpf/localization/loc_*.txt`)
+## Localization tables (`base.kpf/localization/loc_*.txt`)
 
 `base.kpf` stores **9** language files inside `localization/`:
 
@@ -67,7 +69,7 @@ In `localization/loc_english.txt` (`7,413` lines total), in-game subtitle string
 
 ---
 
-## 4. Engine token resolution and literal text fallback (`Thief1Remastered.exe`)
+## Engine token resolution and literal text fallback (`Thief1Remastered.exe`)
 
 Disassembly of the KEX localization lookup helpers shows how `Thief1Remastered.exe` resolves strings parsed from `.SUB` files:
 
@@ -82,7 +84,7 @@ Because unprefixed strings bypass the lookup and missing `$` keys fall back to t
 
 ---
 
-## 5. Cutscene & briefing subtitles (`movies/*.srt`)
+## Cutscene & briefing subtitles (`movies/*.srt`)
 
 Movie subtitles are stored loose on disk in `<game_dir>/movies/` rather than inside a `.kpf` archive:
 
@@ -91,7 +93,7 @@ Movie subtitles are stored loose on disk in `<game_dir>/movies/` rather than ins
 
 ---
 
-## 6. Subtitle config variables
+## Subtitle config variables
 
 Default settings in `base.kpf` (`defaults/cam_ext.cfg`):
 
@@ -113,7 +115,7 @@ Subtitle variables referenced in `Thief1Remastered.exe`:
 
 ---
 
-## 7. Extraction notes and known quirks
+## Extraction notes and known quirks
 
 - **`680` unreferenced keys in `[subtitles]`**: `loc_english.txt` defines `680` keys that are not referenced by any `.SUB` file in `thiefee.kpf` or `fms/thief-ttm.kpf`. Most are non-verbal sounds such as `(Sniffing)`, `(Coughing)`, `(Humming)`, and combat grunts (`Aaaargh!`), along with a few unused Hermit lines (`$HMTA12101`–`$HMTA12104`).
 - **Typo mismatch in `TG_HERMIT.SUB`**: `subtitles/TG_HERMIT.SUB` contains `sub HMTA0SI1 { text "$HMTA0SI1" }` (matching `snd/Hermit/English/HMTA0SI1.WAV` in `thief.kpf`), whereas `loc_english.txt` defines the key as `$HMTA0SL1` (`L` instead of `I`), causing `0x140380710` to fall back to `"$HMTA0SI1"`.

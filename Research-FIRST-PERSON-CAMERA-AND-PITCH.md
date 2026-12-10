@@ -11,21 +11,14 @@ modding a pitch-linked neck pivot.
 | At a Glance | Details |
 |---|---|
 | **Category** | [Engine, Camera, HUD, and Media](Research#engine-camera-hud-and-media) |
-| **Verified Against** | `Thief1Remastered.exe`, `base.kpf`, `thiefee.kpf` |
+| **Verified Against** | `Thief1Remastered.exe` (SHA-256 `6b15368b15c6a1309c4f10e050bd558e218072e7021e26f43415090ae036f31c`), `base.kpf` (`defaults/cam_ext.cfg` SHA-256 `a8ef14275384062fa18119d7d934cb66a3f925700287916009c3036fcf9dd23d`, `cam.cfg`, `dark.cfg`), `thiefee.kpf` |
 | **Key Targets** | `CameraUpdate` (`0x140538930`), `PhysPlayerCameraOffset` (`0x1404fa0e0`), `cPlayerMotion`, `Physics.PlayerMotionSetOffset` |
 
----
-
-## 1. Verification scope
-
-Findings below were inspected directly against the installed game files:
-
-- **`Thief1Remastered.exe`**: SHA-256 `6b15368b15c6a1309c4f10e050bd558e218072e7021e26f43415090ae036f31c`
-- **`base.kpf`**: `defaults/cam_ext.cfg` (SHA-256 `a8ef14275384062fa18119d7d934cb66a3f925700287916009c3036fcf9dd23d`), `defaults/cam.cfg`, `defaults/dark.cfg`
+**Contents:** [First-person camera and vertical pitch pipeline](#first-person-camera-and-vertical-pitch-pipeline) · [Relevant `.cfg` variables](#relevant-cfg-variables) · [`cPlayerMotion` table and Squirrel script APIs](#cplayermotion-table-and-squirrel-script-apis) · [Modding options](#modding-options) · [Notes & open questions](#notes--open-questions) · [See also](#see-also)
 
 ---
 
-## 2. First-person camera and vertical pitch pipeline
+## First-person camera and vertical pitch pipeline
 
 ### Look input handlers
 
@@ -71,7 +64,7 @@ an in-place rotation around `PLAYER_HEAD_pos + (0, 0, eyeloc)`.
 
 ---
 
-## 3. Relevant `.cfg` variables
+## Relevant `.cfg` variables
 
 No `.cfg` setting or hidden engine flag in `Thief1Remastered.exe` enables a
 pitch-linked forward offset or neck pivot.
@@ -87,7 +80,7 @@ pitch-linked forward offset or neck pivot.
 
 ---
 
-## 4. `cPlayerMotion` table and Squirrel script APIs
+## `cPlayerMotion` table and Squirrel script APIs
 
 ### `g_pPlayerMotion` layout
 
@@ -132,7 +125,7 @@ up):
 
 ---
 
-## 5. Modding options & open verification
+## Modding options
 
 ### Option A: Pure Squirrel `.kpf` mod
 
@@ -162,7 +155,9 @@ unrotated `(0, 0, eyeloc)` addition (`0x1404fa258`–`0x1404fa281`) with a
 pitch-and-heading neck-pivot arc produces a render-rate offset that stacks with
 every player posture without disturbing `cPlayerMotion` or physics collision.
 
-### Unverified / open questions
+---
+
+## Notes & open questions
 
 - No direct binary disassembly comparison against classic NewDark (`thief.exe` /
   `thief2.exe`) was performed here to confirm whether NewDark applies a native

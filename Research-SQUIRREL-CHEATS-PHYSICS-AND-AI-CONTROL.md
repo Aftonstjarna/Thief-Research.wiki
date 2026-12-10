@@ -14,7 +14,7 @@ and achievement-safe sandbox patterns used in **Director Tools**
 
 ---
 
-## 1. Engine cheat command gates (`Thief1Remastered.exe`)
+## Engine cheat command gates (`Thief1Remastered.exe`)
 
 `Thief1Remastered.exe` separates command context checks from the cheat/achievement lock:
 
@@ -34,7 +34,7 @@ Compared to `noclip`, `unfly` leaves world/terrain collisions active and adds no
 
 ---
 
-## 2. Squirrel API quirks (`thiefee.kpf`)
+## Squirrel API quirks (`thiefee.kpf`)
 
 Verified against `mods/thiefee.kpf` (`sq_scripts/defines/defines_props.nut`,
 `sq_scripts/libs/player.nut`, `sq_scripts/libs/ND/camera.nut`,
@@ -70,7 +70,7 @@ Verified against `mods/thiefee.kpf` (`sq_scripts/defines/defines_props.nut`,
 
 ---
 
-## 3. Achievement-safe Squirrel patterns (`ae_dt.kpf`)
+## Achievement-safe Squirrel patterns (`ae_dt.kpf`)
 
 - **Godmode without HUD overflow**:
   - Set `SlayResult = 3` (`No Effect`), keep `HitPoints` topped up to the
@@ -103,3 +103,4 @@ Verified against `mods/thiefee.kpf` (`sq_scripts/defines/defines_props.nut`,
 - [AI senses, vision cones, and creature profiles](Research-AI-SENSES-AND-CREATURE-PROFILES)
 - [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)
 - [Mods, KEX packaging, and config paths](Mods)
+- [Squirrel runtime, services, and overlay API](Research-SQUIRREL-RUNTIME-AND-API)

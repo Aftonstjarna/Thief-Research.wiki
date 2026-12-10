@@ -11,9 +11,11 @@ Reference for `AI_AwareCap`, `AI_Sloth`, `AI_Vision`, `AI_Hearing`, `AI_VisDesc`
 | **Key Properties** | `AI_AwareCap`, `AI_Sloth`, `AI_Vision`, `AI_Hearing`, `AI_VisDesc`, `AI_Aggression`, `AI_AlertCap` |
 | **Key Addresses** | `0x1403c136f`, `0x140f39d60`, `0x140f39c70`, `0x141578d18`, `0x1403c58b0`, `0x1403c80e6` |
 
+**Contents:** [Core AI sensing & combat properties (`Thief1Remastered.exe`)](#core-ai-sensing--combat-properties-thief1remasteredexe) · [Creature AI property matrix (vanilla `dark.gam`)](#creature-ai-property-matrix-vanilla-darkgam) · [Zombie detection myths vs. binary facts (`ZombieTypes`)](#zombie-detection-myths-vs-binary-facts-zombietypes) · [Burricks (`Burrick`, vanilla vs. `t1fixed.kpf`)](#burricks-burrick-vanilla-vs-t1fixedkpf) · [Notes & mission quirks](#notes--mission-quirks) · [See also](#see-also)
+
 ---
 
-## 1. Core AI sensing & combat properties (`Thief1Remastered.exe`)
+## Core AI sensing & combat properties (`Thief1Remastered.exe`)
 
 ### `eAIRating` scale
 
@@ -53,7 +55,7 @@ Several sensory and combat properties (`AI_Vision`, `AI_Hearing`, `AI_Sloth`, `A
 
 ---
 
-## 2. Creature AI property matrix (vanilla `dark.gam`)
+## Creature AI property matrix (vanilla `dark.gam`)
 
 Inherited values across `thief.kpf` (`dark.gam`), grouped by category and sorted alphabetically. Properties unset on an archetype fall back to the engine defaults (`Vision = 3`, `Hearing = 3`, `Sloth = 3`, `AwareCap = 4s / 8s / 45s`, `Aggression = 3`, `UsesDoors = 1`, `VisDesc = default`).
 
@@ -107,16 +109,19 @@ Inherited values across `thief.kpf` (`dark.gam`), grouped by category and sorted
 
 ---
 
-## 3. Zombie detection myths vs. binary facts (`ZombieTypes`)
+## Zombie detection myths vs. binary facts (`ZombieTypes`)
 
-- **Eyesight (`AI_Vision` & `AI_VisDesc`)**: `Zombie`, `HammerZombie`, `ZombieTypes` (`-1321`), and `Undead` (`-1319`) carry **no `AI_Vision` or `AI_VisDesc` overrides**. Every zombie inherits `AI_Vision = 3` (`Normal`) and the exact same 9 vision cones (`Z Offset = 3.0`) as regular human guards. Across the campaign (`miss3`, `miss4`, `miss7`, `miss11`), only 2 placed zombies (`miss7.mis` objects `1019` and `1127`) have mission-level `AI_Vision = 1` / `AI_Hearing = 1` overrides.
-- **Sloth (`AI_Sloth`)**: `ZombieTypes` sets `AI_Sloth = 1` (`Very low`, `300 ms` combat pause) — less slothful than normal guards (`3`, `700 ms`), and matching `Haunt`, `FireShadow`, `CrayBeast`, and `BaseRamirez`. `AI_Sloth` affects melee pause timing only.
-- **Why zombies behave strangely around detection (`AI_AwareCap = (0, 0, 0)`)**: `ZombieTypes` and `Cameras` are the only archetypes in vanilla `dark.gam` with `AI_AwareCap` set to `(0, 0, 0)`. Because all three discharge timers are `0 ms`, `AIAwareness(Player)` begins dropping on the very next sense tick whenever direct sensory contact lapses (between footsteps, stepping through shadows, or brief line-of-sight breaks). Because `AchPlayerDetected` requires both `AI_Alertness >= 3` and `AIAwareness(Player).Level >= 3` when `OnAlertness` fires, a zombie can continue chasing on slower alertness decay or sound while its `AIAwareness(Player)` level has already fallen below `3` (or failed to build up to `3`).
+| Claim | Binary Fact | Mechanism |
+|---|---|---|
+| **Zombies have bad eyesight or narrower cones** | Same `AI_Vision = 3` (`Normal`) and 9 human vision cones (`z = 3.0`) | `Zombie`, `HammerZombie`, `ZombieTypes` (`-1321`), and `Undead` (`-1319`) set no `AI_Vision` or `AI_VisDesc` overrides. Only 2 zombies in the campaign (`miss7.mis` objects `1019` and `1127`) override `AI_Vision = 1` and `AI_Hearing = 1`. |
+| **Zombies have maximum `AI_Sloth` (laziness)** | `AI_Sloth = 1` (`Very low`, `300 ms` combat pause) | Lower sloth than normal guards (`3`, `700 ms`), matching `Haunt`, `FireShadow`, `CrayBeast`, and `BaseRamirez`. `AI_Sloth` affects melee combat pause timing only. |
+| **Chasing zombies fail to trip `Detected?`** | `AI_AwareCap = (0, 0, 0)` drops `AIAwareness(Player)` in `0 ms` | Only `ZombieTypes` and `Cameras` set `AI_AwareCap = (0, 0, 0)` in `dark.gam`. When direct sight/sound lapses briefly, `AIAwareness(Player)` begins dropping on the very next sense tick even while alertness lingers, whereas `AchPlayerDetected` requires both `AI_Alertness >= 3` and `AIAwareness(Player).Level >= 3`. |
+
 - **Other `ZombieTypes` / `Undead` properties**: `ZombieTypes` sets `AI_Aggression = 5` (`Very high`), `AI_Defensiveness = 0`, `AI_Dodging = 1`, and the `Possum` signal response (`ZombieRegen`); `Undead` sets `AI_Fidget = 0`, `AI_FleeCond = (0, 0, 0)`, and `AI_Team = 6`.
 
 ---
 
-## 4. Burricks (`Burrick`, vanilla vs. `t1fixed.kpf`)
+## Burricks (`Burrick`, vanilla vs. `t1fixed.kpf`)
 
 - **Normal `AI_AwareCap`, `AI_Sloth`, and `AI_Vision`**: In vanilla `dark.gam`, `Burrick` (`-1359`) omits `AI_AwareCap` (`4s / 8s / 45s`), `AI_Sloth` (`3`), and `AI_Vision` (`3`), and sets `AI_UsesDoors = 0`. Burricks build and retain `AIAwareness(Player)` like human guards rather than dropping awareness immediately like zombies.
 - **Vanilla `AI_VisDesc` vs. Humans & Zombies**: `Burrick` overrides `AI_VisDesc` solely to lower `Z Offset` from `3.0` to `2.0`. All 9 cone flags, angles, ranges, and acuities match the engine default.
@@ -138,7 +143,7 @@ Inherited values across `thief.kpf` (`dark.gam`), grouped by category and sorted
 
 ---
 
-## 5. Notes & mission quirks
+## Notes & mission quirks
 
 - In `t1fdark.gam` (`mods/t1fixed.kpf`), `M-KnockedOut` (`-3665`) also sets `AI_AwareCap = (0, 0, 0)` alongside `AI_Vision = 0` and `AI_Hearing = 0`.
 - In `miss18.mis` (training/test mission in `thief.kpf`), all 8 zombies override `AI_AlertCap = (0, 0, 1)` and 3 of the 7 burricks override `AI_AlertCap = (0, 0, 1)`.

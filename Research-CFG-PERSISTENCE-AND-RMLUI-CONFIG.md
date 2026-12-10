@@ -10,22 +10,14 @@ highlight `.cfg` variables behave in *Thief: The Dark Project Remastered*.
 | At a Glance | Details |
 |---|---|
 | **Category** | [Configuration and Modding](Research#configuration-and-modding) |
-| **Verified Against** | `Thief1Remastered.exe`, `base.kpf` (`defaults/*`, `menu/lua/*.lua`), `mods/thiefee.kpf` |
+| **Verified Against** | `Thief1Remastered.exe` (SHA-256 `6b15368b15c6a1309c4f10e050bd558e218072e7021e26f43415090ae036f31c`), `base.kpf` (`defaults/cam.cfg`, `cam_ext.cfg`, `dark.cfg`, `menu/main.rml`, `mods.rml`, `menu/lua/modscript.lua`, `mods.lua`, `gscript.lua`), `mods/thiefee.kpf` (`sq_scripts/libs/player.nut`, `reticule_handler.nut`) |
 | **Key Targets** | `cam_user.cfg`, `kexengine.cfg`, `user.bnd`, `thief.save_config()`, `shock2_mods`, `0x140886b60`, `0x140ae927f` |
 
----
-
-## 1. Verification scope
-
-All findings below were verified against the installed game binary and archives:
-
-- **`Thief1Remastered.exe`**: SHA-256 `6b15368b15c6a1309c4f10e050bd558e218072e7021e26f43415090ae036f31c`
-- **`base.kpf`**: `defaults/cam.cfg`, `defaults/cam_ext.cfg`, `defaults/dark.cfg`, `menu/main.rml`, `menu/mods.rml`, `menu/lua/modscript.lua`, `menu/lua/mods.lua`, `menu/lua/gscript.lua`
-- **`mods/thiefee.kpf`**: `sq_scripts/libs/player.nut`, `sq_scripts/libs/reticule_handler.nut`
+**Contents:** [Three config stores and `thief.save_config()`](#three-config-stores-and-thiefsave_config) · [Why console `set` does not persist to `cam_user.cfg`](#why-console-set-does-not-persist-to-cam_usercfg) · [RmlUi Lua config access, KEX cvars, and `modscript.lua`](#rmlui-lua-config-access-kex-cvars-and-modscriptlua) · [Verified `.cfg` variable behaviors & Squirrel config APIs](#verified-cfg-variable-behaviors--squirrel-config-apis) · [Dynamic mod discovery (`shock2_mods`), `.kpf` VFS mounting, and RmlUi `LoadDocument`](#dynamic-mod-discovery-shock2_mods-kpf-vfs-mounting-and-rmlui-loaddocument) · [See also](#see-also)
 
 ---
 
-## 2. Three config stores and `thief.save_config()`
+## Three config stores and `thief.save_config()`
 
 Thief Remastered splits settings across three independent runtime stores, each
 saved to its own file when `thief.save_config()` (`0x1402c17b0` -> `0x140294f60`)
@@ -45,7 +37,7 @@ runs:
 
 ---
 
-## 3. Why console `set` does not persist to `cam_user.cfg`
+## Why console `set` does not persist to `cam_user.cfg`
 
 Both Dark Engine's `set` command (`0x1404829b0`) and its KEX wrapper
 (`0x140334e30`) update the in-memory table (`0x141898dc0`) through `config_set`
@@ -72,7 +64,7 @@ for the current session.
 
 ---
 
-## 4. RmlUi Lua config access, KEX cvars, and `modscript.lua`
+## RmlUi Lua config access, KEX cvars, and `modscript.lua`
 
 ### Lua sandbox and command contexts
 
@@ -136,7 +128,7 @@ Black Parade*) can bundle their own `lua/modscript.lua` and shadow
 
 ---
 
-## 5. Verified `.cfg` variable behaviors & Squirrel config APIs
+## Verified `.cfg` variable behaviors & Squirrel config APIs
 
 - **Bare-flag boolean checks (`config_is_defined`, `0x140949080`)**: reads the
   string value (`0x1409490dc` / `0x1409490fb`) and returns `false` only when
@@ -183,7 +175,7 @@ Black Parade*) can bundle their own `lua/modscript.lua` and shadow
 
 ---
 
-## 6. Dynamic mod discovery (`shock2_mods`), `.kpf` VFS mounting, and RmlUi `LoadDocument`
+## Dynamic mod discovery (`shock2_mods`), `.kpf` VFS mounting, and RmlUi `LoadDocument`
 
 ### `.kpf` VFS mount prefix (`mods/<slug>/`)
 
@@ -255,3 +247,4 @@ Black Parade*) can bundle their own `lua/modscript.lua` and shadow
 - [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-OVERRIDES-AND-MOD-LOADING)
 - [Mods, KEX packaging, and config paths](Mods)
 - [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-NON-VANILLA-SETTINGS-AND-MOVEMENT-BINDS)
+- [Squirrel runtime, services, and overlay API](Research-SQUIRREL-RUNTIME-AND-API)

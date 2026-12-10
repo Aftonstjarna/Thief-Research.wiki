@@ -3,19 +3,19 @@
 # Non-vanilla MCM settings & Thief 2 movement binds
 
 Audit of every configuration setting and keybind exposed by **Mod Configuration
-Menu (MCM)** (`ae-mcm.kpf` v1.5.0) **Engine Tweaks** that does not appear in the
+Menu (MCM)** (`ae-mcm.kpf` v1.5.1) **Engine Tweaks** that does not appear in the
 vanilla *Thief: The Dark Project Remastered* menus (`base.kpf/menu/*.rml`),
 alongside the Dark Engine movement command table in `Thief1Remastered.exe`.
 
 | At a Glance | Details |
 |---|---|
 | **Category** | [Configuration and Modding](Research#configuration-and-modding) |
-| **Verified Against** | `Thief1Remastered.exe`, `base.kpf` (`menu/*.rml`, `defaults/dark.bnd`), `mods/ae-mcm.kpf` (`mcm_registry.lua`) |
+| **Verified Against** | `Thief1Remastered.exe`, `base.kpf` (`menu/*.rml`, `defaults/dark.bnd`), `mods/ae-mcm.kpf` (`mcm_registry.lua`, v1.5.1) |
 | **Key Targets** | `cam_user.cfg` (32 settings), `user.bnd` (6 binds), `+walk`, `+runon`, `+creepon`, `+walkslow` |
 
 ---
 
-## 1. Verification scope & vanilla menu overlap
+## Vanilla menu overlap
 
 Comparing `local/menu/lua/mcm_registry.lua` (`id = "engine_tweaks"`) against
 `base.kpf` (`menu/options_game.rml`, `options_video.rml`,
@@ -34,7 +34,7 @@ keybinds) and **5** controls that also appear in vanilla Options menus:
 
 ---
 
-## 2. Settings in MCM not in vanilla menus (32 settings)
+## Settings in MCM not in vanilla menus (32 settings)
 
 Unless noted otherwise, settings persist through `local/menu/lua/mcm_store.lua`
 inside `kexengine.cfg` (`g_region`) and are re-applied to `cam_user.cfg` on
@@ -77,7 +77,7 @@ Main Menu startup.
 
 ---
 
-## 3. Keybinds in MCM not in vanilla menus (6 binds)
+## Keybinds in MCM not in vanilla menus (6 binds)
 
 All MCM keybinds save directly to `user.bnd` using KEX's native `shock2_bind`
 control.
@@ -93,7 +93,7 @@ control.
 
 ---
 
-## 4. Thief 2-style movement controls (`Thief1Remastered.exe` & `defaults/dark.bnd`)
+## Thief 2-style movement controls (`Thief1Remastered.exe` & `defaults/dark.bnd`)
 
 Inspection of `Thief1Remastered.exe` (`0xf6d800`–`0xf6f300`) confirms that all
 classic NewDark movement aliases and modifiers are compiled into the binary,

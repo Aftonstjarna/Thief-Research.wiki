@@ -14,7 +14,7 @@ Dark Project Remastered*.
 
 ---
 
-## 1. Standalone mods (`mods/`)
+## Standalone mods (`mods/`)
 
 | Mod | Archive | Title & Version | Summary |
 |---|---|---|---|
@@ -30,7 +30,9 @@ Dark Project Remastered*.
 
 ---
 
-## 2. KEX `.kpf` & Squirrel modding notes
+## KEX `.kpf` & Squirrel modding notes
+
+For the full list of bound Squirrel services (`DarkUI` / `DrkInv`), `Property` / `sLink` / `cScrMsg` quirks, and overlay/script rules, see [Squirrel runtime, services, and overlay API](Research-SQUIRREL-RUNTIME-AND-API).
 
 - **Archive format**: Standard ZIP archives with a `.kpf` extension placed in
   `mods/`, packaged with `ZIP_STORED` (uncompressed), containing:
@@ -63,7 +65,7 @@ Dark Project Remastered*.
 
 ---
 
-## 3. Proton config paths & `user.bnd` bindings
+## Proton config paths & `user.bnd` bindings
 
 Under Linux/Steam Proton, the active user configuration directory is stored in the
 Steam compatdata prefix:
@@ -103,3 +105,4 @@ achievement unlocks for that skipped mission.)*
 - [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-OVERRIDES-AND-MOD-LOADING)
 - [HUD status bars, cHPBar, and DarkOverlay](Research-HUD-HPBAR-AND-DARKOVERLAY)
 - [Squirrel cheats, physics control, and AI suppression](Research-SQUIRREL-CHEATS-PHYSICS-AND-AI-CONTROL)
+- [Squirrel runtime, services, and overlay API](Research-SQUIRREL-RUNTIME-AND-API)

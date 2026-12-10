@@ -10,9 +10,11 @@ Reference for how *Thief: The Dark Project Remastered* (`Thief1Remastered.exe`) 
 | **Verified Against** | `Thief1Remastered.exe`, `base.kpf`, `cam_mod.ini` |
 | **Key Targets** | `BuildModPaths` (`0x1404a34fb`), `MountAllMods`, `uber_mod_path`, `mod_path`, `campaigninfo.json`, `modinfo.json` |
 
+**Contents:** [Dark Engine asset search priority (`BuildModPaths`)](#dark-engine-asset-search-priority-buildmodpaths) · [Why normal `.kpf` mods cannot override FM assets on their own](#why-normal-kpf-mods-cannot-override-fm-assets-on-their-own) · [Methods for overriding FM assets](#methods-for-overriding-fm-assets) · [Localization & `$kexlang` fallback (FM translations)](#localization--kexlang-fallback-fm-translations) · [Engine limits & gotchas](#engine-limits--gotchas) · [Launching directly into a Fan Mission on startup (`-fm=name` vs `cam_mod.ini`)](#launching-directly-into-a-fan-mission-on-startup--fmname-vs-cam_modini) · [See also](#see-also)
+
 ---
 
-## 1. Dark Engine asset search priority (`BuildModPaths`)
+## Dark Engine asset search priority (`BuildModPaths`)
 
 In `Thief1Remastered.exe` (`0x1404a34fb`–`0x1404a36ba`), `BuildModPaths` constructs the Dark Engine asset search list in **highest → lowest** priority order:
 
@@ -28,7 +30,7 @@ Because **Extras → Mods** places mods into `mod_path` (priority **4**), any as
 
 ---
 
-## 2. Why normal `.kpf` mods cannot override FM assets on their own
+## Why normal `.kpf` mods cannot override FM assets on their own
 
 Disassembly of `modmanager.cpp` and `RmlMods.cpp` confirms there is no built-in way for a normal mod archive alone to promote itself above FMs:
 
@@ -39,7 +41,7 @@ Disassembly of `modmanager.cpp` and `RmlMods.cpp` confirms there is no built-in 
 
 ---
 
-## 3. Methods for overriding FM assets
+## Methods for overriding FM assets
 
 ### Method 1: Drop loose files into `./res/` (works out of the box)
 
@@ -97,7 +99,7 @@ At startup (`0x14015e3b0`), the engine loads `base.kpf`, `thief.kpf`, `thiefee.k
 
 ---
 
-## 4. Localization & `$kexlang` fallback (FM translations)
+## Localization & `$kexlang` fallback (FM translations)
 
 - **KEX UI localization**: Uses `base.kpf` `localization/loc_<lang>.txt` (including `loc_portuguese.txt`), mapping `"portuguese"` → `"pt"` and `"brazilian"` → `"pt-BR"` (`0x14026b76f`–`0x14026b7a8`).
 - **Dark Engine `$kexlang` expansion (`0x140590b80`–`0x140590f4c`)**: Only maps `fr` → `french` and `de` → `german`. Every other language—including Portuguese / Brazilian Portuguese—falls back to `english`.
@@ -105,26 +107,39 @@ At startup (`0x14015e3b0`), the engine loads `base.kpf`, `thief.kpf`, `thiefee.k
 
 ---
 
-## 5. Engine limits & gotchas
+## Engine limits & gotchas
 
-- **255-character `mod_path` truncation limit in `BuildModsList`** *(verified in `Thief1Remastered.exe`, SHA-256 `6b15368b15c6a1309c4f10e050bd558e218072e7021e26f43415090ae036f31c`)*:
-  - **Root cause:** Although the runtime path loader (`0x1402dc2e0`, shared by `uber_mod_path`, `mod_path`, and `load_path`, capped at `0x80` = 128 split entries) and `BuildModPaths` (`0x1404a367d`, `0x1404a5405`) use dynamically sized buffers, `BuildModsList` (`0x14049fa8f`, `0x14049faea`, `0x14049fb0c`) copies `mod_path` into a fixed **`256`-byte (`0x100`)** stack buffer and writes a NUL terminator at offset `255` (`0xff`).
-  - **Observed symptoms:** Each entry in `mod_path` takes `kpf:/mods/<name>+` (typically ~20–36 characters, while disabled entries remaining in the Mods list take `*kpf:/mods/<name>+` and still count toward the string length), so enabling or keeping ~9–10 mods can exceed `255` characters. Whenever `BuildModsList` refreshes (opening **Extras → Mods**, clicking **Apply**, or calling `shock2.mods_enable`), anything past character `255` is cut off mid-name, logging warnings such as `WARN [mods] (BuildModsList) - Failed to load modinfo.json for: kpf:/mods/...` or `kpf:/m`. Mods beyond the cutoff disappear from the enabled list, and saving (`mod_config_save`, `0x14049fdb6`) writes the truncated string (including any broken trailing fragment) back to `cam_mod.ini` and `cam_user.cfg`, further shrinking the usable budget on subsequent refreshes.
-  - **Interaction with `uber_mod_path`:** Because `MountAllMods` (`0x1404a4300`) only mounts `.kpf` archives enabled in `mod_path`, listing `kpf:/mods/<name>` only in `uber_mod_path` does not mount the `.kpf` (`path not found`). Method 2B (keeping a `.kpf` in both `uber_mod_path` and `mod_path`) avoids load-order issues without extracting files, but still consumes characters in `mod_path`'s `255`-character budget.
-  - **Workarounds:**
-    1. **Shorten `.kpf` filenames** in `mods/` to fit more entries under `255` characters (mods shipping their own `mcm.rml` continue to register dynamically in MCM under shorter `.kpf` names, and MCM v1.5.0+ itself ships as `ae-mcm.kpf` and skips probing both `ae-mcm` and `thief-mcm`).
-    2. **Remove** unused mods from the active list in **Extras → Mods** instead of leaving them disabled there, so `*kpf:/mods/<name>` entries do not consume characters.
-    3. **Use unpacked loose directories in `uber_mod_path`** (Method 1 `./res/` or Method 2A `./ubermods/<mod>/`) for always-on non-MCM mods, which uses no characters in `mod_path`.
-    4. **Remove corrupted trailing fragments** (such as `kpf:/m` or partial mod names) from `mod_path` in `cam_mod.ini` and `cam_user.cfg` if truncation already happened.
-  - **Patch status:** Nightdive CM Bundle85 confirmed on Dec 8, 2026: *"Thanks for finding this, we should get this fixed in the next scheduled patch (not the upcoming hot fix)."*
-- **63-path limit**: `uber_mod_path` + `mod_path` combined cannot exceed **63 entries**. Exceeding it aborts FM activation (`0x1404a3600`: `"Too many paths in 'uber_mod_path', can't activate FM!"`). Every entry in `uber_mod_path` counts toward this cap even if its `.kpf` is currently unmounted.
+| Limit | Cap / Address | Effect |
+|---|---|---|
+| **`mod_path` string length (`BuildModsList`)** | `255` chars (`256`-byte stack buffer at `0x14049fa8f`) | Truncates enabled/disabled entries past byte `255` when **Extras → Mods** refreshes or saves. |
+| **Combined `uber_mod_path` + `mod_path`** | `63` total entries (`0x1404a3600`) | Exceeding `63` paths aborts FM activation (`"Too many paths in 'uber_mod_path', can't activate FM!"`). Every entry in `uber_mod_path` counts even if unmounted. |
+| **Runtime path splitter** | `128` (`0x80`) split entries (`0x1402dc2e0`) | Shared cap across `uber_mod_path`, `mod_path`, and `load_path` (dynamically sized per string). |
+| **`fm.cfg` exclusions** | `0x1404a53d0` | NewDark exclusions can strip matching paths (or `*`) from both `mod_path` and `uber_mod_path`. |
+
+### 255-character `mod_path` truncation limit (`BuildModsList`)
+
+*(Verified in `Thief1Remastered.exe`, SHA-256 `6b15368b15c6a1309c4f10e050bd558e218072e7021e26f43415090ae036f31c`.)*
+
+- **Root cause**: Although the runtime path loader (`0x1402dc2e0`) and `BuildModPaths` (`0x1404a367d`, `0x1404a5405`) use dynamically sized buffers, `BuildModsList` (`0x14049fa8f`, `0x14049faea`, `0x14049fb0c`) copies `mod_path` into a fixed **`256`-byte (`0x100`)** stack buffer and writes a NUL terminator at offset `255` (`0xff`).
+- **Budget impact**: Each `mod_path` entry takes `kpf:/mods/<name>+` (~20–36 characters; disabled entries stay as `*kpf:/mods/<name>+` and still count), so ~9–10 mods can exceed `255` characters.
+- **Truncation cascade**: Opening **Extras → Mods**, clicking **Apply**, or calling `shock2.mods_enable` cuts off anything past character `255`, logging `WARN [mods] (BuildModsList) - Failed to load modinfo.json for: kpf:/mods/...` or `kpf:/m`. Mods past the cutoff disappear, and `mod_config_save` (`0x14049fdb6`) writes the truncated fragment back to `cam_mod.ini` and `cam_user.cfg`.
+- **Interaction with `uber_mod_path`**: Because `MountAllMods` (`0x1404a4300`) only mounts `.kpf` archives enabled in `mod_path`, Method 2B still consumes characters inside `mod_path`'s `255`-character budget.
+- **Workarounds**:
+  1. **Shorten `.kpf` filenames** in `mods/` to fit more entries under `255` characters (mods shipping `mcm.rml` continue to register dynamically in MCM under shorter `.kpf` names, and MCM v1.5.0+ ships as `ae-mcm.kpf` while skipping probes on both `ae-mcm` and `thief-mcm`).
+  2. **Remove** unused mods from the active list in **Extras → Mods** instead of leaving them disabled (`*kpf:/mods/<name>`).
+  3. **Use unpacked loose directories in `uber_mod_path`** (Method 1 `./res/` or Method 2A `./ubermods/<mod>/`) for always-on non-MCM mods, which takes zero characters in `mod_path`.
+  4. **Delete corrupted trailing fragments** (such as `kpf:/m` or partial mod names) from `mod_path` in `cam_mod.ini` and `cam_user.cfg` if truncation already happened.
+- **Patch status**: Nightdive CM Bundle85 confirmed on Dec 8, 2026: *"Thanks for finding this, we should get this fixed in the next scheduled patch (not the upcoming hot fix)."*
+
+### Other load-order limits
+
 - **Priority when multiple `uber_mod_path` KPFs are enabled**: Left-to-right order in `uber_mod_path` takes precedence over the sort order shown in **Extras → Mods**.
 - **Config file to edit**: Put `uber_mod_path` in `cam_mod.ini` (`0x1404a467c`); `cam_user.cfg` is separate.
-- **Extension precedence & `fm.cfg` exclusions**: Ensure the FM does not ship another file extension with higher priority for the same asset (e.g. `.ogg` vs `.wav`, `.dds`/`.png` vs `.pcx`/`.gif`, or a `.mtl` material override). Additionally, NewDark's `fm.cfg` exclusion handling (`0x1404a53d0`) can strip matching paths (or `*`) from both `mod_path` and `uber_mod_path`.
+- **Extension precedence**: Ensure the FM does not ship a higher-priority extension for the same asset (e.g. `.ogg` vs `.wav`, `.dds`/`.png` vs `.pcx`/`.gif`, or a `.mtl` material override).
 
 ---
 
-## 6. Launching directly into a Fan Mission on startup (`-fm=name` vs `cam_mod.ini`)
+## Launching directly into a Fan Mission on startup (`-fm=name` vs `cam_mod.ini`)
 
 `-fm=name` is still parsed by `Thief1Remastered.exe`, but it fails for `.kpf` Fan Missions because `ModManagerInit` (`0x1404a45d0`) mounts archives before reading command-line FM flags:
 

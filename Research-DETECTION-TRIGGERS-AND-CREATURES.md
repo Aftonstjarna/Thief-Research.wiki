@@ -13,9 +13,11 @@ conversation (`Abort level >= 3`), and exemption across *The Dark Project*
 | **Key Triggers** | Sight, hearing, contact, damage/botched KO, `Abort >= 3` conversations, `Inform others` |
 | **Companion Page** | [Detection mechanics and the Ghost achievement](Research-DETECTION-AND-GHOST-ACHIEVEMENT) |
 
+**Contents:** [Case study: Bafford's front door guards (`miss2.mis`)](#case-study-baffords-front-door-guards-miss2mis) · [Actions & events that trigger `DrAchDetected = 1`](#actions--events-that-trigger-drachdetected--1) · [Complete `Creature` archetype tree (`t1fdark.gam`, 85 archetypes)](#complete-creature-archetype-tree-t1fdarkgam-85-archetypes) · [Surprising non-hostile & special `Creature`s per mission](#surprising-non-hostile--special-creatures-per-mission) · [Conversations that can trigger detection (`Abort level >= 3`)](#conversations-that-can-trigger-detection-abort-level--3) · [Who CANNOT trigger detection](#who-cannot-trigger-detection) · [Notes & bugs](#notes--bugs) · [See also](#see-also)
+
 ---
 
-## 1. Case study: Bafford's front door guards (`miss2.mis`)
+## Case study: Bafford's front door guards (`miss2.mis`)
 
 In *Lord Bafford's Manor* (`miss2.mis`), `FrontGateGuard1` (`587`),
 `FrontGateGuard2` (`570`), and `FrontGateGuard3` (`461`) all combine two setups:
@@ -36,13 +38,13 @@ and `AI_Alertness` climb to **Level 3**, firing `AchPlayerDetected` without any 
 
 ---
 
-## 2. Actions & events that trigger `DrAchDetected = 1`
+## Actions & events that trigger `DrAchDetected = 1`
 
 | # | Event / Action | Mechanism |
 |---|---|---|
 | 1 | **Direct sight (Vision)** | Entering a `Creature`'s vision cone (or a security camera's arc) with enough light/proximity for `AIAwareness(Player)` and `AI_Alertness` to reach `3`. |
 | 2 | **Loud / close sound (Hearing)** | Running, jumping, landing, sword swings, noisy items, or footsteps next to an AI. `AchPlayerDetected` does **not** check `Flags` (`Seen`), so pure hearing reaching Level `3` counts even without line of sight. |
-| 3 | **Physical contact (Bumping / Touch)** | Walking into or brushing against a `Creature` spikes `AIAwareness(Player)` and `AI_Alertness` straight to `3`, even in pitch darkness or from behind. (I can personally note that sometimes this is not the case (bug?)) |
+| 3 | **Physical contact (Bumping / Touch)** | Walking into or brushing against a `Creature` spikes `AIAwareness(Player)` and `AI_Alertness` straight to `3`, even in pitch darkness or from behind (see [Notes & bugs](#notes--bugs)). |
 | 4 | **Damaging, flashbombing, or botched KO** | Striking an AI with a weapon, arrow, mine, flashbomb, or a **failed blackjack** (from the front, against an alerted AI, or against enemies immune to knockouts like zombies, spiders, or elementals) without instantly KOing/killing them before Alert `3` fires. *(Clean one-hit stealth KOs/kills do not count.)* |
 | 5 | **Conversations with `Abort level = 3` or `4`** | Senses still reach `AIAwareness = 3` and `Alertness = 3` while the AI keeps talking (or as the conversation breaks), often with no bark or combat reaction. |
 | 6 | **Non-hostile (`AI_NonHst`) / `Don't investigate` NPCs** | Civilians, servants, opera actors/guests, unarmed thieves, prisoners, and Bafford's front gate guards still reach Alert `3` + Awareness `3` while fleeing, cowering, ringing alarms, or standing still. |
@@ -68,7 +70,7 @@ Verified against `t1fdark.gam` and `gen-windows-x86_64.dll`:
 
 ---
 
-## 3. Complete `Creature` archetype tree (`t1fdark.gam`, 85 archetypes)
+## Complete `Creature` archetype tree (`t1fdark.gam`, 85 archetypes)
 
 `AchPlayerDetected` is attached to `Creature`, covering all 85 archetypes in
 `t1fdark.gam` (61 distinct base archetypes are placed across `miss1`–`miss17`):
@@ -91,23 +93,25 @@ Verified against `t1fdark.gam` and `gen-windows-x86_64.dll`:
 
 ---
 
-## 4. Surprising non-hostile & special `Creature`s per mission
+## Surprising non-hostile & special `Creature`s per mission
 
 Every mission's concrete `Creature` instances with `Team = Bad 1` (`2`), `maxAlert = 3`,
 and `AI_NonHst != 0` (so they can trigger `DrAchDetected = 1` without attacking):
 
-- **`miss1` (*A Keeper's Training*)**: `HearingDetector`, `SightDetector` *(stealth test NPCs; `miss1` is excluded from Steam `Ghost`)*.
-- **`miss2` (*Lord Bafford's Manor*)**: `FrontGateGuard1`, `FrontGateGuard2`, `FrontGateGuard3` (+1 other `M-Front Gate Guard`, `AI_NonHst = 5`), plus awake `Servant` / `MaleServ1` / `FemServ2` (`AI_NonHst = 6`).
-- **`miss3` (*Break from Cragscleft Prison*)**: `2x SecCamera2` (`AI_NonHst = 0`), `CellStaGuard1/2/3` (`Ham Guard`, `AI_NonHst = 6`), `JackTheBoxman` (`Servant`, `AI_NonHst = 6`), `8x MaleServ1` (`AI_NonHst = 6`), `2x MaleServ1`, `1x FemServ3`, `1x Ham Priest` (`AI_NonHst = 1`).
-- **`miss5` (*Assassins*)**: `Ramirez`, `Farkus` (`Merchant`, `AI_NonHst = 6`), `Joe` (`Servant`, `AI_NonHst = 6`), plus awake `MaleServ1` / `FemServ2` (`AI_NonHst = 6`).
-- **`miss13` (*Strange Bedfellows*)**: `MaleServ1`, `FemServ2`, `FemServ3` (`AI_NonHst = 6`).
-- **`miss15` (*Thieves' Guild*)**: `4x UnarmedMaleThief`, `4x UnarmedFemaleThief`, `2x Merchant`, `5x MaleServ1`, `4x FemServ2`, `1x FemServ3` (all `AI_NonHst = 6`).
-- **`miss16` (*The Mage Towers*)**: `MaleServ1`, `FemServ1`, `FemServ2` (`AI_NonHst = 6`).
-- **`miss17` (*Song of the Caverns*)**: `3x MaleActor`, `6x FemActor`, `3x MaleOpGuest`, `4x FemOpGuest`, `1x Merchant`, `6x MaleServ1`, `1x FemServ2` (all `AI_NonHst = 6`).
+| Mission | Creatures | `AI_NonHst` / Notes |
+|---|---|---|
+| `miss1` (*A Keeper's Training*) | `HearingDetector`, `SightDetector` | Stealth test NPCs (`miss1` is excluded from Steam `Ghost`) |
+| `miss2` (*Lord Bafford's Manor*) | `FrontGateGuard1`, `FrontGateGuard2`, `FrontGateGuard3` (+1 other `M-Front Gate Guard`); awake `Servant` / `MaleServ1` / `FemServ2` | Guards `5` (`Until threatened`); servants `6` (`Always`) |
+| `miss3` (*Break from Cragscleft Prison*) | `2x SecCamera2`; `CellStaGuard1/2/3` (`Ham Guard`), `JackTheBoxman` (`Servant`), `8x MaleServ1`; `2x MaleServ1`, `1x FemServ3`, `1x Ham Priest` | Cameras `0`; prisoners/servants `6`; final group `1` |
+| `miss5` (*Assassins*) | `Ramirez`, `Farkus` (`Merchant`), `Joe` (`Servant`), awake `MaleServ1` / `FemServ2` | `6` (`Always`) |
+| `miss13` (*Strange Bedfellows*) | `MaleServ1`, `FemServ2`, `FemServ3` | `6` (`Always`) |
+| `miss15` (*Thieves' Guild*) | `4x UnarmedMaleThief`, `4x UnarmedFemaleThief`, `2x Merchant`, `5x MaleServ1`, `4x FemServ2`, `1x FemServ3` | All `6` (`Always`) |
+| `miss16` (*The Mage Towers*) | `MaleServ1`, `FemServ1`, `FemServ2` | `6` (`Always`) |
+| `miss17` (*Song of the Caverns*) | `3x MaleActor`, `6x FemActor`, `3x MaleOpGuest`, `4x FemOpGuest`, `1x Merchant`, `6x MaleServ1`, `1x FemServ2` | All `6` (`Always`) |
 
 ---
 
-## 5. Conversations that can trigger detection (`Abort level >= 3`)
+## Conversations that can trigger detection (`Abort level >= 3`)
 
 Conversations across `miss1`–`miss17` where actors do **not** abort on Low (`1`)
 or Moderate (`2`) alerts (`4` = **Never** abort):
@@ -132,7 +136,7 @@ or Moderate (`2`) alerts (`4` = **Never** abort):
 
 ---
 
-## 6. Who CANNOT trigger detection
+## Who CANNOT trigger detection
 
 - **Explicit `NoStatDetect = true` exemptions** (`mods/t1fixed.kpf`):
   - `miss1`: `Dummy`, `SparringPartner`
@@ -152,6 +156,12 @@ or Moderate (`2`) alerts (`4` = **Never** abort):
   - `miss13` allied Hammerites (`Ham Guard` / `Ham Priest`) and `BeastStooge` (`Team = 0`)
   - `miss17` `Hermit` (`Team = 0`)
 - **Dead / KO'd / stasis AIs** (`DeadBurrick1`, `DeadBurrick2`, `HammerCorpse`, or any slain/knocked-out enemy) and **non-`Creature` AI objects** (`TheEye` in `miss7`).
+
+---
+
+## Notes & bugs
+
+- **Physical contact inconsistency**: Brushing against a `Creature` occasionally fails to spike `AIAwareness(Player)` / `AI_Alertness` to `3` as expected; the exact engine condition behind the exception has not been isolated.
 
 ---
 
