@@ -9,11 +9,11 @@ conversation (`Abort level >= 3`), and exemption across *The Dark Project*
 | At a Glance | Details |
 |---|---|
 | **Category** | [Gameplay, AI, and Stealth](Research#gameplay-ai-and-stealth) |
-| **Verified Against** | `mods/t1fixed.kpf` (`t1fdark.gam`, `miss1.mis`–`miss17.mis`), `gen-windows-x86_64.dll` |
+| **Verified Against** | `Thief1Remastered.exe`, `mods/t1fixed.kpf` (`t1fdark.gam`, `miss1.mis`–`miss17.mis`), `gen-windows-x86_64.dll`, `miss05-windows-x86_64.dll` |
 | **Key Triggers** | Sight, hearing, contact, damage/botched KO, `Abort >= 3` conversations, `Inform others` |
 | **Companion Page** | [Detection mechanics and the Ghost achievement](Research-Detection-and-Ghost-Achievement) |
 
-**Contents:** [Case study: Bafford's front door guards (`miss2.mis`)](#case-study-baffords-front-door-guards-miss2mis) · [Actions & events that trigger `DrAchDetected = 1`](#actions--events-that-trigger-drachdetected--1) · [Complete `Creature` archetype tree (`t1fdark.gam`, 85 archetypes)](#complete-creature-archetype-tree-t1fdarkgam-85-archetypes) · [Surprising non-hostile & special `Creature`s per mission](#surprising-non-hostile--special-creatures-per-mission) · [Conversations that can trigger detection (`Abort level >= 3`)](#conversations-that-can-trigger-detection-abort-level--3) · [Who CANNOT trigger detection](#who-cannot-trigger-detection) · [Notes & bugs](#notes--bugs) · [See also](#see-also)
+**Contents:** [Case study: Bafford's front door guards (`miss2.mis`)](#case-study-baffords-front-door-guards-miss2mis) · [Case study: Assassins (`miss5.mis`) `BaseGuard` Alert-3 lock](#case-study-assassins-miss5mis-baseguard-alert-3-lock) · [Actions & events that trigger `DrAchDetected = 1`](#actions--events-that-trigger-drachdetected--1) · [Complete `Creature` archetype tree (`t1fdark.gam`, 85 archetypes)](#complete-creature-archetype-tree-t1fdarkgam-85-archetypes) · [Surprising non-hostile & special `Creature`s per mission](#surprising-non-hostile--special-creatures-per-mission) · [Conversations that can trigger detection (`Abort level >= 3`)](#conversations-that-can-trigger-detection-abort-level--3) · [Who CANNOT trigger detection](#who-cannot-trigger-detection) · [Notes & bugs](#notes--bugs) · [See also](#see-also)
 
 ---
 
@@ -38,6 +38,20 @@ and `AI_Alertness` climb to **Level 3**, firing `AchPlayerDetected` without any 
 
 ---
 
+## Case study: Assassins (`miss5.mis`) `BaseGuard` Alert-3 lock
+
+In *Assassins* (`miss5.mis`), **15** guards and assassins (`RamirezGuard`, `RamirezBowMan`, `Thief`, including `Lead Assassin` `721`) carry `BaseGuard` (`-1810`), which sets `AI_AlertCap = (3, 0, 3)` (`Max = 3`, `Min = 0`, `Min relax after peak = 3`). `Ramirez` (`292`) likewise carries `BaseRamirez` with `AI_AlertCap = (3, 0, 3)`.
+
+Once an indirect trigger (`RingTheAlarm`, a discovered body, or a distant sound while `AIAwareness(Player) < 3`) pushes a `BaseGuard` to Alert `3`, `Min relax after peak = 3` locks their `AI_Alertness` at `3` permanently. Because `AchPlayerDetected::OnAlertness` only runs on alert-level transitions, a locked `BaseGuard` can later spot and charge Garrett head-on without re-firing `OnAlertness` or setting `DrAchDetected = 1`.
+
+Other `miss5.mis` alert and sense overrides:
+
+- **20 `Searcher` guards and bowmen** (`877`–`887`, `891`–`899`) carry `AI_AlertCap = (3, 1, 1)`.
+- **6 NPCs** (`1323` `Sword Guard`, plus servants `1325`, `1328`, `1502`, `1600`, `1692`) carry `M-AlertCapZero` (`(0, 0, 0)`).
+- **`RestoreDetection` (`miss05-windows-x86_64.dll`)**: At `0x180044862` (triggered from `NearRamirezHouse` at `0x180041d8e`), the mission script resets `AI_Vision = 3` and `AI_Hearing = 3` when the assassins reach Ramirez's house.
+
+---
+
 ## Actions & events that trigger `DrAchDetected = 1`
 
 | # | Event / Action | Mechanism |
@@ -45,17 +59,26 @@ and `AI_Alertness` climb to **Level 3**, firing `AchPlayerDetected` without any 
 | 1 | **Direct sight (Vision)** | Entering a `Creature`'s vision cone (or a security camera's arc) with enough light/proximity for `AIAwareness(Player)` and `AI_Alertness` to reach `3`. |
 | 2 | **Loud / close sound (Hearing)** | Running, jumping, landing, sword swings, noisy items, or footsteps next to an AI. `AchPlayerDetected` does **not** check `Flags` (`Seen`), so pure hearing reaching Level `3` counts even without line of sight. |
 | 3 | **Physical contact (Bumping / Touch)** | Walking into or brushing against a `Creature` spikes `AIAwareness(Player)` and `AI_Alertness` straight to `3`, even in pitch darkness or from behind (see [Notes & bugs](#notes--bugs)). |
-| 4 | **Damaging, flashbombing, or botched KO** | Striking an AI with a weapon, arrow, mine, flashbomb, or a **failed blackjack** (from the front, against an alerted AI, or against enemies immune to knockouts like zombies, spiders, or elementals) without instantly KOing/killing them before Alert `3` fires. *(Clean one-hit stealth KOs/kills do not count.)* |
-| 5 | **Conversations with `Abort level = 3` or `4`** | Senses still reach `AIAwareness = 3` and `Alertness = 3` while the AI keeps talking (or as the conversation breaks), often with no bark or combat reaction. |
-| 6 | **Non-hostile (`AI_NonHst`) / `Don't investigate` NPCs** | Civilians, servants, opera actors/guests, unarmed thieves, prisoners, and Bafford's front gate guards still reach Alert `3` + Awareness `3` while fleeing, cowering, ringing alarms, or standing still. |
-| 7 | **Alert broadcasts (`Inform others`)** | An alerted AI broadcasting Garrett's position (`Alert three broadcast`) can push nearby AIs to `Alertness = 3` + `AIAwareness(Player) = 3`. |
-| 8 | **Removing alert caps mid-mission** | Blowing cover in *Undercover* (`miss10`, removing `M-AlertCapZero`) or waking a possum zombie (`M-ZombiePossum`) or sleeping servant immediately allows Alert `3`. |
+| 4 | **Non-lethal player damage or botched KO** | `cAISenses::OnDamage` (`0x1403bf920`–`0x1403bfb3e`) listens for `kDamageMsgDamage` (`kind == 2` at `0x1403bf96c`). When the culprit resolves to `Player` (`0x14019fba0`, `0x1403bfa6b`) and either `awareness(Player) >= 2` or `simTime - lastUnknownHit > 10,000 ms` (`0x2710` at `0x1403bfab2`), it injects `pulse = 3` (`High`, `0x1403bfae1`) directly onto `Player`, bypassing darkness and line of sight. A non-lethal arrow hit from pitch darkness (for example against a spider, even if Garrett runs away before impact) sets `DrAchDetected = 1`; only an instant stealth kill (`Slay`) or clean `Knockout` avoids `kDamageMsgDamage`. |
+| 5 | **Flashbombs (approaching to KO)** | At `0x14043c0ee` → `0x14040fdf0`, flashbombs call `cAIStun::SetStun` with motion tag `"Blinded 0, Stalled 0"` (`[cAIStun + 0x2c] \|= 0x2`). Stun locks locomotion and combat into the flailing animation while `cAISenses::Update` (`0x1403c02c0`) and `cAISenses::OnTouch` (`0x1403bf850`) remain active with `AI_Vision` and `AI_Hearing` intact. Throwing a flashbomb from cover does not itself set `AIAwareness(Player) = 3`, though walking up to KO a blinded guard still triggers close-range sight, hearing, or contact detection. |
+| 6 | **Conversations with `Abort level = 3` or `4`** | Senses still reach `AIAwareness = 3` and `Alertness = 3` while the AI keeps talking (or as the conversation breaks), often with no bark or combat reaction. |
+| 7 | **Non-hostile (`AI_NonHst`) / `Don't investigate` NPCs** | Civilians, servants, opera actors/guests, unarmed thieves, prisoners, and Bafford's front gate guards still reach Alert `3` + Awareness `3` while fleeing, cowering, ringing alarms, or standing still. |
+| 8 | **Alert broadcasts (`Inform others`)** | An alerted AI broadcasting Garrett's position (`Alert three broadcast`) can push nearby AIs to `Alertness = 3` + `AIAwareness(Player) = 3`. |
+| 9 | **Removing alert caps mid-mission** | Blowing cover in *Undercover* (`miss10`, removing `M-AlertCapZero`) or waking a possum zombie (`M-ZombiePossum`) or sleeping servant immediately allows Alert `3`. |
 
 ### Events that do NOT count on their own
 
 - **Alert Level 1 (Low) or 2 (Moderate)** — muttering, turning toward noise, or drawing a weapon to search (`AIInvest`).
 - **Bodies, blood, open doors, doused torches, or missing loot** — awareness attaches to the evidence object, not `Player` (`AIAwareness(Player) < 3`), unless the AI also senses Garrett to Level `3`.
 - **AI vs. AI faction infighting** — reaching Alert `3` against another faction does not count if `AIAwareness(Player) < 3`.
+
+### Why "clean" blackjack knockouts trip `DrAchDetected`
+
+A clean `Knockout` (`0x140416610`, incrementing `DrSKnockout` at `0x1404167e7`) dispatches event `kind = 8` (`0x140416687` → `[IAI + 0x120]` at `0x1404166ec`), which skips `cAISenses::OnDamage` (`kind == 2`). Detections that feel like they came from a clean knockout are triggered on the same beat by one of three adjacent checks:
+
+1. **`cAISenses::OnTouch` (`0x1403bf850`, vtable `0x140c99d80`)**: Physical contact calls `UpdateAwareness` (`0x1403c11c0`) with `pulse = 3` (`High`). Stepping slightly too close while lining up the blackjack trips contact detection on the same frame the guard drops.
+2. **Default Vision Cone #5 (`320°`, `Range = 6`, `Acuity = 70`, Flags `0x47`)**: Leaves only a `40°` rear dead zone (`±20°` behind the AI's facing line) inside `6` ft, and `t1fdark.gam` raises Cone #1 (`170°`, `Acuity = 1500`) from `5` ft to `7` ft. `Bowman` (`-547`) also carries `P$TimeWarp = 0.85` (`0x3f59999a`, faster animation and turn cadence) and an angled `WithBow 0` stance whose shoulders make off-center approaches easy.
+3. **Non-instant damage before KO**: If the blackjack fails to apply `Knockout` immediately (alerted/turning enemy or glancing hit), `cAISenses::OnDamage` (`kind == 2`) immediately injects `pulse = 3`.
 
 ### Zombie knockdown & resurrection (`ZombieRegen` / `M-ZombiePossum`)
 

@@ -9,7 +9,7 @@ Reference for `AI_AwareCap`, `AI_Sloth`, `AI_Vision`, `AI_Hearing`, `AI_VisDesc`
 | **Category** | [Gameplay, AI, and Stealth](Research#gameplay-ai-and-stealth) |
 | **Verified Against** | `Thief1Remastered.exe`, `thief.kpf` (`dark.gam`, `miss*.mis`), `mods/t1fixed.kpf` (`t1fdark.gam`) |
 | **Key Properties** | `AI_AwareCap`, `AI_Sloth`, `AI_Vision`, `AI_Hearing`, `AI_VisDesc`, `AI_Aggression`, `AI_AlertCap` |
-| **Key Addresses** | `0x1403c136f`, `0x140f39d60`, `0x140f39c70`, `0x141578d18`, `0x1403c58b0`, `0x1403c80e6` |
+| **Key Addresses** | `0x1403c136f`, `0x140f39d60`, `0x140f39c70`, `0x141578d18`, `0x1403c58b0`, `0x1403c80e6`, `0x1403d9c80` |
 
 **Contents:** [Core AI sensing & combat properties (`Thief1Remastered.exe`)](#core-ai-sensing--combat-properties-thief1remasteredexe) · [Creature AI property matrix (vanilla `dark.gam`)](#creature-ai-property-matrix-vanilla-darkgam) · [Zombie detection myths vs. binary facts (`ZombieTypes`)](#zombie-detection-myths-vs-binary-facts-zombietypes) · [Burricks (`Burrick`, vanilla vs. `t1fixed.kpf`)](#burricks-burrick-vanilla-vs-t1fixedkpf) · [Notes & mission quirks](#notes--mission-quirks) · [See also](#see-also)
 
@@ -52,6 +52,18 @@ Several sensory and combat properties (`AI_Vision`, `AI_Hearing`, `AI_Sloth`, `A
 ### `AI_VisDesc` (`sAIVisionDesc`, 236 bytes)
 
 `AI_VisDesc` stores up to 10 vision cones starting at offset `0x20` (`20` bytes per cone: `Flags`, `Angle`, `Z angle`, `Range`, `Acuity`) plus float `Z Offset` (eye height) at offset `0xe8` (engine default `3.0` at `0x140f39d58`, table start `0x140f39c70`).
+
+- **Rear blind-spot width (`40°` dead zone)**: Default Vision Cone #5 (`Flags = 0x47`, `Angle = 320°`, `Range = 6`, `Acuity = 70`) leaves only a `40°` rear dead zone (`±20°` behind the AI's facing vector) within `6` ft; `t1fdark.gam` also raises Cone #1 (`170°`, `Acuity = 1500`) from `5` ft to `7` ft on `Creature` (`-8`).
+- **`Bowman` (`-547`) cadence and stance**: `Bowman` sets `P$TimeWarp = 0.85` (`0x3f59999a`, faster turn and animation cadence) and uses an angled `WithBow 0` stance, making it easier to drift outside the `40°` rear dead zone during a blackjack approach.
+
+### `cAIBodyResponse` body-spotting thresholds
+
+Verified in `cAIBodyResponse` (`0x1403d9c80`–`0x1403da05d`):
+
+- **Max sight range**: `15.0` ft (`dist^2 < 225.0`, constant at `0x140dacd48` checked at `0x1403d9db2`).
+- **Minimum body lighting**: `ComputeObjectLighting(body) > 0.15` (`call 0x14055e810` at `0x1403d9f76` compared against `double 0.15` at `0x140dac478` / `0x1403d9f82`). A body in dim shadow that looks dark to the player can still exceed `0.15` and be spotted within `15` ft.
+- **Occlusion trace (`enhanced_aidetect_trace`)**: `0x14f7205e4` (checked at `0x1403d9f24`–`0x1403d9f6b`) controls raycast occlusion through closed doors and blocking objects; it does not change the `0.15` lighting threshold.
+- **Stat vs. detection**: Spotting a body increments `DrSBodyFound` (`0x140c9e700` at `0x1403da035`) and does not set `DrAchDetected = 1` on its own.
 
 ---
 
