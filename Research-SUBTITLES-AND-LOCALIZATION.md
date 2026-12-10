@@ -1,8 +1,14 @@
-> [Home](Home) · [Research](Research)
+> [Home](Home) · [Engine, Camera, HUD, and Media](Research#engine-camera-hud-and-media) · Subtitles & Localization
 
 # Subtitles, `.SUB` lookup tables, and `base.kpf` localization
 
 Reference for how *Thief: The Dark Project Remastered* (`Thief1Remastered.exe`) separates in-game subtitle mappings (`.SUB` files) from localized text (`base.kpf/localization/loc_*.txt`) and stores cutscene subtitles as loose `.srt` files in `movies/`.
+
+| At a Glance | Details |
+|---|---|
+| **Category** | [Engine, Camera, HUD, and Media](Research#engine-camera-hud-and-media) |
+| **Verified Against** | `Thief1Remastered.exe`, `base.kpf`, `thiefee.kpf`, `fms/thief-ttm.kpf`, `movies/*.srt` |
+| **Key Files** | `subtitles/*.SUB`, `localization/loc_<lang>.txt`, `movies/*.srt` |
 
 ---
 
@@ -143,3 +149,11 @@ with zipfile.ZipFile("thiefee.kpf") as z:
         text = re.sub(r'text\s+"(\$[^"]+)"', lambda m: f'text "{lines.get(m.group(1), m.group(1))}"', text)
         print(f"=== {fn} ===\n{text[:300]}\n")
 ```
+
+---
+
+## See also
+
+- [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)
+- [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-OVERRIDES-AND-MOD-LOADING)
+- [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-NON-VANILLA-SETTINGS-AND-MOVEMENT-BINDS)

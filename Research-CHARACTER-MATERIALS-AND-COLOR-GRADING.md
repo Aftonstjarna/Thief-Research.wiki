@@ -1,10 +1,16 @@
-> [Home](Home) · [Research](Research)
+> [Home](Home) · [Engine, Camera, HUD, and Media](Research#engine-camera-hud-and-media) · Character Materials & Grading
 
 # Remastered character materials, textures, and OG color comparison
 
 Measured color, luminance, and material breakdown comparing the original
 character models (`thief.kpf`) against the **Remastered Graphics** pack
 (`mods/thiefee.kpf`) in *Thief: The Dark Project Remastered*.
+
+| At a Glance | Details |
+|---|---|
+| **Category** | [Engine, Camera, HUD, and Media](Research#engine-camera-hud-and-media) |
+| **Verified Against** | `thief.kpf`, `mods/thiefee.kpf`, `mods/ae_c3.kpf`, `mods/ae_neg.kpf` |
+| **Key Assets** | `mesh/*.bin`, `mesh/txt16/*.dds`, `materials/*.mtl`, `materials/ND-IR_rim.png` |
 
 ---
 
@@ -96,3 +102,11 @@ Two layers stack together inside `mods/thiefee.kpf`:
 - **`ae_neg.kpf` (*No Enemy Dark Glow*):** Replaces `materials/ND-IR_rim.png` with solid black
   (`#000000`) to remove the unshaded additive Fresnel rim pass independently, so
   both mods compose without conflict.
+
+---
+
+## See also
+
+- [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-OVERRIDES-AND-MOD-LOADING)
+- [Mods, KEX packaging, and config paths](Mods)
+- [Thief II FM compatibility & KEX engine quirks](Research-THIEF2-FM-COMPATIBILITY-AND-ENGINE-QUIRKS)

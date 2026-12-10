@@ -1,4 +1,4 @@
-> [Home](Home) · [Research](Research)
+> [Home](Home) · [Configuration and Modding](Research#configuration-and-modding) · Config Stores & `.cfg` Mechanics
 
 # Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics
 
@@ -6,6 +6,12 @@ Engine disassembly and script-runtime findings for configuration stores, why
 console `set` changes do not write to `cam_user.cfg`, what RmlUi Lua and
 Squirrel can read or persist at runtime, and how key HUD, subtitle, and
 highlight `.cfg` variables behave in *Thief: The Dark Project Remastered*.
+
+| At a Glance | Details |
+|---|---|
+| **Category** | [Configuration and Modding](Research#configuration-and-modding) |
+| **Verified Against** | `Thief1Remastered.exe`, `base.kpf` (`defaults/*`, `menu/lua/*.lua`), `mods/thiefee.kpf` |
+| **Key Targets** | `cam_user.cfg`, `kexengine.cfg`, `user.bnd`, `thief.save_config()`, `shock2_mods`, `0x140886b60`, `0x140ae927f` |
 
 ---
 
@@ -241,3 +247,11 @@ Black Parade*) can bundle their own `lua/modscript.lua` and shadow
   `onclick`, `onkeydown`), cache the result, guard against re-entry during
   `onanimationend` and `gscript.pop_sim()`, and re-check the active document
   stack right after calling `Update()`.
+
+---
+
+## See also
+
+- [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-OVERRIDES-AND-MOD-LOADING)
+- [Mods, KEX packaging, and config paths](Mods)
+- [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-NON-VANILLA-SETTINGS-AND-MOVEMENT-BINDS)

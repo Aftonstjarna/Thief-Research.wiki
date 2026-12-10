@@ -1,4 +1,4 @@
-> [Home](Home) · [Research](Research)
+> [Home](Home) · [Engine, Camera, HUD, and Media](Research#engine-camera-hud-and-media) · Camera, Pitch & Head Offsets
 
 # First-person camera, vertical pitch, and head-offset mechanics
 
@@ -7,6 +7,12 @@ handles first-person vertical look (pitch), what camera and head-bob `.cfg`
 variables exist in the binary, how `cPlayerMotion` drives `PLAYER_HEAD`
 submodel offsets, and what Squirrel or native hooks are available for
 modding a pitch-linked neck pivot.
+
+| At a Glance | Details |
+|---|---|
+| **Category** | [Engine, Camera, HUD, and Media](Research#engine-camera-hud-and-media) |
+| **Verified Against** | `Thief1Remastered.exe`, `base.kpf`, `thiefee.kpf` |
+| **Key Targets** | `CameraUpdate` (`0x140538930`), `PhysPlayerCameraOffset` (`0x1404fa0e0`), `cPlayerMotion`, `Physics.PlayerMotionSetOffset` |
 
 ---
 
@@ -165,3 +171,11 @@ every player posture without disturbing `cPlayerMotion` or physics collision.
 - Live in-game behavior of driving `Physics.PlayerMotionSetOffset(0, ...)` from
   `IDarkOverlayHandler.DrawHUD()` alongside `phys_interpolate 1`, leaning,
   crouching, and mantling has not yet been playtested.
+
+---
+
+## See also
+
+- [HUD status bars, cHPBar, and DarkOverlay](Research-HUD-HPBAR-AND-DARKOVERLAY)
+- [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-NON-VANILLA-SETTINGS-AND-MOVEMENT-BINDS)
+- [Squirrel cheats, physics control, and AI suppression](Research-SQUIRREL-CHEATS-PHYSICS-AND-AI-CONTROL)

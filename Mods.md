@@ -1,4 +1,4 @@
-> [Home](Home) · Modding & config
+> [Home](Home) · [Mods and Setup](Research#mods-and-setup) · Mods & Config Paths
 
 # Mods, KEX packaging, and config paths
 
@@ -6,21 +6,27 @@ Reference for standalone Aftonstjarna mods in `mods/`, KEX `.kpf` Squirrel
 packaging conventions, and Proton active configuration paths for *Thief: The
 Dark Project Remastered*.
 
+| At a Glance | Details |
+|---|---|
+| **Category** | [Mods and Setup](Research#mods-and-setup) |
+| **Scope** | 9 standalone `ae_*` / `ae-mcm` mods, `.kpf` packaging rules, Proton paths |
+| **Config Path** | `.../compatdata/4200960/pfx/drive_c/users/steamuser/Saved Games/Nightdive Studios/Thief Remastered/` |
+
 ---
 
 ## 1. Standalone mods (`mods/`)
 
 | Mod | Archive | Title & Version | Summary |
 |---|---|---|---|
-| Mod Configuration Menu (MCM) | `mods/ae-mcm.kpf` + `local/menu/` | *Mod Configuration Menu (MCM)* v1.5.1 | In-game RmlUi Mod Config menu under **Extras** for `cam_user.cfg` settings and `user.bnd` keybinds, persisting overrides in `kexengine.cfg` (`g_region`) via `local/menu/lua/mcm_store.lua`, with **Engine Tweaks** (non-vanilla cvars and creep keybinds documented in [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-NON-VANILLA-SETTINGS-AND-MOVEMENT-BINDS)), live search, **Default Startup FM**, **Advanced: Show Config & Bind Details**, **Always Show Mod Path Limit Banner** (`255`-char `mod_path` truncation warning), confirmation dialogs, and dynamic `.kpf` `mcm.rml` discovery. |
-| Detection Notification | `mods/ae_dn.kpf` | *Detection Notification* v1.1.0 | Standalone `IDarkOverlayHandler` watching `DrAchDetected` for `0 -> 1` transitions, matching the end-level `Detected?` stat and Steam `Ghost` achievement. Displays `[DETECTED]` (or `[DETECTED] by <AI> (<id>)` with `detect_notify_show_source 1`), supports repeat-on-detection notifications (`detect_notify_repeat 1`), and optional `[CAUTION]` / `[DANGER]` status updates. |
+| Classic Character Contrast | `mods/ae_c3.kpf` | *Classic Character Contrast* v1.1.0 | Per-character OG calibration across all 59 remastered character diffuse textures (`mesh/txt16/*.dds`) against `thief.kpf` using monotone PCHIP luminance curves and vibrance saturation matching, plus `env/env_def` reduction across 49 character `.mtl` files. |
 | Commitment Issues | `mods/ae_ci.kpf` | *Commitment Issues* v1.9.0 | Blocks quicksave/quickload via `qs_hook` and displays `Blocked: ...` with `[CAUTION]` / `[CAUTION] (N)` (via `qs_show_alert_level 1`) for weapon-raised searching (`AIInvest`), `[DANGER]` for combat, or low HP below the configured percentage of difficulty `MAX_HP`, and built-in MCM integration. |
-| Mid-Mission Stats | `mods/ae_mms.kpf` | *Mid-Mission Stats* v2.0.1 | Press a hotkey mid-level (`I` by default when unbound, or bound `"set mid_stats_open 1"`) to view live Mission Stats and optional Campaign Stats in a standalone `IDarkOverlayHandler` window with configurable panel opacity, backdrop dimming, and placement. |
-| Safe Autosave | `mods/ae_sas.kpf` + `local/menu/sim_map.rml` | *Safe Autosave* v1.1.0 | Periodically autosaves at mission start and on a configurable interval when HP and enemy alert thresholds are safe, supporting single-slot (`File 1`–`File 15` or Quicksave) or static One Mission per Slot mode, rotating hidden backups (`game0100.sav`+), and MCM integration. |
+| Detection Notification | `mods/ae_dn.kpf` | *Detection Notification* v1.1.0 | Standalone `IDarkOverlayHandler` watching `DrAchDetected` for `0 -> 1` transitions, matching the end-level `Detected?` stat and Steam `Ghost` achievement. Displays `[DETECTED]` (or `[DETECTED] by <AI> (<id>)` with `detect_notify_show_source 1`), supports repeat-on-detection notifications (`detect_notify_repeat 1`), and optional `[CAUTION]` / `[DANGER]` status updates. |
 | Director Tools | `mods/ae_dt.kpf` | *Director Tools* v1.0.0 | Video capture and sandbox toolkit providing Godmode, AI Disable, AI Sleep toggle, free-flight Noclip, Zero Gravity, configurable Superspeed (`100%`–`500%`), optional HUD toggle notices, and MCM keyboard/gamepad hotkeys. |
 | Lockpick Toggle | `mods/ae_lpt.kpf` | *Lockpick Toggle* v1.0.0 | Single-key Square ↔ Triangle lockpick toggle (`set lpt_toggle 1`) reading active selection via `DarkUI.InvItem()` and checking owned picks via `Contains` links, with optional `[Lockpick] Square` / `[Lockpick] Triangle` HUD notices (`lpt_notify`) and MCM keyboard/gamepad hotkey support. |
+| Mid-Mission Stats | `mods/ae_mms.kpf` | *Mid-Mission Stats* v2.0.1 | Press a hotkey mid-level (`I` by default when unbound, or bound `"set mid_stats_open 1"`) to view live Mission Stats and optional Campaign Stats in a standalone `IDarkOverlayHandler` window with configurable panel opacity, backdrop dimming, and placement. |
+| Mod Configuration Menu (MCM) | `mods/ae-mcm.kpf` + `local/menu/` | *Mod Configuration Menu (MCM)* v1.5.1 | In-game RmlUi Mod Config menu under **Extras** for `cam_user.cfg` settings and `user.bnd` keybinds, persisting overrides in `kexengine.cfg` (`g_region`) via `local/menu/lua/mcm_store.lua`, with **Engine Tweaks** (non-vanilla cvars and creep keybinds documented in [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-NON-VANILLA-SETTINGS-AND-MOVEMENT-BINDS)), live search, **Default Startup FM**, **Advanced: Show Config & Bind Details**, **Always Show Mod Path Limit Banner** (`255`-char `mod_path` truncation warning), confirmation dialogs, and dynamic `.kpf` `mcm.rml` discovery. |
 | No Enemy Dark Glow | `mods/ae_neg.kpf` | *No Enemy Dark Glow* v1.0 | Replaces `materials/ND-IR_rim.png` with solid black (`#000000`) to remove the unshaded additive Fresnel rim pass on remastered characters and objects in dark rooms. |
-| Classic Character Contrast | `mods/ae_c3.kpf` | *Classic Character Contrast* v1.1.0 | Per-character OG calibration across all 59 remastered character diffuse textures (`mesh/txt16/*.dds`) against `thief.kpf` using monotone PCHIP luminance curves and vibrance saturation matching, plus `env/env_def` reduction across 49 character `.mtl` files. |
+| Safe Autosave | `mods/ae_sas.kpf` + `local/menu/sim_map.rml` | *Safe Autosave* v1.1.0 | Periodically autosaves at mission start and on a configurable interval when HP and enemy alert thresholds are safe, supporting single-slot (`File 1`–`File 15` or Quicksave) or static One Mission per Slot mode, rotating hidden backups (`game0100.sav`+), and MCM integration. |
 
 ---
 
@@ -88,3 +94,12 @@ bind backspace+alt+ctrl+shift win_mission
 *(Note: `win_mission` opens the debrief/stats screen so you can inspect
 `Detected?: Yes / No`, but sets `MISSION_SKIP = 1`, which disables Steam
 achievement unlocks for that skipped mission.)*
+
+---
+
+## See also
+
+- [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)
+- [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-OVERRIDES-AND-MOD-LOADING)
+- [HUD status bars, cHPBar, and DarkOverlay](Research-HUD-HPBAR-AND-DARKOVERLAY)
+- [Squirrel cheats, physics control, and AI suppression](Research-SQUIRREL-CHEATS-PHYSICS-AND-AI-CONTROL)

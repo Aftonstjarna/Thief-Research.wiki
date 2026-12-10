@@ -1,11 +1,16 @@
-> [Home](Home) · [Research](Research)
+> [Home](Home) · [Gameplay, AI, and Stealth](Research#gameplay-ai-and-stealth) · Squirrel Cheats, Physics & AI Control
 
 # Squirrel cheats, physics control, and AI suppression
 
 Verified engine cheat-gate checks, KEX Squirrel API quirks (`thiefee.kpf`),
 and achievement-safe sandbox patterns used in **Director Tools**
-(`mods/ae_dt.kpf`). (For RmlUi `Update()` UAF findings, see
-[Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG).)
+(`mods/ae_dt.kpf`).
+
+| At a Glance | Details |
+|---|---|
+| **Category** | [Gameplay, AI, and Stealth](Research#gameplay-ai-and-stealth) |
+| **Verified Against** | `Thief1Remastered.exe`, `mods/thiefee.kpf`, `mods/ae_dt.kpf` |
+| **Key Targets** | `[0x140f6da00]`, `0x14f71eb00`, `noclip`, `unfly`, `aiawareofplayer`, `IDarkOverlayHandler.HandleKey` |
 
 ---
 
@@ -90,3 +95,11 @@ Verified against `mods/thiefee.kpf` (`sq_scripts/defines/defines_props.nut`,
     keyboard and Left Stick movement on controller (via `PhysControl.Velocity` /
     `PhysState.Velocity` / position delta projection onto horizontal forward &
     right axes, flown along 3D `forward`).
+
+---
+
+## See also
+
+- [AI senses, vision cones, and creature profiles](Research-AI-SENSES-AND-CREATURE-PROFILES)
+- [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)
+- [Mods, KEX packaging, and config paths](Mods)

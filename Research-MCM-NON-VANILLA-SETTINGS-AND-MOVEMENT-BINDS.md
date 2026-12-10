@@ -1,4 +1,4 @@
-> [Home](Home) · [Research](Research)
+> [Home](Home) · [Configuration and Modding](Research#configuration-and-modding) · Non-Vanilla MCM Settings & Movement Binds
 
 # Non-vanilla MCM settings & Thief 2 movement binds
 
@@ -6,6 +6,12 @@ Audit of every configuration setting and keybind exposed by **Mod Configuration
 Menu (MCM)** (`ae-mcm.kpf` v1.5.0) **Engine Tweaks** that does not appear in the
 vanilla *Thief: The Dark Project Remastered* menus (`base.kpf/menu/*.rml`),
 alongside the Dark Engine movement command table in `Thief1Remastered.exe`.
+
+| At a Glance | Details |
+|---|---|
+| **Category** | [Configuration and Modding](Research#configuration-and-modding) |
+| **Verified Against** | `Thief1Remastered.exe`, `base.kpf` (`menu/*.rml`, `defaults/dark.bnd`), `mods/ae-mcm.kpf` (`mcm_registry.lua`) |
+| **Key Targets** | `cam_user.cfg` (32 settings), `user.bnd` (6 binds), `+walk`, `+runon`, `+creepon`, `+walkslow` |
 
 ---
 
@@ -117,3 +123,11 @@ defaults plus `+creepon`:
 2. Bind `+runon` (or `runon` for toggle) to `Shift` in `user.bnd`.
 3. Bind **Creep (Hold)** (`+creepon`) to a separate key such as `C` (or `Left Ctrl` / `Alt`), either in `user.bnd` or under MCM **Engine Tweaks** → **Movement Keybinds** (alongside `creepon`, `+walkslow`, and `+backslow`). Note that vanilla `defaults/dark.bnd` binds `c` to `crouch` (toggle), so rebinding `C` to `+creepon` replaces toggle-crouch unless `crouch` is moved to another key.
 4. Remove the leading `+` prefix (`runon`, `creepon`) for toggle behavior instead of hold behavior.
+
+---
+
+## See also
+
+- [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)
+- [Mods, KEX packaging, and config paths](Mods)
+- [Subtitles, `.SUB` lookup tables, and `base.kpf` localization](Research-SUBTITLES-AND-LOCALIZATION)

@@ -1,8 +1,14 @@
-> [Home](Home) · [Research](Research)
+> [Home](Home) · [Configuration and Modding](Research#configuration-and-modding) · FM Overrides & Mod Loading
 
 # FM overrides, mod loading order, and `uber_mod_path`
 
 Reference for how *Thief: The Dark Project Remastered* (`Thief1Remastered.exe`) mounts `.kpf` archives, orders asset search paths, handles Fan Mission (FM) overrides, and resolves `$kexlang` localization directories.
+
+| At a Glance | Details |
+|---|---|
+| **Category** | [Configuration and Modding](Research#configuration-and-modding) |
+| **Verified Against** | `Thief1Remastered.exe`, `base.kpf`, `cam_mod.ini` |
+| **Key Targets** | `BuildModPaths` (`0x1404a34fb`), `MountAllMods`, `uber_mod_path`, `mod_path`, `campaigninfo.json`, `modinfo.json` |
 
 ---
 
@@ -143,3 +149,11 @@ Because `-fm=name` runs after `MountAllMods()`, the `.kpf` archive is never moun
   Because `ModManagerInit` reads `fm` before calling `MountAllMods()`, it mounts the `.kpf`, loads any `"mod_hd"` pack from `campaigninfo.json`, and boots straight into that FM. Per-FM shortcuts can use a small wrapper script to write or clear the `fm` line right before launching `Thief1Remastered.exe`.
 - **Extract the FM into a physical folder (`<game_dir>/fms/<folder_name>/`)**:
   Unpacked loose-folder FMs do load via `-fm=<folder_name>`, because `SetCurrentFM` resolves against `./fms/`. However, `g_ActiveFM` remains empty on this path, so KEX features tied to `g_ActiveFM` (such as auto-mounting `"mod_hd"` from `campaigninfo.json`) are skipped.
+
+---
+
+## See also
+
+- [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)
+- [Mods, KEX packaging, and config paths](Mods)
+- [Thief II FM compatibility & KEX engine quirks](Research-THIEF2-FM-COMPATIBILITY-AND-ENGINE-QUIRKS)

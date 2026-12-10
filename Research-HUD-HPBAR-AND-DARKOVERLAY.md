@@ -1,4 +1,4 @@
-> [Home](Home) · [Research](Research)
+> [Home](Home) · [Engine, Camera, HUD, and Media](Research#engine-camera-hud-and-media) · HUD, cHPBar & DarkOverlay
 
 # HUD status bars, cHPBar, and DarkOverlay
 
@@ -6,6 +6,12 @@ Engine disassembly and asset notes covering why `hide_maxed_hpbar` is missing in
 *Thief: The Dark Project Remastered*, how the native `cHPBar` and `cStatusBar`
 renderer lay out the health bar, and how `DarkOverlay` / `TOverlay` behave in
 the KEX Squirrel runtime.
+
+| At a Glance | Details |
+|---|---|
+| **Category** | [Engine, Camera, HUD, and Media](Research#engine-camera-hud-and-media) |
+| **Verified Against** | `Thief1Remastered.exe`, `thief.kpf`, `thiefee.kpf`, `ae_dn.kpf` |
+| **Key Targets** | `cHPBar`, `cStatusBar`, `shield2.bin`, `DarkOverlay`, `TOverlay`, `DarkUI` |
 
 ---
 
@@ -214,3 +220,11 @@ Because `cHPBar` cannot be toggled dynamically via config vars at runtime and
 - Live in-game Vulkan/Proton rendering of the degenerate `MD_MAT_COLOR`
   `obj/shield2.bin` override and `DrawTOverlay` shield sprite positioning across
   resolutions and mission transitions still requires direct playtesting.
+
+---
+
+## See also
+
+- [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-CFG-PERSISTENCE-AND-RMLUI-CONFIG)
+- [First-person camera, vertical pitch, and head-offset mechanics](Research-FIRST-PERSON-CAMERA-AND-PITCH)
+- [Mods, KEX packaging, and config paths](Mods)

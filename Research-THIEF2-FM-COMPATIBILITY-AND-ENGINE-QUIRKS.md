@@ -1,8 +1,14 @@
-> [Home](Home) · [Research](Research)
+> [Home](Home) · [Configuration and Modding](Research#configuration-and-modding) · Thief II FM Quirks
 
 # Thief II FM compatibility & KEX engine quirks
 
 Reverse-engineering notes, binary addresses, DML/property pitfalls, Squirrel runtime details, and native `.dll` vs. 32-bit `.osm` differences discovered while porting *Thief II: The Metal Age* into *Thief: The Dark Project Remastered* (`Thief1Remastered.exe`) as a `.kpf` FM package.
+
+| At a Glance | Details |
+|---|---|
+| **Category** | [Configuration and Modding](Research#configuration-and-modding) |
+| **Verified Against** | `Thief1Remastered.exe`, `gen-windows-x86_64.dll`, `thiefee.kpf`, `thief.kpf`, `thief_2/gen.osm` |
+| **Key Targets** | `0x1409cc629` (`.dds`), `0x140966de0` (`SetObjScripts`), `++Receptron`, `StdTrap`, `convict`, `NDPlayer` |
 
 ---
 
@@ -72,3 +78,11 @@ In Thief II's `dark.gam`, C++ scripts often subclassed another script in 32-bit 
   - Mission select cards (`menu/miss/miss*.png`) render at `264×198`; extracting briefing frames must seek past the opening quote card / fade-in (`~27s+`, not `00:00:03`).
 - **Remaster asset unshadowing**:
   - Because files bundled inside an active `fms/<fm>.kpf` take VFS precedence over `mods/*.kpf`, `thiefee.kpf`, and `thief.kpf` (see [FM overrides & mod loading](Research-FM-OVERRIDES-AND-MOD-LOADING)), keeping stock Thief II copies in an FM shadows Remastered fonts, strings, models, and audio mods. Stripping overlapping Remaster fonts (`*.fon` matching `thiefee.kpf`), non-mission UI `.str` files (preserving `debrief.str`, `loadout.str`, and `miss*/`), `books/*/bookr.bin`, HD models (`mesh/*`, `obj/*.bin`), identical `thief.kpf`/`mods/thiefee.kpf` entries, and byte/waveform-identical shared SFX (`snd/sfx/bj_body1.wav`) lets Remastered HD assets and audio mods work automatically.
+
+---
+
+## See also
+
+- [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-OVERRIDES-AND-MOD-LOADING)
+- [Remastered character materials, textures, and OG color comparison](Research-CHARACTER-MATERIALS-AND-COLOR-GRADING)
+- [Squirrel cheats, physics control, and AI suppression](Research-SQUIRREL-CHEATS-PHYSICS-AND-AI-CONTROL)

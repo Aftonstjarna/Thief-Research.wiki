@@ -1,10 +1,16 @@
-> [Home](Home) · [Research](Research)
+> [Home](Home) · [Gameplay, AI, and Stealth](Research#gameplay-ai-and-stealth) · Detection & Ghost Achievement
 
 # Detection mechanics and the Ghost achievement
 
 Both the end-level **Detected?** stat and the Steam **Ghost** achievement
 (`TTDPR_GHOST`) read the same mission quest variable: **`DrAchDetected`**
 (`0` = undetected, `1` = detected).
+
+| At a Glance | Details |
+|---|---|
+| **Category** | [Gameplay, AI, and Stealth](Research#gameplay-ai-and-stealth) |
+| **Verified Against** | `gen-windows-x86_64.dll`, `thiefee.kpf`, `base.kpf` (`achievements.json`, `post_stats.rml`), `t1fixed.kpf` |
+| **Key Symbols** | `DrAchDetected`, `AchPlayerDetected::OnAlertness`, `TTDPR_GHOST`, `AIAwareness` |
 
 ---
 
@@ -154,3 +160,11 @@ The `win_mission` command (default binding `end+alt+ctrl+shift` in `user.bnd`)
 jumps immediately to the debrief / stats screen so you can verify `Detected?:
 No / Yes` (`DrAchDetected`), **but** it sets `MISSION_SKIP = 1`, which disables
 Steam achievement unlocks (including `TTDPR_GHOST`) for that skip.
+
+---
+
+## See also
+
+- [AI senses, vision cones, and creature profiles](Research-AI-SENSES-AND-CREATURE-PROFILES)
+- [Detection triggers, conversations, and creature audit](Research-DETECTION-TRIGGERS-AND-CREATURES)
+- [Mods, KEX packaging, and config paths](Mods)
