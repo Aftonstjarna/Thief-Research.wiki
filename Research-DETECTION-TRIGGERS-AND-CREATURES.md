@@ -1,4 +1,4 @@
-> [Home](Home) · [Research](Research)
+> [Home](Home) · [Gameplay, AI, and Stealth](Research#gameplay-ai-and-stealth) · Detection Triggers & Creatures
 
 # Detection triggers, conversations, and creature audit
 
@@ -6,9 +6,12 @@ A complete audit of every event, NPC archetype, security camera, NPC-NPC
 conversation (`Abort level >= 3`), and exemption across *The Dark Project*
 (`t1fdark.gam` and `miss1.mis`–`miss17.mis` in `mods/t1fixed.kpf`).
 
-See [Detection mechanics and the Ghost achievement](Research-DETECTION-AND-GHOST-ACHIEVEMENT)
-for the underlying `cScr_AchPlayerDetected::OnAlertness` rules (`Alertness == 3`
-+ `AIAwareness(Player).Level == 3` + no `NoStatDetect`).
+| At a Glance | Details |
+|---|---|
+| **Category** | [Gameplay, AI, and Stealth](Research#gameplay-ai-and-stealth) |
+| **Verified Against** | `mods/t1fixed.kpf` (`t1fdark.gam`, `miss1.mis`–`miss17.mis`), `gen-windows-x86_64.dll` |
+| **Key Triggers** | Sight, hearing, contact, damage/botched KO, `Abort >= 3` conversations, `Inform others` |
+| **Companion Page** | [Detection mechanics and the Ghost achievement](Research-DETECTION-AND-GHOST-ACHIEVEMENT) |
 
 ---
 
@@ -61,6 +64,7 @@ Verified against `t1fdark.gam` and `gen-windows-x86_64.dll`:
 - On `Resurrect`, `ZombieRegen` removes `M-ZombiePossum`, removes the self `AIWatchObj` link, and restores `AI_Mode`:
   - If `DrAchDetected` was still `0` (e.g., stealth knockdown), getting up and spotting or attacking Garrett transitions `Alertness` from `0` to `3` with `AIAwareness(Player) == 3`, setting `DrAchDetected = 1`.
   - If `DrAchDetected` was already `1` from the earlier encounter, it stays `1` (`DrAchDetected` is a one-way latch and does not re-trigger `0 -> 1` unless you reload an earlier undetected save).
+- For why zombies (`ZombieTypes`) drop `AIAwareness(Player)` unpredictably during a chase (`AI_AwareCap = (0, 0, 0)`), `AI_Sloth`, and `M-Swaying Burrick` details, see [AI senses, vision cones, and creature profiles](Research-AI-SENSES-AND-CREATURE-PROFILES).
 
 ---
 
@@ -148,3 +152,11 @@ or Moderate (`2`) alerts (`4` = **Never** abort):
   - `miss13` allied Hammerites (`Ham Guard` / `Ham Priest`) and `BeastStooge` (`Team = 0`)
   - `miss17` `Hermit` (`Team = 0`)
 - **Dead / KO'd / stasis AIs** (`DeadBurrick1`, `DeadBurrick2`, `HammerCorpse`, or any slain/knocked-out enemy) and **non-`Creature` AI objects** (`TheEye` in `miss7`).
+
+---
+
+## See also
+
+- [AI senses, vision cones, and creature profiles](Research-AI-SENSES-AND-CREATURE-PROFILES)
+- [Detection mechanics and the Ghost achievement](Research-DETECTION-AND-GHOST-ACHIEVEMENT)
+- [Squirrel cheats, physics control, and AI suppression](Research-SQUIRREL-CHEATS-PHYSICS-AND-AI-CONTROL)
