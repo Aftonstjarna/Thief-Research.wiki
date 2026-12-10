@@ -20,7 +20,7 @@ standalone KEX/NewDark mods for *Thief: The Dark Project Remastered*.
 
 ## Mods & configuration
 
-- [Mods, KEX packaging, and config paths](Mods) — all 8 standalone `.kpf` mods, Squirrel `IDarkOverlayHandler` notes, Proton config paths, and mission skip bindings in `user.bnd`.
+- [Mods, KEX packaging, and config paths](Mods) — all 9 standalone `.kpf` mods, Squirrel `IDarkOverlayHandler` notes, Proton config paths, and mission skip bindings in `user.bnd`.
 
 ---
 
