@@ -9,7 +9,7 @@ Dark Project Remastered*.
 | At a Glance | Details |
 |---|---|
 | **Category** | [Mods and Setup](Research#mods-and-setup) |
-| **Scope** | 9 standalone `ae_*` / `ae-mcm` mods, `.kpf` packaging rules, Proton paths |
+| **Scope** | 10 standalone `ae_*` / `ae-mcm` mods, `.kpf` packaging rules, Proton paths |
 | **Config Path** | `.../compatdata/4200960/pfx/drive_c/users/steamuser/Saved Games/Nightdive Studios/Thief Remastered/` |
 
 ---
@@ -27,6 +27,7 @@ Dark Project Remastered*.
 | Mod Configuration Menu (MCM) | `mods/ae-mcm.kpf` + `local/menu/` | *Mod Configuration Menu (MCM)* v1.5.1 | In-game RmlUi Mod Config menu under **Extras** for `cam_user.cfg` settings and `user.bnd` keybinds, persisting overrides in `kexengine.cfg` (`g_region`) via `local/menu/lua/mcm_store.lua`, with **Engine Tweaks** (non-vanilla cvars and creep keybinds documented in [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-Non-Vanilla-Settings-and-Movement-Binds)), live search, **Default Startup FM**, **Advanced: Show Config & Bind Details**, **Always Show Mod Path Limit Banner** (`255`-char `mod_path` truncation warning), confirmation dialogs, and dynamic `.kpf` `mcm.rml` discovery. |
 | No Enemy Dark Glow | `mods/ae_neg.kpf` | *No Enemy Dark Glow* v1.0 | Replaces `materials/ND-IR_rim.png` with solid black (`#000000`) to remove the unshaded additive Fresnel rim pass on remastered characters and objects in dark rooms. |
 | Safe Autosave | `mods/ae_sas.kpf` + `local/menu/sim_map.rml` | *Safe Autosave* v1.1.0 | Periodically autosaves at mission start and on a configurable interval when HP and enemy alert thresholds are safe, supporting single-slot (`File 1`–`File 15` or Quicksave) or static One Mission per Slot mode, rotating hidden backups (`game0100.sav`+), and MCM integration. |
+| Transparent Water Crystal | `mods/ae_twc.kpf` | *Transparent Water Crystal* v1.0.0 | Restores deep-blue translucent glass shading to the remastered Water Crystal (`obj/txt16/ND-wcrystal.mtl`) with `force_full_alpha 1`, a `DST_COLOR ZERO` blue tint pass, semi-transparent `$TEXTURE` facets, `env/eng1` reflections, and scrolling `noise.png` shimmer. |
 
 ---
 
