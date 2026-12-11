@@ -193,4 +193,5 @@ or Moderate (`2`) alerts (`4` = **Never** abort):
 - [AI senses, vision cones, and creature profiles](Research-AI-Senses-and-Creature-Profiles)
 - [Detection mechanics and the Ghost achievement](Research-Detection-and-Ghost-Achievement)
 - [Footsteps, surface materials, and AI sound propagation](Research-Footsteps-Materials-and-Sound-Propagation)
+- [Physics bash damage, thrown hammers, and the Holy Symbol](Research-Physics-Bash-Damage-Hammers-and-Holy-Symbol)
 - [Squirrel cheats, physics control, and AI suppression](Research-Squirrel-Cheats-Physics-and-AI-Control)

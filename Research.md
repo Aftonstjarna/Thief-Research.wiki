@@ -16,6 +16,7 @@ Complete categorized catalog of verified disassembly notes, gamesys schemas, mis
 | [Detection mechanics and the Ghost achievement](Research-Detection-and-Ghost-Achievement) | `DrAchDetected` quest variable lifecycle, `AchPlayerDetected::OnAlertness` disassembly, end-level `Detected?` stat, and Steam `TTDPR_GHOST` gates | `gen-windows-x86_64.dll`, `ND-achievement.dml`, `post_stats.rml` |
 | [Detection triggers, conversations, and creature audit](Research-Detection-Triggers-and-Creatures) | All 9 triggering events, Bafford front-gate & *Assassins* alert-lock case studies, `Abort >= 3` conversations, non-hostile `Creature`s, cameras, and exemptions across `miss1`–`miss17` | `t1fdark.gam`, `miss1.mis`–`miss17.mis`, `M-ZombiePossum` |
 | [Footsteps, surface materials, and AI sound propagation](Research-Footsteps-Materials-and-Sound-Propagation) | `AISNDTWK` / `AIHearStat` thresholds, speed and landing volume scaling, exact hearing ranges by material, and `P$Fungus` moss muffling | `Thief1Remastered.exe`, `FEET.SCH`, `0x1403c1a30` |
+| [Physics bash damage, thrown hammers, and the Holy Symbol](Research-Physics-Bash-Damage-Hammers-and-Holy-Symbol) | `BASH` / `BashFactor` / `BashParams` collision damage pipeline, thrown hammer kills on Haunts, and `CeremonialHammer` (`cScr_HolySymbol`) behavior | `Thief1Remastered.exe`, `miss11-windows-x86_64.dll`, `0x14045cb90`, `cScr_HolySymbol` |
 | [Squirrel cheats, physics control, and AI suppression](Research-Squirrel-Cheats-Physics-and-AI-Control) | Context bitmask `[0x140f6da00]` vs. cheat gate `0x14f71eb00` (`noclip`, `unfly`, `aiawareofplayer`), Squirrel API quirks, and achievement-safe sandbox patterns | `Thief1Remastered.exe`, `thiefee.kpf`, `ae_dt.kpf` |
 
 ---
@@ -59,5 +60,5 @@ All findings across this wiki come from direct inspection of the installed game 
 | Layer | Verified Sources |
 |---|---|
 | **Engine & UI** | `Thief1Remastered.exe`, `base.kpf` (`achievements.json`, `defaults/*`, `menu/*.rml`, `menu/lua/*.lua`, `localization/loc_*.txt`) |
-| **Native Scripts & Movies** | `gen-windows-x86_64.dll` (`cScr_AchPlayerDetected`, `cScr_AchStealHammerDetected`), `movies/*.srt` |
+| **Native Scripts & Movies** | `gen-windows-x86_64.dll` (`cScr_AchPlayerDetected`, `cScr_AchStealHammerDetected`), `miss11-windows-x86_64.dll` (`cScr_HolySymbol`), `movies/*.srt` |
 | **Gamesys & Missions** | `thief.kpf` (`dark.gam`, `miss*.mis`), `thiefee.kpf` (`dbmods/*`, `subtitles/*`, `sq_scripts/*`), `mods/t1fixed.kpf` (`t1fdark.gam`, `miss1.mis`–`miss17.mis`) |

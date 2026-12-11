@@ -6,6 +6,7 @@
 - [Detection & Ghost achievement](Research-Detection-and-Ghost-Achievement)
 - [Detection triggers & creatures](Research-Detection-Triggers-and-Creatures)
 - [Footsteps, materials & sound propagation](Research-Footsteps-Materials-and-Sound-Propagation)
+- [Physics bash damage, hammers & Holy Symbol](Research-Physics-Bash-Damage-Hammers-and-Holy-Symbol)
 - [Squirrel cheats, physics & AI control](Research-Squirrel-Cheats-Physics-and-AI-Control)
 
 ### Engine, Camera, HUD, and Media
