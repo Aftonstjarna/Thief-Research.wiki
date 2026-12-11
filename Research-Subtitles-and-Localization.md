@@ -119,6 +119,8 @@ Subtitle variables referenced in `Thief1Remastered.exe`:
 
 - **`680` unreferenced keys in `[subtitles]`**: `loc_english.txt` defines `680` keys that are not referenced by any `.SUB` file in `thiefee.kpf` or `fms/thief-ttm.kpf`. Most are non-verbal sounds such as `(Sniffing)`, `(Coughing)`, `(Humming)`, and combat grunts (`Aaaargh!`), along with a few unused Hermit lines (`$HMTA12101`–`$HMTA12104`).
 - **Typo mismatch in `TG_HERMIT.SUB`**: `subtitles/TG_HERMIT.SUB` contains `sub HMTA0SI1 { text "$HMTA0SI1" }` (matching `snd/Hermit/English/HMTA0SI1.WAV` in `thief.kpf`), whereas `loc_english.txt` defines the key as `$HMTA0SL1` (`L` instead of `I`), causing `0x140380710` to fall back to `"$HMTA0SI1"`.
+- **Thief II FM audio overrides vs. base `SUBTITLES.SUB`**: Because `subtitles.cpp` indexes `Sub` and `MultiSub` blocks by audio clip stem across all mounted `subtitles/*.sub` files, bundling T2Fix's `SUBTITLES.SUB` inside a Thief II FM `.kpf` causes vanilla Thief II campaign subtitles to appear over custom FM audio whenever the FM replaces a stock `.wav` stem. Prune overridden stems from non-FM base `.sub` files and omit Thief II campaign `MOVIES.SUB` and `MOVIE_*.SRT` when packaging FMs.
+- **Adding new KEX UI languages (`langhook` `D3DCOMPILER_47.dll` proxy)**: Normal `mods/*.kpf` archives cannot add new entries to *Options → Game → Language* because KEX reads `localization/loc_*.txt` and fonts only from core startup archives (`base.kpf`, `thief.kpf`, `thiefee.kpf`, `t1vault.kpf`). Community MIT proxy `langhook` (`raven4444/thief-tdp-remastered-pl`) mounts extra `.kpf` archives right after `t1vault.kpf` via KEX's archive manager vtable so custom `loc_*.txt` files (`[!meta]` + UTF-8) and fonts register as built-in languages without editing vanilla archives (requires `WINEDLLOVERRIDES="d3dcompiler_47=n,b" %command%` on Proton).
 
 ### Quick Python extraction example
 
@@ -159,3 +161,4 @@ with zipfile.ZipFile("thiefee.kpf") as z:
 - [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-Cfg-Persistence-and-RmlUi-Config)
 - [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-Overrides-and-Mod-Loading)
 - [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-Non-Vanilla-Settings-and-Movement-Binds)
+- [Thief II FM compatibility & KEX engine quirks](Research-Thief2-FM-Compatibility-and-Engine-Quirks)

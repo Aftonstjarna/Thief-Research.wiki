@@ -49,6 +49,8 @@ Consolidated reference for KEX Squirrel service bindings, method addresses, prop
 | **Inventory `Enter` debounce** | `OnFrobInvEnd()` can fire twice in one simulation tick when activated with `Enter`; `PlayEnvSchema(..., "Event Activate", ...)` can miss from inventory. | Debounce with `GetTime()`, check `message().Abort`, measure distance from `Player` instead of contained `self`, and use `Sound.PlaySchemaAtObject`. |
 | **Finding AIs in `dark.gam`** | `Object.Named("AI")` returns `0`. | Scan entity IDs (`1..4096`) matching `Property.Possessed(id, "AI") || Property.Possessed(id, "AI_Team") || Object.InheritsFrom(id, Object.Named("Creature"))`. |
 | **Lockpick archetypes** | `dark.gam` defines lockpick archetypes with mixed casing. | Check `LockPickSM` and `LockPickLG` (console commands `inv_select lockpicksm` / `lockpicklg` match case-insensitively). |
+| **Top-level class order** | Squirrel evaluates `class Foo extends Bar` sequentially; forward references throw `the index '<Base>' does not exist` in `darkscript.log` and abort loading the rest of the `.nut` file. | Declare base classes (`T2StdTrap`, etc.) above all subclasses in the same `.nut` file (or in an earlier-loaded file), and check inheritance order in tests. |
+| **`TrapMetaProp` `ScriptParams` casing** | Classic Thief II FMs use uppercase or mixed-case `ScriptParams` link data (`S1`, `R@1`). | Trim link strings and compare `s`/`a`/`r` prefixes and `@<tag>` keys case-insensitively with `.tolower()`. |
 
 ---
 

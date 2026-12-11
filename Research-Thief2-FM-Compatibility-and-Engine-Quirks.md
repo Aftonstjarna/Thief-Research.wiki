@@ -66,6 +66,12 @@ In Thief II's `dark.gam`, C++ scripts often subclassed another script in 32-bit 
 ### `Garrett` (`-2099`) slot-3 `PlayerCheatScript` & `NDPlayer`
 - Thief II `dark.gam` fills all 4 `Scripts` slots on `Garrett` (`["Sanctifier", "CamReturn", "SecretSounds", "PlayerCheatScript"]`). Nightdive's `mods/thiefee.kpf` attempts to append `NDPlayer` via slot assignment and logs `Couldn't find an empty slot for script 'NDPlayer'` if slot 3 is occupied by nonexistent dev script `PlayerCheatScript`. Clearing slot 3 on `Garrett` allows `NDPlayer` to attach cleanly.
 
+### Third-party FM scripts, `TrapMetaProp` & `WelcomeRoom`
+- **Legacy 32-bit FM binaries**: Bundles such as `*.osm`, `darkhooks.dlx`, `*.osl`, and authoring `user.cfg` cannot load on 64-bit KEX and should be stripped during FM packaging.
+- **`tnhScript 3` (`whoopdedo/tnhscript`, GPLv3)**: Ships `sq_scripts/tnhScript.nut` and `extra/SqDoor.nut`, which run directly in Remastered Squirrel for common `tnhScript` classes (`TrapCamAttach`, `TrapFreezePlayer`, `GenericTrap`, etc.) with no native DLL needed. Keep GPLv3 packs external or downloaded on demand when building MIT-licensed tools.
+- **`TrapMetaProp` `ScriptParams` casing**: Classic Thief II FMs frequently store uppercase or mixed-case `ScriptParams` link data (for example, `S1` to `-1629 FrobInert` and `R@1` to target buttons or doors). Squirrel re-implementations must trim whitespace and compare `s`/`a`/`r` prefixes and `@<tag>` keys case-insensitively.
+- **`WelcomeRoom` (`gen.osm`)**: Posts `"Welcome"` and `"Farewell"` to the entering or exiting player on `OnPlayerRoomEnter` and `OnPlayerRoomExit`, while `goal_type_3` goto objectives are evaluated natively by `convict-windows-x86_64.dll` (`VictoryChecker`).
+
 ### Native AI behavior & `convict` parity
 - `Thief1Remastered.exe` natively registers both `cAIDarkCameraBehaviorSet` (`"DarkCamera"` at `0x1404191d5`) and `cAIDarkTurretBehaviorSet` (`"Turret"` at `0x140419247`).
 - `convict-windows-x86_64.dll` already handles Thief II goal quest variables (`GOAL_REVERSE_`, `GOAL_FINAL_`, `GOAL_BONUS_`, `GOAL_IRREVERSIBLE_`, `GOAL_OPTIONAL_`, `GOAL_SATISFIED_`).
@@ -73,6 +79,7 @@ In Thief II's `dark.gam`, C++ scripts often subclassed another script in 32-bit 
 
 ### Squirrel API & C++ `userdata` quirks in `Thief1Remastered.exe`
 - **42 bound Squirrel services** are registered around `0xf31000`–`0xf31400` in `.rdata`, including `DrkInv` (`CapabilityControl`, `AddSpeedControl`, `RemoveSpeedControl`), `DrkPowerups` (`TriggerWorldFlash`, `ObjTryDeploy`, `CleanseBlood`), `eEnvSoundLoc` (`kEnvSoundOnObj = 0`, `kEnvSoundAtObjLoc = 1`, `kEnvSoundAmbient = 2`), `Locked.IsLocked`, `Container`, `PGroup`, and `Listener`.
+- **Sequential top-level `class ... extends ...` evaluation**: Squirrel evaluates top-level `class` declarations in file order at load time. Extending a base class declared later in the same `.nut` file throws `AN ERROR HAS OCCURED [the index '<Base>' does not exist]` in `darkscript.log` and aborts loading the remainder of that file, leaving every subsequent script class unregistered. Declare shared base classes (such as `T2StdTrap`) above all subclasses.
 - **`cScrMsg` `userdata` `_get` vs. `in` operator**: `sFrobMsg` (`Frobber`, `Abort`, `SrcObjId`, `DstObjId`) and other C++ script message objects are bound as Squirrel `userdata` resolving fields through `_get`, not Squirrel tables. Expressions like `"Frobber" in message()` fail table-slot checks; use `try { local f = message().Frobber; } catch (e) {}` instead.
 - **`Sound.PlayEnvSchema` vs. `PlaySchemaAtObject` & inventory `Enter` debounce**: `OnFrobInvEnd()` can fire twice in a single simulation tick when activated with `Enter` (debounce with `GetTime()` and check `message().Abort`). When `SignalWhistle` is frobbed from inventory, `Sound.PlaySchemaAtObject(self, "use_birdcall", player)` triggers `"use_birdcall"` reliably even where `PlayEnvSchema(..., "Event Activate", ...)` does not, and range checks (`WhistleCall`) must measure from the live `frobber` / `Player` position rather than the contained inventory item `self`.
 - **`eContainEvent` constants**: `kContainQueryAdd = 0`, `kContainQueryCombine = 1`, `kContainAdd = 2`, `kContainRemove = 3`, `kContainCombine = 4` (verified against `Lugged` at `thief_2/gen.osm` `0x1002e8e0`). Note `Container.Add` in Remastered takes `(obj, container, flags, combine)` or `(obj, container)`.
@@ -92,6 +99,12 @@ In Thief II's `dark.gam`, C++ scripts often subclassed another script in 32-bit 
 
 - **Remaster asset unshadowing**:
   - Because files bundled inside an active `fms/<fm>.kpf` take VFS precedence over `mods/*.kpf`, `thiefee.kpf`, and `thief.kpf` (see [FM overrides & mod loading](Research-FM-Overrides-and-Mod-Loading)), keeping stock Thief II copies in an FM shadows Remastered fonts, strings, models, and audio mods. Stripping overlapping Remaster fonts (`*.fon` matching `thiefee.kpf`), non-mission UI `.str` files (preserving `debrief.str`, `loadout.str`, and `miss*/`), `books/*/bookr.bin`, HD models (`mesh/*`, `obj/*.bin`), identical `thief.kpf`/`mods/thiefee.kpf` entries, and byte/waveform-identical shared SFX (`snd/sfx/bj_body1.wav`) lets Remastered HD assets and audio mods work automatically.
+- **Language-subdirectory & `snd/` basename unshadowing**:
+  - Classic Thief II FMs typically place replacement audio, books, and strings at language-neutral paths (`snd/Mech4/mc41104B.wav`, `snd/Garrett/gar0100.wav`, `intrface/debrief.str`) or alternate `snd/` subdirectories (`snd/Karras/gar0101.wav`), whereas Thief II `.crf` archives (`snd.crf`, `intrface.crf`, `strings.crf`) and Remastered's `thief.kpf` / `thiefee.kpf` store vanilla files under `<dir>/<lang>/` (`english/`, `french/`, `german/`).
+  - Because KEX resolves `<dir>/<lang>/<file>` ahead of `<dir>/<file>` and Dark Engine indexes `snd/` samples globally by filename across subdirectories, FM converters must strip colliding Thief II base `<dir>/<lang>/<file>` entries and same-basename `snd/` audio files, and mirror FM replacements onto matching `thief.kpf` / `thiefee.kpf` language paths (such as `snd/garrett/english/garbrea1.wav` and `intrface/english/debrief.str`) while leaving protected Remaster menu UI strings in `thiefee.kpf` (`newgame.str`, `main.str`, `options.str`, `sim.str`, etc.) untouched.
+- **Subtitle pruning for merged Thief II FMs**:
+  - Staging T2Fix's `subtitles/` directory into an FM `.kpf` brings in official campaign cutscene subtitles (`MOVIES.SUB`, `MOVIE_B01..CS16.SRT`) and `SUBTITLES.SUB` (`4,089` `Sub`/`MultiSub` entries). Even after removing shadowed vanilla `.wav` files, KEX matches FM replacement audio filenames (`MC41104B`, `GAR0100`, `GAR0101`, `KAR1601D`, etc.) against `SUBTITLES.SUB` and displays vanilla Thief II campaign subtitles over custom FM dialogue.
+  - Exclude official campaign movie subtitles (`movies.sub`, `movie_*.srt`) from FM packages and strip `Sub` / `MultiSub` blocks from non-FM base `subtitles/*.sub` files for every sound stem overridden by the FM, preserving FM-supplied `.sub` files and un-overridden vanilla AI bark subtitles.
 
 ---
 
@@ -102,3 +115,4 @@ In Thief II's `dark.gam`, C++ scripts often subclassed another script in 32-bit 
 - [Remastered character materials, textures, and OG color comparison](Research-Character-Materials-and-Color-Grading)
 - [Squirrel cheats, physics control, and AI suppression](Research-Squirrel-Cheats-Physics-and-AI-Control)
 - [Squirrel runtime, services, and overlay API](Research-Squirrel-Runtime-and-API)
+- [Subtitles, `.SUB` lookup tables, and `base.kpf` localization](Research-Subtitles-and-Localization)

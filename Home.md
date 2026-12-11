@@ -29,7 +29,7 @@ Encyclopedia of verified engine mechanics, gamesys data, mission audits, and sta
 | [First-person camera, vertical pitch, and head-offset mechanics](Research-First-Person-Camera-and-Pitch) | `CameraUpdate` and `PhysPlayerCameraOffset` disassembly, `eyeloc` / `.cfg` camera options, `cPlayerMotion` submodel offsets, and neck-pivot modding paths. |
 | [HUD status bars, cHPBar, and DarkOverlay](Research-HUD-HPBar-and-DarkOverlay) | `hide_maxed_hpbar` status, `cHPBar` / `cStatusBar` geometry, `shield2.bin` layout, and `DarkOverlay` / `TOverlay` Squirrel rendering rules. |
 | [Remastered character materials, textures, and OG color comparison](Research-Character-Materials-and-Color-Grading) | Measured OG vs. Remaster character luminance and saturation comparison, `specular_special` / `env_def` material stack analysis, and `mesh/*.bin` texture inventory. |
-| [Subtitles, `.SUB` lookup tables, and `base.kpf` localization](Research-Subtitles-and-Localization) | `thiefee.kpf` and `fms/thief-ttm.kpf` `.SUB` mappings, `base.kpf/localization/loc_*.txt` sections, `$` token resolution, `movies/*.srt` subtitles, and extraction quirks. |
+| [Subtitles, `.SUB` lookup tables, and `base.kpf` localization](Research-Subtitles-and-Localization) | `thiefee.kpf` and `fms/thief-ttm.kpf` `.SUB` mappings, `base.kpf/localization/loc_*.txt` sections, `$` token resolution, `movies/*.srt`, FM subtitle pruning, and `langhook` language injection. |
 
 ---
 
@@ -38,11 +38,11 @@ Encyclopedia of verified engine mechanics, gamesys data, mission audits, and sta
 | Article | Summary |
 |---|---|
 | [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-Cfg-Persistence-and-RmlUi-Config) | Three config stores, why console `set` skips `cam_user.cfg`, `g_region` startup persistence, RmlUi `Update()` UAF hazards, bare-flag checks, `inv_enabled`, and `highlight_level`. |
-| [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-Overrides-and-Mod-Loading) | `BuildModPaths` priority order, `MountAllMods` / `modinfo.json` limits, `./res` and `uber_mod_path` overrides, switching FM translations in the Mods menu, and `$kexlang` behavior. |
+| [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-Overrides-and-Mod-Loading) | `BuildModPaths` priority order, `MountAllMods` / `modinfo.json` limits, `./res`, `uber_mod_path`, and `langhook` overrides, switching FM translations, and `$kexlang` / `<dir>/<lang>/` precedence. |
 | [Native 64-bit OSM ABI & script loading](Research-Native-64bit-OSM-ABI-and-Script-Loading) | Win64 `ScriptModuleInit`, 16-byte `sMultiParm`, `IScriptMan` / `IQuestSrv` / `IDarkUISrv` slots, `LoadNativeModule` `extracted_osm` bug, `dbmods` `#script` quirk, and live Proton verification. |
 | [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-Non-Vanilla-Settings-and-Movement-Binds) | All 32 config settings and 6 keybinds exposed by `ae-mcm.kpf` outside vanilla menus, plus the compiled `+walk` / `+runon` / `creepon` alias table in `Thief1Remastered.exe`. |
-| [Squirrel runtime, services, and overlay API](Research-Squirrel-Runtime-and-API) | All 42 bound Squirrel services (`DarkUI` / `DrkInv` addresses), `Property` / `sLink` / `cScrMsg` quirks, `IDarkOverlayHandler` / `TOverlay` rendering, and script packaging rules. |
-| [Thief II FM compatibility & KEX engine quirks](Research-Thief2-FM-Compatibility-and-Engine-Quirks) | 32-bit BGRA `.dds` and recursive `SetObjScripts` crashes, `++Receptron` / radius raycast defaults, `gen-windows-x86_64.dll` vs. `gen.osm`, `cScrMsg` `userdata`, and FM packaging rules. |
+| [Squirrel runtime, services, and overlay API](Research-Squirrel-Runtime-and-API) | All 42 bound Squirrel services (`DarkUI` / `DrkInv` addresses), `Property` / `sLink` / `cScrMsg` / class-order quirks, `IDarkOverlayHandler` / `TOverlay` rendering, and script packaging rules. |
+| [Thief II FM compatibility & KEX engine quirks](Research-Thief2-FM-Compatibility-and-Engine-Quirks) | 32-bit BGRA `.dds` and recursive `SetObjScripts` crashes, `++Receptron` / radius raycast defaults, `gen-windows-x86_64.dll` vs. `gen.osm`, `TrapMetaProp`, language unshadowing, and FM subtitle pruning. |
 
 ---
 

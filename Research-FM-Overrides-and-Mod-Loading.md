@@ -97,13 +97,21 @@ At startup (`0x14015e3b0`), the engine loads `base.kpf`, `thief.kpf`, `thiefee.k
 - `<game_dir>/local/ubermod/` maps to `kpf:/ubermod/`, which is already included in the default `uber_mod_path` (`./res+kpf:/ubermod`).
 - `<game_dir>/local/menu/` overrides RmlUI and Lua UI files (`menu/*.rml`, `menu/lua/*.lua`, `menu/rcss/*.rcss`), which load through the KEX VFS directly.
 
+### Method 5: KEX core archive injection via `D3DCOMPILER_47.dll` proxy (`langhook`)
+
+KEX-layer assets (`localization/loc_*.txt`, KEX fonts, Vault `vault/*.json`, splash graphics) are read only from core startup archives (`base.kpf`, `thief.kpf`, `thiefee.kpf`, `t1vault.kpf`), outside `mod_path` and `fms/`:
+
+- **Verified MIT implementation (`raven4444/thief-tdp-remastered-pl`)**: Scans `.rdata`/`.text` dynamically for `"t1vault.kpf"` (`lea rdx` + `lea rcx, g_pakObj` + `call [rax+slot]`), hooks `CreateFileW`/`CreateFileA` in the exe IAT until `g_pakObj`'s vtable is initialized, swaps that `AddArchive` vtable slot, and mounts `<game>\lang\*.kpf` and `<game>\lang\<g_language>\*.kpf` right after `t1vault.kpf` (up to `32` archives total).
+- **Trade-offs**: Avoids hardcoded offsets and exe patching, requires `WINEDLLOVERRIDES="d3dcompiler_47=n,b" %command%` on Linux/Proton, and two independent `D3DCOMPILER_47.dll` proxies conflict unless chained.
+
 ---
 
 ## Localization & `$kexlang` fallback (FM translations)
 
 - **KEX UI localization**: Uses `base.kpf` `localization/loc_<lang>.txt` (including `loc_portuguese.txt`), mapping `"portuguese"` → `"pt"` and `"brazilian"` → `"pt-BR"` (`0x14026b76f`–`0x14026b7a8`).
 - **Dark Engine `$kexlang` expansion (`0x140590b80`–`0x140590f4c`)**: Only maps `fr` → `french` and `de` → `german`. Every other language—including Portuguese / Brazilian Portuguese—falls back to `english`.
-- Because of that fallback, FM translations for other languages collide with the FM's own `strings/english/`, `books/english/`, and `subtitles/` assets and must be placed in `uber_mod_path` to override the FM.
+- **Language-subdirectory precedence & `snd/` indexing**: KEX resolves `<dir>/<lang>/<file>` ahead of language-neutral `<dir>/<file>`, and Dark Engine indexes `snd/` audio globally by sample filename across subdirectories. When merging Thief II `.crf` archives into an FM `.kpf`, base `.../english/...` entries and same-basename `snd/` files (including `thief.kpf` / `thiefee.kpf` paths) shadow classic FM overrides unless unshadowed (see [Thief II FM compatibility & KEX engine quirks](Research-Thief2-FM-Compatibility-and-Engine-Quirks#kex-fm-packaging-media--unshadowing-rules)).
+- Because of `$kexlang` fallback, FM translations for other languages collide with the FM's own `strings/english/`, `books/english/`, and `subtitles/` assets and must be placed in `uber_mod_path` to override the FM.
 
 ---
 
