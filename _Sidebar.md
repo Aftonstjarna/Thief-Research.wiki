@@ -19,6 +19,7 @@
 
 - [Config stores & .cfg mechanics](Research-Cfg-Persistence-and-RmlUi-Config)
 - [FM overrides & mod loading](Research-FM-Overrides-and-Mod-Loading)
+- [Native 64-bit OSM ABI](Research-Native-64bit-OSM-ABI-and-Script-Loading)
 - [Non-vanilla MCM settings & movement binds](Research-MCM-Non-Vanilla-Settings-and-Movement-Binds)
 - [Squirrel runtime & overlay API](Research-Squirrel-Runtime-and-API)
 - [Thief II FM quirks](Research-Thief2-FM-Compatibility-and-Engine-Quirks)

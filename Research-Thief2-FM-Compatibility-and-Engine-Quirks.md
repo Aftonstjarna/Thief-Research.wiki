@@ -98,6 +98,7 @@ In Thief II's `dark.gam`, C++ scripts often subclassed another script in 32-bit 
 ## See also
 
 - [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-Overrides-and-Mod-Loading)
+- [Native 64-bit OSM ABI & script loading](Research-Native-64bit-OSM-ABI-and-Script-Loading)
 - [Remastered character materials, textures, and OG color comparison](Research-Character-Materials-and-Color-Grading)
 - [Squirrel cheats, physics control, and AI suppression](Research-Squirrel-Cheats-Physics-and-AI-Control)
 - [Squirrel runtime, services, and overlay API](Research-Squirrel-Runtime-and-API)
