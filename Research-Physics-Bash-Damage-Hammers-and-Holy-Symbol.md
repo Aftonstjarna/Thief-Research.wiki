@@ -133,6 +133,7 @@ Blessing the Holy Symbol changes its visual model, inventory display name, and q
 ## See also
 
 - [AI senses, vision cones, and creature profiles](Research-AI-Senses-and-Creature-Profiles)
+- [Combat backstabs, arrow sticking, and mission stats](Research-Combat-Backstabs-Arrow-Sticking-and-Stats)
 - [Detection triggers, conversations, and creature audit](Research-Detection-Triggers-and-Creatures)
 - [Footsteps, surface materials, and AI sound propagation](Research-Footsteps-Materials-and-Sound-Propagation)
 - [Squirrel cheats, physics control, and AI suppression](Research-Squirrel-Cheats-Physics-and-AI-Control)

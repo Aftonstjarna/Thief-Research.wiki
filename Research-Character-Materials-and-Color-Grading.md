@@ -92,6 +92,16 @@ Two layers stack together inside `mods/thiefee.kpf`:
 
 ---
 
+## Runtime character texture overrides (`MeshTex` vs. `OTxtRepr0` / `OTxtRepr1`)
+
+*(Runtime probes reported by [IanGleeson/taffer-thief-coop](https://github.com/IanGleeson/taffer-thief-coop).)*
+
+- **`MeshTex` and KEX mesh material `alpha` have no effect at runtime**: Setting `MeshTex` fields via `Property.Set` leaves them blank, copying a `.dml`-defined `MeshTex` onto a live creature causes no visible swap, and the `alpha` float (at `+20` after the 20-byte material name) inside KEX mesh material records is ignored by the renderer.
+- **`OTxtRepr0` / `OTxtRepr1` work on renamed material slots**: Renaming material names inside a `.bin` character mesh to `replace0` / `replace1` allows live texture swaps through `OTxtRepr0` / `OTxtRepr1` when given a full asset path such as `"mesh/txt16/<name>"` (passing a bare texture name renders magenta; both `.png` and DXT1 `.dds` files load).
+- **Hiding individual sub-meshes**: Assigning a material with `"blend ZERO ONE"` (or a fully transparent PNG) via `OTxtRepr0` / `OTxtRepr1` hides specific mesh parts such as baked-in weapons.
+
+---
+
 ## Intentional mod overrides
 
 - **`ae_c3.kpf` (*Classic Character Contrast*):** Grades character diffuse textures locally

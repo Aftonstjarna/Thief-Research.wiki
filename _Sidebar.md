@@ -4,6 +4,7 @@
 
 - [AI senses & creature profiles](Research-AI-Senses-and-Creature-Profiles)
 - [BreathSim, drowning & Bedfellows raft](Research-BreathSim-Drowning-and-Strange-Bedfellows-Raft)
+- [Combat backstabs, arrows & stats](Research-Combat-Backstabs-Arrow-Sticking-and-Stats)
 - [Detection & Ghost achievement](Research-Detection-and-Ghost-Achievement)
 - [Detection triggers & creatures](Research-Detection-Triggers-and-Creatures)
 - [Footsteps, materials & sound propagation](Research-Footsteps-Materials-and-Sound-Propagation)

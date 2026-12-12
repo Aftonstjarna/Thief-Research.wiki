@@ -116,15 +116,19 @@ clamping and can be probed from an RmlUi document after updating the context:
 
 ### Main Menu startup hook (`modscript.lua`)
 
-`base.kpf :: menu/main.rml` loads `<script src="lua/modscript.lua"></script>`
-(vanilla stub: `-- Mods can override this file`) automatically on Main Menu
-startup. Overriding `local/menu/lua/modscript.lua` lets a menu mod restore saved
-`set` / `unset` overrides into `0x141898dc0` once per boot before any mission or
-submenu opens. However, Fan Missions (such as *The Tarnished Mirror* and *The
-Black Parade*) can bundle their own `lua/modscript.lua` and shadow
-`local/menu/lua/modscript.lua`, so menu mods should load a dedicated script
-(for example `local/menu/lua/mcm_store.lua`) from `local/menu/main.rml` after
-`modscript.lua`.
+Three vanilla UI templates in `base.kpf` (`menu/main.rml`, `menu/main_extras.rml`, and `menu/tpl_dialog.rml`) include `<script src="lua/modscript.lua"></script>` (vanilla stub: `-- Mods can override this file`) automatically on startup. Menu `.rml` and `.lua` files load strictly through the KEX VFS, so loose files in `res/menu/` do not override menus; overrides require `-local` with `<game_dir>/local/menu/` or a KEX archive hook.
+
+Overriding `local/menu/lua/modscript.lua` lets a menu mod restore saved `set` / `unset` overrides into `0x141898dc0` once per boot or wrap `main.on_load` to inject custom menu links before any mission opens. However, Fan Missions (such as *The Tarnished Mirror* and *The Black Parade*) can bundle their own `lua/modscript.lua` and shadow `local/menu/lua/modscript.lua`, so menu mods should load a dedicated script (for example `local/menu/lua/mcm_store.lua`) from `local/menu/main.rml` after `modscript.lua`.
+
+### Verified RmlUi Lua bindings, polling, and save slots
+
+*(Initial catalog and menu-polling findings from [IanGleeson/taffer-thief-coop](https://github.com/IanGleeson/taffer-thief-coop); binding strings and save-slot formatter locally verified in `Thief1Remastered.exe` `1.1.7314`.)*
+
+- **Standard Lua environment**: `require`, `dofile`, and `loadfile` are enabled (relative paths resolve against the game working directory), while `io` and `os` are `nil`. `doc:CreateElement` returns an owning pointer, so scripts must keep and use the element handle returned by `InsertBefore` / `AppendChild`. Lua runtime errors are written to `kexengine.log` as `[rmlui] WARN` with a traceback.
+- **Verified `kex.*` bindings**: `animate`, `close_dialog`, `close_menu`, `cvar_get`, `cvar_set`, `execute`, `get_document_from_top`, `get_document_path`, `get_document_stack_depth`, `push_menu`, `reload_all_documents`, `right_mouse_back`.
+- **Verified `thief.*` bindings**: `continue`, `delete_game`, `end_game`, `get_selected_slot`, `load_game(slot)`, `loadout_play`, `refresh_objectives`, `refresh_save_slots`, `refresh_stats`, `restart_diff`, `save_config`, `save_game`, `set_selected_slot`, `start_game(mission, difficulty, startingLoot)`.
+- **Menu tick polling (`onanimationend`)**: Alternating two CSS keyframe animations via `onanimationend` provides an approximate 4 Hz tick timer inside an RmlUi page.
+- **Unbounded save slot formatter (`0x14042db00`)**: Slot `15` (`0xf`) maps to `"user:/saves/quick.sav"` (`0x140cb8dc0`), while any other integer slot `N` formats `"%s/game%04d.sav"` (`0x140cb8de0`) under `"user:/saves"` (`0x140cb8db0`) with no upper-bound check. Calling `thief.load_game(20)` loads `saves/game0020.sav` outside the 16 visible UI save slots.
 
 ---
 

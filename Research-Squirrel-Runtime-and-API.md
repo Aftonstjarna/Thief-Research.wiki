@@ -51,6 +51,25 @@ Consolidated reference for KEX Squirrel service bindings, method addresses, prop
 | **Lockpick archetypes** | `dark.gam` defines lockpick archetypes with mixed casing. | Check `LockPickSM` and `LockPickLG` (console commands `inv_select lockpicksm` / `lockpicklg` match case-insensitively). |
 | **Top-level class order** | Squirrel evaluates `class Foo extends Bar` sequentially; forward references throw `the index '<Base>' does not exist` in `darkscript.log` and abort loading the rest of the `.nut` file. | Declare base classes (`T2StdTrap`, etc.) above all subclasses in the same `.nut` file (or in an earlier-loaded file), and check inheritance order in tests. |
 | **`TrapMetaProp` `ScriptParams` casing** | Classic Thief II FMs use uppercase or mixed-case `ScriptParams` link data (`S1`, `R@1`). | Trim link strings and compare `s`/`a`/`r` prefixes and `@<tag>` keys case-insensitively with `.tolower()`. |
+| **`thiefee.kpf` `decoration_handler` bug** | *(Verified in `mods/thiefee.kpf`)* `sq_scripts/libs/decoration_handler.nut` defines `OnDatabasePostLoad(message)` (`L106`), `OnDatabasePostSave(message)` (`L116`), and `OnDatabaseSave(message)` (`L126`), whereas `sq_scripts/libs/player.nut` invokes all three listeners with zero arguments (`L424`, `L457`, `L472`), throwing a parameter-count Squirrel error on save/load events. | Expect this error in `darkscript.log` when running Remastered scripts; decorations still initialize afterward. |
+| **Runtime archetype `Scripts` mutation** | *(Reported in `taffer-thief-coop`)* Calling `Property.Set` on the `Scripts` property of multiple archetypes at runtime during mission startup triggered a heap corruption crash in the allocator (`0x14012cc87`). | Attach scripts statically via `.dml` patches or defer `Object.AddMetaProperty(...)` to `OnSim()`. |
+| **`CreatureAttachment` (`sCreatureAttachInfo`)** | *(Verified in `Thief1Remastered.exe` at `0x140f21690` / `0x140f210d8`)* Passing a joint name string writes `0`; the relative transform (`rot[9]` at `+0x08`, `pos[3]` at `+0x2C`) is omitted from the property sdesc and cannot be set from Squirrel. | Pass integer `Joint` IDs (`0`–`21`, listed below) and integer `Rot Mode` (`0` Default, `1` Always Use Joint Rotation, `2` Never Use Joint Rotation). |
+| **Player melee attack messages** | *(Reported in `taffer-thief-coop`)* `StartWindup`, `StartAttack`, and `EndAttack` (`sAttackMsg`) are sent directly to Squirrel scripts on `Player`. | Handle `OnStartWindup`, `OnStartAttack`, and `OnEndAttack` on `Player` without needing engine hooks. |
+| **Live `ModelName` & `CretPose` limits** | *(Reported in `taffer-thief-coop`)* Updating `ModelName` on a live creature applies visually right away while `Property.Get` continues returning the old name briefly. `CretPose` has no effect on runtime-created creatures, `Puppet.PlayMotion` does nothing on AI-less creatures, and `MotActorTagList` does not take via `Property.SetSimple`. | Account for delayed `Property.Get` readback after live model swaps and configure `CretPose` / `MotActorTagList` in `.dml` archetypes instead. |
+| **File I/O restriction** | *(Reported in `taffer-thief-coop`)* Squirrel scripts cannot open `user:` file paths for writing (`cannot open file`). | Output diagnostics with `print()` or display text via `DarkUI.TextMessage(...)`. |
+
+### `CreatureAttachment` (`sCreatureAttachInfo`) joint IDs (`0x140f21690`)
+
+| ID | Joint Name | ID | Joint Name | ID | Joint Name |
+|---:|---|---:|---|---:|---|
+| `0` | N/A | `8` | Right Elbow | `16` | Right Knee |
+| `1` | Head | `9` | Left Wrist | `17` | Left Ankle |
+| `2` | Neck | `10` | Right Wrist | `18` | Right Ankle |
+| `3` | Abdomen | `11` | Left Fingers | `19` | Left Toe |
+| `4` | Butt | `12` | Right Fingers | `20` | Right Toe |
+| `5` | Left Shoulder | `13` | Left Hip | `21` | Tail |
+| `6` | Right Shoulder | `14` | Right Hip | | |
+| `7` | Left Elbow | `15` | Left Knee | | |
 
 ---
 
@@ -60,7 +79,7 @@ Consolidated reference for KEX Squirrel service bindings, method addresses, prop
 |---|---|---|
 | **`IDarkOverlayHandler` lifecycle** | Removing an active handler while `DrawHUD()` is recursing over the handler list crashes the game; member fields directly on the native C++ subclass hit slot errors. | Call `DarkOverlay.RemoveHandler(...)` only at top-level script reload; store mutable state in a plain root-table dictionary (`g_ModState <- { ... }`) guarded by `if (!("g_..." in getroottable()))`. |
 | **Reload & HUD sync** | Save reloads can repeat detection or state checks if timestamps jump backward/forward cleanly across loads. | Reset mission state in `DrawHUD()` when `Engine.SimTime()` jumps backward, leaps forward, or `Object.Named("Player")` changes; skip drawing when `Quest.Get("HideInterface") != 0`. |
-| **`DrawTOverlay()` vs. `DrawHUD()`** | `DarkOverlay.DrawTOverlayItem(h)` only renders inside `DrawTOverlay()`, while `DrawBitmap`, `DrawSubBitmap`, `DrawString`, and `DrawLine` run inside `DrawHUD()`. | Omit `DrawTOverlayItem(h)` on a frame to hide that item for that frame; stay under the **64-item** `CreateTOverlayItem` cap. |
+| **`DrawTOverlay()` vs. `DrawHUD()`** | `DarkOverlay.DrawTOverlayItem(h)` only renders inside `DrawTOverlay()`, while `DrawBitmap`, `DrawSubBitmap`, `DrawString`, and `DrawLine` run inside `DrawHUD()` (including while the game is paused). `DrawLine` draws 1-pixel hairlines on integer canvas coordinates (no filled shape primitives). | Omit `DrawTOverlayItem(h)` on a frame to hide that item for that frame; stay under the **64-item** `CreateTOverlayItem` cap. For sharp 4K HUD icons, pair high-resolution PNGs with `.mtl` `"ui_scale <w> <h>"`. |
 | **Bitmaps, sizing & config** | `DarkOverlay.GetBitmap(name, path)` defaults `path` to `"intrface\\"` and supports `.png`, `.dds`, `.tga`, `.pcx`, `.gif`, `.bmp`, and `.cel`. | Read `1:1` pixel canvas size via `Engine.GetCanvasSize(wRef, hRef)`, strings via `DarkOverlay.GetStringSize(text, wRef, hRef)`, and float/int config via `Engine.ConfigGetFloat` / `Engine.ConfigGetInt` using `float_ref()` / `int_ref()`. |
 | **`HandleKey(ch, keycode)`** | Receives ASCII codes in `ch` and flags + scancode in `keycode` (`KB_FLAG_DOWN`). Printable keys collide with numeric scan codes (ASCII Space `32` collides with AT scan code `32` for `D`). | Match Space (`' '` / `32`) and letters on `ch`, restrict numeric scan-code checks to modifiers (Ctrl `29`/`157`, Shift `42`/`54`), and note raw gamepad buttons are skipped by `HandleKey`. |
 

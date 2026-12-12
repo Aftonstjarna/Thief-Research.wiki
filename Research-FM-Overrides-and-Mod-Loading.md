@@ -92,7 +92,7 @@ When repackaging or authoring an FM, setting `"mod_hd": "<mod_stem>"` in the FM'
 
 ### Method 4: `-local` launch flag (`local/ubermod/` & KEX UI `local/menu/`)
 
-At startup (`0x14015e3b0`), the engine loads `base.kpf`, `thief.kpf`, `thiefee.kpf`, and `t1vault.kpf`, and if `-local` is present on the command line calls `kexPakFileLocal::AddPhysicalDirectory(<game_dir>/local)` onto `kpf:/` root:
+At startup (`0x14015e3b0`), the engine loads `base.kpf`, `thief.kpf`, `thiefee.kpf`, and `t1vault.kpf`, checks `"-local"` (`0x140c5da04`, gated by a single `je` at `0x14015e45e`), and if present calls `kexPakFileLocal::AddPhysicalDirectory(<game_dir>/local)` onto `kpf:/` root:
 
 - `<game_dir>/local/ubermod/` maps to `kpf:/ubermod/`, which is already included in the default `uber_mod_path` (`./res+kpf:/ubermod`).
 - `<game_dir>/local/menu/` overrides RmlUI and Lua UI files (`menu/*.rml`, `menu/lua/*.lua`, `menu/rcss/*.rcss`), which load through the KEX VFS directly.
@@ -144,6 +144,17 @@ KEX-layer assets (`localization/loc_*.txt`, KEX fonts, Vault `vault/*.json`, spl
 - **Priority when multiple `uber_mod_path` KPFs are enabled**: Left-to-right order in `uber_mod_path` takes precedence over the sort order shown in **Extras → Mods**.
 - **Config file to edit**: Put `uber_mod_path` in `cam_mod.ini` (`0x1404a467c`); `cam_user.cfg` is separate.
 - **Extension precedence**: Ensure the FM does not ship a higher-priority extension for the same asset (e.g. `.ogg` vs `.wav`, `.dds`/`.png` vs `.pcx`/`.gif`, or a `.mtl` material override).
+
+### Mods-menu `modimage.png` thumbnail bug (`LoadTexture` / `LoadBinaryFromZip`)
+
+*(Initially identified by [IanGleeson/taffer-thief-coop](https://github.com/IanGleeson/taffer-thief-coop); disassembly and strings locally verified in `Thief1Remastered.exe` `1.1.7314` and `base.kpf`.)*
+
+Local `.kpf` mods in `mods/` never show their `modimage.png` thumbnail in **Extras → Mods**, whereas Steam Workshop mods do:
+
+1. `base.kpf :: menu/mods.rml` (line 50) binds `<img class="mod_image" data-attr-src="selected_mod.image_url"/>`. Local `.kpf` entries supply `mod://kpf:/mods/<slug>`, while Workshop entries supply `mod://workshop:<id>`.
+2. `kexShock2RmlContainer::LoadTexture` (`0x1405b0b20`) parses the outer URI via `0x14009dcd0` into five `kexStr` fields (`+0x00` scheme, `+0x28` authority, `+0x50` path, `+0x78` query, `+0xa0` fragment).
+3. For `mod://kpf:/mods/<slug>`, the `/` stops the outer authority at `"kpf:"` and puts `"/mods/<slug>"` into `path`. At `0x1405b0d9e`–`0x1405b0dbf`, `LoadTexture` re-parses **only** the authority field (`[rbp+0x538]`), dropping `path`, and passes `"modimage.png"` (`0x140ceef60`) to `LoadBinaryFromZip` (`0x14049cfa0`).
+4. Workshop URIs (`mod://workshop:<id>`) contain no `/`, so `"workshop:<id>"` remains intact in authority and enters the `"workshop"` (`0x140ccf2f8`) branch. Local mods arrive with an empty path `""`, so `LoadBinaryFromZip` formats `"{}{}{}"` (`0x140ccf55c`) with `(basepath, "", ".kpf")` / `".zip"` (`0x140ccfb40`), attempts to open `<game_dir>.kpf`, and fails in `LoadBinaryFromZip_Internal` (`0x14049cc40`).
 
 ---
 
