@@ -11,7 +11,7 @@ Reference for the dormant *System Shock 2 Remastered* / Dark Engine networking s
 | **Key Systems** | `cNetManager`, `GhostLoop`, `kexMultiplayerManager`, `SKYOBJVAR`, `cAIConversation` |
 | **Key Addresses** | `0x1404ac28f`, `0x1404a9831`, `0x14018fdd0`, `0x1403f05c0`, `0x140516c60`, `0x1403d4fc0`, `0x140c65618`, `0x140ca31c0` |
 
-**Contents:** [Dormant SS2R / Dark Engine multiplayer stack](#dormant-ss2r--dark-engine-multiplayer-stack) · [Base-game bugs & engine quirks (`Thief1Remastered.exe`)](#base-game-bugs--engine-quirks-thief1remasteredexe) · [Thief II "New Sky" renderer (`SKYOBJVAR`–`STAROBJVAR`)](#thief-ii-new-sky-renderer-skyobjvarstarobjvar) · [Patch history: Hotfix #1 (`1.1.2`, Dec 11, 2026)](#patch-history-hotfix-1-112-dec-11-2026) · [Attribution & notes](#attribution--notes) · [See also](#see-also)
+**Contents:** [Dormant SS2R / Dark Engine multiplayer stack](#dormant-ss2r--dark-engine-multiplayer-stack) · [Base-game bugs & engine quirks (`Thief1Remastered.exe`)](#base-game-bugs--engine-quirks-thief1remasteredexe) · [Thief II "New Sky" renderer (`SKYOBJVAR`–`STAROBJVAR`)](#thief-ii-new-sky-renderer-skyobjvarstarobjvar) · [Official changelogs](#official-changelogs) · [Attribution & notes](#attribution--notes) · [See also](#see-also)
 
 ---
 
@@ -84,27 +84,40 @@ An AI killed by script stays in `AI_Mode = 3` and keeps moving for roughly `4` s
 
 ---
 
-## Patch history: Hotfix #1 (`1.1.2`, Dec 11, 2026)
+## Official changelogs
 
-Team Nightdive released **Hotfix #1 (`1.1.2`)** on December 11, 2026. Binary addresses across this wiki remain verified against launch build `1.1.7314` (`buildid 27108750`) and may shift in `1.1.2` (pending local download and re-verification).
+Binary addresses across this wiki remain verified against launch build `1.1.7314` (`buildid 27108750`) until `1.1.2` is downloaded locally and re-verified.
 
-- **Additions**: Added a **Low Pass Filter** sound option.
-- **Modding, media & Windows DLLs**:
-  - Fixed the oversight limiting `mod_path` to `256` characters (see [FM overrides & mod loading](Research-FM-Overrides-and-Mod-Loading)).
-  - Fixed a bug causing videos in some Fan Missions to stop after a few seconds of playback.
-  - Added a Windows advisory noting that **Windows Defender Smart App Control** can block dynamic libraries (`*-windows-x86_64.dll`) from loading properly.
-- **Stability & UI fixes**:
-  - Fixed crashes when fighting Fire Elementals around *The Lost City* after taking the Talisman of Fire, crashes in the key bindings menu, a crash caused by opening the load/save menus many times over long sessions, and a crash related to placing Mines.
-  - Fixed a bug allowing permanent pause when opening the overlay and pressing the menu key simultaneously.
-  - Fixed the wrong sword appearing in the weapon wheel, and fixed cycling back to a previously used weapon or tool after running out and acquiring more.
-  - Miscellaneous localization fixes for German, Italian, Simplified Chinese, and Traditional Chinese.
-- **Gameplay & economy fixes**:
-  - Fixed picking up `2` Fire Arrows instead of `1` on Fire Arrow pickups.
-  - Fixed player-fired arrows despawning after `15` seconds when out of view instead of the intended `150` seconds.
-  - Fixed a shop bug where refunding stacks of items failed to return gold.
-- **Level adjustments (*Undercover*)**:
-  - Fixed softlock prevention failing the mission after all objectives are completed.
-  - Fixed `WallbuilderPoem` relying on a timer instead of voice-line length, and made the talisman available immediately upon saving/loading when the line is cancelled.
+### Hotfix #1 (`1.1.2` — Dec 11, 2026)
+
+> [!NOTE]
+> *Team Nightdive advisory:* "We also recommend adjusting your Windows Defender Smart App Control settings as we've had reports of the game failing to load or misbehaving while playing due to this blocking the dynamic libraries from loading. We are working to resolve the issue."
+
+#### Additions
+
+- Added Low Pass Filter sound option.
+
+#### General Changes/Bug Fixes
+
+- Fixed a crash when fighting the Fire Elementals that appear around the Lost City after taking the Talisman of Fire.
+- Fixed some crashes in the bindings menu.
+- Fixed picking up 2 Fire Arrows instead of getting only 1 on any Fire Arrow pickup.
+- Fixed a crash caused by opening the load / save game menus many times over a long play session.
+- Fixed a crash related to placing Mines.
+- Fixed a shop bug where refunding stacks of items didn't give you your money back.
+- Fixed a bug where it was possible to permanently pause the game by opening the game overlay and pressing the menu key at the same time.
+- Fixed the wrong sword appearing in the weapon wheel.
+- Fixed an issue with not being able to cycle back to a weapon or tool you had previously used, ran out of, then got more of.
+- Fixed a bug where arrows fired by the player would despawn in 15 seconds when not looked at, instead of the intended 150 seconds.
+- Fixed an oversight where the `mod_path` variable was limited to 256 characters.
+- Fixed a bug where videos in some fan missions would stop after a few seconds of playback.
+- Miscellaneous localization fixes for German, Italian, and Simplified and Traditional Chinese.
+
+#### Level Adjustments — Undercover
+
+- Fixed the softlock prevention from failing the mission when goals are all completed.
+- Fixed the `WallbuilderPoem` being based on a timer instead of the line's length.
+- Made the talisman available immediately upon saving/loading when the line's cancelled.
 
 ---
 
