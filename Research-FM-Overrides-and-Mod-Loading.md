@@ -8,7 +8,7 @@ Reference for how *Thief: The Dark Project Remastered* (`Thief1Remastered.exe`) 
 |---|---|
 | **Category** | [Configuration and Modding](Research#configuration-and-modding) |
 | **Verified Against** | `Thief1Remastered.exe`, `base.kpf`, `cam_mod.ini` |
-| **Key Targets** | `BuildModPaths` (`0x1404a34fb`), `MountAllMods`, `uber_mod_path`, `mod_path`, `campaigninfo.json`, `modinfo.json` |
+| **Key Targets** | `BuildModPaths` (`0x1404a34fb`), `MountAllMods`, `thief.start_game` (`0x1402adae0`), `uber_mod_path`, `mod_path`, `fm.cfg` (`starting_mission`, `mission_map`), `campaigninfo.json`, `modinfo.json` |
 
 **Contents:** [Dark Engine asset search priority (`BuildModPaths`)](#dark-engine-asset-search-priority-buildmodpaths) · [Why normal `.kpf` mods cannot override FM assets on their own](#why-normal-kpf-mods-cannot-override-fm-assets-on-their-own) · [Methods for overriding FM assets](#methods-for-overriding-fm-assets) · [Localization & `$kexlang` fallback (FM translations)](#localization--kexlang-fallback-fm-translations) · [Engine limits & gotchas](#engine-limits--gotchas) · [Launching directly into a Fan Mission on startup (`-fm=name` vs `cam_mod.ini`)](#launching-directly-into-a-fan-mission-on-startup--fmname-vs-cam_modini) · [See also](#see-also)
 
@@ -123,6 +123,7 @@ KEX-layer assets (`localization/loc_*.txt`, KEX fonts, Vault `vault/*.json`, spl
 | **Combined `uber_mod_path` + `mod_path`** | `63` total entries (`0x1404a3600`) | Exceeding `63` paths aborts FM activation (`"Too many paths in 'uber_mod_path', can't activate FM!"`). Every entry in `uber_mod_path` counts even if unmounted. |
 | **Runtime path splitter** | `128` (`0x80`) split entries (`0x1402dc2e0`) | Shared cap across `uber_mod_path`, `mod_path`, and `load_path` (dynamically sized per string). |
 | **`fm.cfg` exclusions** | `0x1404a53d0` | NewDark exclusions can strip matching paths (or `*`) from both `mod_path` and `uber_mod_path`. |
+| **`fm.cfg` `starting_mission` & `mission_map` leakage** | `0x140423720`, `0x1404237d0`, `0x1402b80cf` (`1.1.7314`) | `thief.start_game` overrides Mission Select when `starting_mission` or `starting_mission_id` is set, and `thief.load_campaign()` never unsets prior `fm.cfg` variables across campaign switches. |
 
 ### 255-character `mod_path` truncation limit (`BuildModsList`, fixed in Hotfix #1 / `1.1.2`)
 
@@ -159,6 +160,21 @@ Local `.kpf` mods in `mods/` never show their `modimage.png` thumbnail in **Extr
 3. For `mod://kpf:/mods/<slug>`, the `/` stops the outer authority at `"kpf:"` and puts `"/mods/<slug>"` into `path`. At `0x1405b0d9e`–`0x1405b0dbf`, `LoadTexture` re-parses **only** the authority field (`[rbp+0x538]`), dropping `path`, and passes `"modimage.png"` (`0x140ceef60`) to `LoadBinaryFromZip` (`0x14049cfa0`).
 4. Workshop URIs (`mod://workshop:<id>`) contain no `/`, so `"workshop:<id>"` remains intact in authority and enters the `"workshop"` (`0x140ccf2f8`) branch. Local mods arrive with an empty path `""`, so `LoadBinaryFromZip` formats `"{}{}{}"` (`0x140ccf55c`) with `(basepath, "", ".kpf")` / `".zip"` (`0x140ccfb40`), attempts to open `<game_dir>.kpf`, and fails in `LoadBinaryFromZip_Internal` (`0x14049cc40`).
 5. **Status in Hotfix #1 (`1.1.2` / `1.1.7352.0`)**: Disassembly confirms the bug remains unfixed — `LoadTexture` (`0x1405b221e`–`0x1405b2261` -> `LoadBinaryFromZip` `0x14049e3d0` with `"modimage.png"` at `0x140cf12f0`) still re-parses only authority `[rbp+0x538]` and drops `"/mods/<slug>"`.
+
+### `fm.cfg` `starting_mission` override and `thief.load_campaign()` leakage
+
+*(Verified in launch build `Thief1Remastered.exe` `1.1.7314`.)*
+
+Defining `starting_mission` or `starting_mission_id` in an FM's `fm.cfg` overrides Mission Select inside that FM and leaks into subsequent campaigns switched via `thief.load_campaign()`:
+
+1. `thief.start_game(mission, diff, loot)` (`0x1402adae0` → `0x140423650`) initializes the target mission (`[rsp+0x58]`) from the requested `mission` argument (`esi > 0 ? esi : g_NextMission [0x1419d0a50]`).
+2. At `0x140423720`, it queries `config_get_raw("starting_mission", ...)` (`0x140cb83e8`). When defined and `> 0`, it overwrites `[rsp+0x58]` with `starting_mission`, reads `mission_map` (`0x140cb83c8` at `0x140423777`, falling back to the 16-mission Gold or 13-mission TDP table), and indexes `mission_map[starting_mission - 1]` (1-based). If `starting_mission - 1 >= map_len` or the mapped entry is `0`, `0x1404237af` falls back to `g_NextMission` (`0x1419d0a50`), which defaults to `1` (`miss1.mis`, Keeper Training).
+3. At `0x1404237d0`, it also unconditionally queries `config_get_raw("starting_mission_id", ...)` (`0x140c7c418`) and writes the final mission ID to `g_NextMission`.
+4. `fm.cfg` values are loaded into the global Dark Engine config table (`0x141898dc0`, via `0x1404a5e82`). Switching campaigns at runtime via `thief.load_campaign()` (including returning to base *The Dark Project* or switching to another FM that omits those keys) leaves `starting_mission`, `starting_mission_id`, `mission_map`, and other `fm.cfg` variables (such as `jump_speed_boost`) intact in memory. Because Mission Select sorting (`0x1402b80cf`) also reads `mission_map`, a stale `mission_map` persists until unset or the game restarts.
+
+- **Omit `starting_mission` and `starting_mission_id` from FM `fm.cfg` files**: Setting `starting_mission 1` forces mission 1 regardless of Mission Select; setting `starting_mission 24` alongside a 1-element `mission_map 24` indexes out of bounds and falls back to `miss1.mis` (Keeper Training) both inside that FM and after switching back to the base campaign.
+- **How Remastered discovers starting missions**: Nightdive's shipped campaigns (`tdp_1998.kpf`, `thief-ttm.kpf`) and Workshop FMs (including single-mission non-`miss1` FMs such as `ABHSW` at `miss20.mis`) omit `starting_mission` from `fm.cfg`. Mission Select discovers active missions from `strings/missflag.str` (`miss_N: "skip"` scanned at `0x14043b230`), with optional `mission_map` in `fm.cfg` for non-sequential multi-mission campaigns.
+- **Defensive Lua hook for campaign switchers**: RmlUi Lua campaign switchers (such as `thief-mcm`) can guard against third-party FMs by calling `kex.execute("unset starting_mission")`, `kex.execute("unset starting_mission_id")`, and `kex.execute("unset mission_map")` immediately **before** `thief.load_campaign()` (so a newly mounted FM's own `mission_map` stays loaded).
 
 ---
 
