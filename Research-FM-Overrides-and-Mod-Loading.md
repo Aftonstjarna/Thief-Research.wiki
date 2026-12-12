@@ -119,14 +119,14 @@ KEX-layer assets (`localization/loc_*.txt`, KEX fonts, Vault `vault/*.json`, spl
 
 | Limit | Cap / Address | Effect |
 |---|---|---|
-| **`mod_path` string length (`BuildModsList`)** | `255` chars (`256`-byte stack buffer at `0x14049fa8f`) | Truncates enabled/disabled entries past byte `255` when **Extras → Mods** refreshes or saves. |
+| **`mod_path` string length (`BuildModsList`)** | `255` chars (`256`-byte stack buffer at `0x14049fa8f` in `1.1.7314`) | Truncated enabled/disabled entries past byte `255` when **Extras → Mods** refreshed or saved; **fixed in Hotfix #1 (`1.1.2`)**. |
 | **Combined `uber_mod_path` + `mod_path`** | `63` total entries (`0x1404a3600`) | Exceeding `63` paths aborts FM activation (`"Too many paths in 'uber_mod_path', can't activate FM!"`). Every entry in `uber_mod_path` counts even if unmounted. |
 | **Runtime path splitter** | `128` (`0x80`) split entries (`0x1402dc2e0`) | Shared cap across `uber_mod_path`, `mod_path`, and `load_path` (dynamically sized per string). |
 | **`fm.cfg` exclusions** | `0x1404a53d0` | NewDark exclusions can strip matching paths (or `*`) from both `mod_path` and `uber_mod_path`. |
 
-### 255-character `mod_path` truncation limit (`BuildModsList`)
+### 255-character `mod_path` truncation limit (`BuildModsList`, fixed in Hotfix #1 / `1.1.2`)
 
-*(Verified in `Thief1Remastered.exe`, SHA-256 `6b15368b15c6a1309c4f10e050bd558e218072e7021e26f43415090ae036f31c`.)*
+*(Verified in launch build `Thief1Remastered.exe` `1.1.7314`, SHA-256 `6b15368b15c6a1309c4f10e050bd558e218072e7021e26f43415090ae036f31c`; fixed in Hotfix #1 `1.1.2`.)*
 
 - **Root cause**: Although the runtime path loader (`0x1402dc2e0`) and `BuildModPaths` (`0x1404a367d`, `0x1404a5405`) use dynamically sized buffers, `BuildModsList` (`0x14049fa8f`, `0x14049faea`, `0x14049fb0c`) copies `mod_path` into a fixed **`256`-byte (`0x100`)** stack buffer and writes a NUL terminator at offset `255` (`0xff`).
 - **Budget impact**: Each `mod_path` entry takes `kpf:/mods/<name>+` (~20–36 characters; disabled entries stay as `*kpf:/mods/<name>+` and still count), so ~9–10 mods can exceed `255` characters.
@@ -137,7 +137,7 @@ KEX-layer assets (`localization/loc_*.txt`, KEX fonts, Vault `vault/*.json`, spl
   2. **Remove** unused mods from the active list in **Extras → Mods** instead of leaving them disabled (`*kpf:/mods/<name>`).
   3. **Use unpacked loose directories in `uber_mod_path`** (Method 1 `./res/` or Method 2A `./ubermods/<mod>/`) for always-on non-MCM mods, which takes zero characters in `mod_path`.
   4. **Delete corrupted trailing fragments** (such as `kpf:/m` or partial mod names) from `mod_path` in `cam_mod.ini` and `cam_user.cfg` if truncation already happened.
-- **Patch status**: Nightdive CM Bundle85 confirmed on Dec 8, 2026: *"Thanks for finding this, we should get this fixed in the next scheduled patch (not the upcoming hot fix)."*
+- **Patch status**: **Fixed in Hotfix #1 (`1.1.2`, Dec 11, 2026)** — Nightdive fixed the `256`-character `mod_path` oversight ahead of the originally discussed scheduled patch. Workarounds above still apply to unpatched `1.1.7314` installs and to the separate `63`-entry combined `uber_mod_path` + `mod_path` cap (`1.1.2` binary re-verification pending local Steam update).
 
 ### Other load-order limits
 

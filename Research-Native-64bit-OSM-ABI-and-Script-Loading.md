@@ -97,6 +97,7 @@ Verified in-game on Linux / Proton with a freestanding zero-import PE32+ probe (
 - **No `WINEDLLOVERRIDES` needed**: Wine/Proton loaded `<game_dir>/testosm-windows-x86_64.dll` natively from the `bin:` path with zero overrides.
 - **Confirmed call sequence**: `LoadLibrary` -> `DllMain` -> `ScriptModuleInit` -> `IScriptModule` class enumeration -> `TestOsmPing` factory -> `IScript::ReceiveMessage("BeginScript")` -> `IScriptMan::GetService` -> `IQuestSrv::Set("testosm_loaded", 1, 0)`.
 - **Verified output**: `TestOsmCheck` (Squirrel script 1 on the same `TestOsmProbeMarker` object) logged `[TestOsmCheck] OnBeginScript testosm_loaded=1` and `[TestOsmCheck] Timer testosm_loaded=1` cleanly in `darkscript.log` and `kexengine.log` with zero crashes.
+- **Windows Defender Smart App Control (`1.1.2` advisory)**: Nightdive noted alongside Hotfix #1 (`1.1.2`, Dec 11, 2026) that Windows Defender Smart App Control can block dynamic libraries (`*-windows-x86_64.dll`) from loading on Windows.
 
 ---
 

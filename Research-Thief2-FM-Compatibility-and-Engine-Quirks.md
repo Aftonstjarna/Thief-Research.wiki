@@ -93,7 +93,7 @@ In Thief II's `dark.gam`, C++ scripts often subclassed another script in 32-bit 
 | Asset / Rule | Specification | Notes |
 |---|---|---|
 | **Archive format** | `fms/<name>.kpf`, `100% ZIP_STORED` | Enforce unique case-insensitive lowercase paths (`0` duplicates). |
-| **Cutscene / briefing video** | VP9 + Opus `.webm` (`movies/*.webm`) | Transcode original `.avi` videos. |
+| **Cutscene / briefing video** | VP9 + Opus `.webm` (`movies/*.webm`) | Transcode original `.avi` videos (Hotfix #1 `1.1.2` fixed FM videos stopping after a few seconds of playback). |
 | **Campaign badge** | `campaignimage.png` at `347×187` | Aspect-fit from `intrface/english/main_1.pcx` instead of raw `Main.pcx`. |
 | **Mission select cards** | `menu/miss/miss*.png` at `264×198` | Seek past opening quote card / fade-in (`~27s+`, not `00:00:03`). |
 

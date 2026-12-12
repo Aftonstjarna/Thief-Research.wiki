@@ -65,3 +65,5 @@ All findings across this wiki come from direct inspection of the installed game 
 | **Engine & UI** | `Thief1Remastered.exe`, `base.kpf` (`achievements.json`, `defaults/*`, `menu/*.rml`, `menu/lua/*.lua`, `localization/loc_*.txt`) |
 | **Native Scripts & Movies** | `gen-windows-x86_64.dll` (`cScr_AchPlayerDetected`, `cScr_AchStealHammerDetected`), `miss11-windows-x86_64.dll` (`cScr_HolySymbol`), `miss13-windows-x86_64.dll` (`cScr_Curate`), `movies/*.srt` |
 | **Gamesys & Missions** | `thief.kpf` (`dark.gam`, `miss*.mis`), `thiefee.kpf` (`dbmods/*`, `subtitles/*`, `sq_scripts/*`), `mods/t1fixed.kpf` (`t1fdark.gam`, `miss1.mis`–`miss17.mis`) |
+
+Binary offsets across this wiki were verified against launch build `1.1.7314` (`buildid 27108750`, SHA-256 `6b15368b15c6a1309c4f10e050bd558e218072e7021e26f43415090ae036f31c`). Hotfix #1 (`1.1.2`, Dec 11, 2026) updates the executable and core `.kpf` packages (binary re-verification pending local Steam download).

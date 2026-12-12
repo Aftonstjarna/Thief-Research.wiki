@@ -32,6 +32,8 @@ keybinds) and **5** controls that also appear in vanilla Options menus:
 | `enhanced_sky` | `cam_user.cfg` | `menu/options_video.rml` | Grouped with atmosphere options |
 | `+creepon` (`Walk`) | `user.bnd` | `menu/options_kbmbinds.rml`, `options_padbinds.rml`, `options_oummbinds.rml` | Paired next to `creepon` (toggle) and `+walkslow` / `+backslow` |
 
+*(Hotfix #1 `1.1.2` on Dec 11, 2026 added a vanilla **Low Pass Filter** sound option to the Audio options menu; exact `base.kpf` cvar name pending local `1.1.2` update.)*
+
 ---
 
 ## Settings in MCM not in vanilla menus (32 settings)
@@ -44,7 +46,7 @@ Main Menu startup.
 | --- | --- | --- | --- | --- | --- |
 | Startup & Campaigns | Default Startup FM | `mcm_default_fm` | `kexengine.cfg` | `nil` (Last Played) / campaign / FM | Auto-selects the startup campaign or Fan Mission on next launch |
 | Startup & Campaigns | Advanced: Show Config & Bind Details | `mcm_show_cfg_details` | `kexengine.cfg` | `0` (`0` / `1`) | Shows `(cam_user.cfg)` / `(user.bnd)` headers and the active footer config line |
-| Startup & Campaigns | Always Show Mod Path Limit Banner | `mcm_show_modpath_status` | `kexengine.cfg` | `0` (`0` / `1`) | Keeps the 255-character `mod_path` usage banner visible in MCM even below the warning threshold |
+| Startup & Campaigns | Always Show Mod Path Limit Banner | `mcm_show_modpath_status` | `kexengine.cfg` | `0` (`0` / `1`) | Keeps the pre-`1.1.2` `255`-character `mod_path` usage banner visible in MCM even below the warning threshold (limit fixed in Hotfix #1 `1.1.2`) |
 | UI Scaling | Integer UI Scaling | `ui_scale_integral` | `cam_user.cfg` | `0` (`0` / `1`) | Snaps HUD scale to integer multiples; disable for fractional `ui_scale_factor` |
 | UI Scaling | UI Scale Factor | `ui_scale_factor` | `cam_user.cfg` | `nil` (Auto) / `1.0`–`4.0` | Overrides HUD/UI scale multiplier |
 | UI Scaling | UI Scale Multiples | `ui_scale_multiples_of` | `cam_user.cfg` | `nil` (Off) / `2`, `3`, `4` | Snaps UI scaling to multiples of the chosen integer factor |

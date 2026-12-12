@@ -11,7 +11,7 @@ Reference for the dormant *System Shock 2 Remastered* / Dark Engine networking s
 | **Key Systems** | `cNetManager`, `GhostLoop`, `kexMultiplayerManager`, `SKYOBJVAR`, `cAIConversation` |
 | **Key Addresses** | `0x1404ac28f`, `0x1404a9831`, `0x14018fdd0`, `0x1403f05c0`, `0x140516c60`, `0x1403d4fc0`, `0x140c65618`, `0x140ca31c0` |
 
-**Contents:** [Dormant SS2R / Dark Engine multiplayer stack](#dormant-ss2r--dark-engine-multiplayer-stack) · [Base-game bugs & engine quirks (`Thief1Remastered.exe`)](#base-game-bugs--engine-quirks-thief1remasteredexe) · [Thief II "New Sky" renderer (`SKYOBJVAR`–`STAROBJVAR`)](#thief-ii-new-sky-renderer-skyobjvarstarobjvar) · [Attribution & notes](#attribution--notes) · [See also](#see-also)
+**Contents:** [Dormant SS2R / Dark Engine multiplayer stack](#dormant-ss2r--dark-engine-multiplayer-stack) · [Base-game bugs & engine quirks (`Thief1Remastered.exe`)](#base-game-bugs--engine-quirks-thief1remasteredexe) · [Thief II "New Sky" renderer (`SKYOBJVAR`–`STAROBJVAR`)](#thief-ii-new-sky-renderer-skyobjvarstarobjvar) · [Patch history: Hotfix #1 (`1.1.2`, Dec 11, 2026)](#patch-history-hotfix-1-112-dec-11-2026) · [Attribution & notes](#attribution--notes) · [See also](#see-also)
 
 ---
 
@@ -81,6 +81,30 @@ An AI killed by script stays in `AI_Mode = 3` and keeps moving for roughly `4` s
 - **Runtime control (`Engine.SetTagBlock`)**: Writing `SKYOBJVAR`, `CELOBJVAR1`, `CLOUDOBJVAR`, and `STAROBJVAR` fields from Squirrel switches on the gradient sky dome, moon/glow, drifting cloud deck, and starfield immediately in real time without modifying `.mis` files.
 - **First-frame latch quirk**: The renderer reads moon coordinates (`latitude` / `longitude`), sizes, and cloud opacity once when first drawing the sky; toggling the sky off and back on mid-mission does not re-read those fields, and only colors update dynamically after the first sky draw.
 - **Light-gem independence**: The procedural sky dome emits no world lighting, so enabling or tinting New Sky does not affect stealth visibility.
+
+---
+
+## Patch history: Hotfix #1 (`1.1.2`, Dec 11, 2026)
+
+Team Nightdive released **Hotfix #1 (`1.1.2`)** on December 11, 2026. Binary addresses across this wiki remain verified against launch build `1.1.7314` (`buildid 27108750`) and may shift in `1.1.2` (pending local download and re-verification).
+
+- **Additions**: Added a **Low Pass Filter** sound option.
+- **Modding, media & Windows DLLs**:
+  - Fixed the oversight limiting `mod_path` to `256` characters (see [FM overrides & mod loading](Research-FM-Overrides-and-Mod-Loading)).
+  - Fixed a bug causing videos in some Fan Missions to stop after a few seconds of playback.
+  - Added a Windows advisory noting that **Windows Defender Smart App Control** can block dynamic libraries (`*-windows-x86_64.dll`) from loading properly.
+- **Stability & UI fixes**:
+  - Fixed crashes when fighting Fire Elementals around *The Lost City* after taking the Talisman of Fire, crashes in the key bindings menu, a crash caused by opening the load/save menus many times over long sessions, and a crash related to placing Mines.
+  - Fixed a bug allowing permanent pause when opening the overlay and pressing the menu key simultaneously.
+  - Fixed the wrong sword appearing in the weapon wheel, and fixed cycling back to a previously used weapon or tool after running out and acquiring more.
+  - Miscellaneous localization fixes for German, Italian, Simplified Chinese, and Traditional Chinese.
+- **Gameplay & economy fixes**:
+  - Fixed picking up `2` Fire Arrows instead of `1` on Fire Arrow pickups.
+  - Fixed player-fired arrows despawning after `15` seconds when out of view instead of the intended `150` seconds.
+  - Fixed a shop bug where refunding stacks of items failed to return gold.
+- **Level adjustments (*Undercover*)**:
+  - Fixed softlock prevention failing the mission after all objectives are completed.
+  - Fixed `WallbuilderPoem` relying on a timer instead of voice-line length, and made the talisman available immediately upon saving/loading when the line is cancelled.
 
 ---
 

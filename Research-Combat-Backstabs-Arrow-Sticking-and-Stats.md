@@ -84,6 +84,7 @@ All archetypes carrying `P$CanAttach` in `thief.kpf :: dark.gam` (identical in `
 
 - Initial hook addresses and symbol discoveries were identified by **Harbringer2207** in [IanGleeson/taffer-thief-coop](https://github.com/IanGleeson/taffer-thief-coop).
 - The `DARKCOMBAT` bytes, `0x14044a880` backstab math, `0x140441900` stat counter, `0x140416610` knockout/aerial handler, `gen-windows-x86_64.dll` `ShouldStick` (`0x180025d70`) / `OnPhysCollision` (`0x1800262b0`), and `P$CanAttach` table were verified locally against `Thief1Remastered.exe` `1.1.7314`, `gen-windows-x86_64.dll`, `thief.kpf`, and `mods/t1fixed.kpf`.
+- **Hotfix #1 (`1.1.2`, Dec 11, 2026)**: Team Nightdive fixed player-fired arrows despawning in `15` seconds out of view instead of `150` seconds, Fire Arrow pickups giving `2` instead of `1`, and shop stack refunds not returning money (binary offsets above remain verified against `1.1.7314`).
 
 ---
 
