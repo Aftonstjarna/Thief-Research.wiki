@@ -10,8 +10,11 @@ alongside the Dark Engine movement command table in `Thief1Remastered.exe`.
 | At a Glance | Details |
 |---|---|
 | **Category** | [Configuration and Modding](Research#configuration-and-modding) |
-| **Verified Against** | `Thief1Remastered.exe`, `base.kpf` (`menu/*.rml`, `defaults/dark.bnd`), `mods/ae-mcm.kpf` (`mcm_registry.lua`, v1.5.1) |
-| **Key Targets** | `cam_user.cfg` (32 settings), `user.bnd` (6 binds), `+walk`, `+runon`, `+creepon`, `+walkslow` |
+| **Verified Against** | `Thief1Remastered.exe` (`1.1.2` / `1.1.7352.0`), `base.kpf` (`menu/*.rml`, `defaults/dark.bnd`), `kexengine.cfg`, `mods/ae-mcm.kpf` (`mcm_registry.lua`, v1.5.1) |
+| **Key Targets** | `cam_user.cfg` (32 settings), `user.bnd` (6 binds), `+walk`, `+runon`, `+creepon`, `+walkslow`, `g_newGamepad`, `cl_joymovesensitivity`, `+joyforward`, `cPlayerMovement::UpdateControls` |
+| **Key Addresses (`1.1.2`)** | `0x140160dea`, `0x14016dad0`, `0x1401a3400`, `0x1401a3a50`, `0x140497810`, `0x140497a60`, `0x140f2f2c0` |
+
+**Contents:** [Vanilla menu overlap](#vanilla-menu-overlap) · [Settings in MCM not in vanilla menus (32 settings)](#settings-in-mcm-not-in-vanilla-menus-32-settings) · [Keybinds in MCM not in vanilla menus (6 binds)](#keybinds-in-mcm-not-in-vanilla-menus-6-binds) · [Thief 2-style movement controls (`Thief1Remastered.exe` & `defaults/dark.bnd`)](#thief-2-style-movement-controls-thief1remasteredexe--defaultsdarkbnd) · [Controller analog movement & creep (`g_newGamepad`, `cPlayerMovement`)](#controller-analog-movement--creep-g_newgamepad-cplayermovement) · [See also](#see-also)
 
 ---
 
@@ -128,8 +131,58 @@ defaults plus `+creepon`:
 
 ---
 
+## Controller analog movement & creep (`g_newGamepad`, `cPlayerMovement`)
+
+Analog controller movement feeds into the same continuous speed pipeline as keyboard and mouse binds. Tilting the left stick gently achieves creep speed (`5.5` u/s standing, `3.3` u/s crouching) and can move even slower and quieter.
+
+### Velocity pipeline (`cPlayerMovement::UpdateControls` `0x1401a3400`)
+
+`UpdateControls` reads the global `cPlayerMovement` struct pointed to by `0x14f721d00` and scales horizontal speed continuously by posture (`get_speed_scale` at `0x1401a3a50` using table `0x140f2f2c0`: standing `1.0`, crouching `0.6`, swimming `0.7`, climbing `0.5`):
+
+- **Combined forward input**: `u = clamp([+0x00] + [+0x10], -2.0, +2.0)`, where `[+0x00]` stores keyboard (`forward` `0x140497810`) or classic `+joyforward` (`0x140497a60`) input, and `[+0x10]` / `[+0x14]` store `g_newGamepad` analog forward and sidestep input.
+- **Base velocity formulas**:
+  - **Forward**: `posture_scale * 5.5 * u`
+  - **Backward**: `posture_scale * -2.75 * |u|`
+  - **Sidestep**: `posture_scale * 3.85 * clamp([+0x04] + [+0x14], -2.0, +2.0)`
+- **Speed modifier flags (`[+0x4c]` active, `[+0x4d]` mode)**: `+creepon` (`[+0x4d] = 0`) multiplies forward, backward, and sidestep velocity by `0.5×`; `+runon` (`[+0x4d] = 1`) multiplies forward and backward velocity by `2.0×` (it leaves sidestep unchanged and does not stack with `+walkfast` beyond `11.0` u/s).
+- **Keyboard reference speeds (`defaults/dark.bnd`)**: `W` (`+walkfast` → `+forward 4` → `u = 2.0`) moves at `11.0` u/s standing (`6.6` crouching); `W + Shift` (`+creepon`) or `+walk` (`+forward 2` → `u = 1.0`) moves at `5.5` u/s standing (`3.3` crouching); `+walkslow` (`+forward 1` → `u = 0.5`) moves at `2.75` u/s standing (`1.65` crouching).
+
+### Nightdive gamepad response curve (`g_newGamepad "1"`, `0x14016dad0` → `0x140160dea`)
+
+1. **Radial squarification (`0x14016dff5`–`0x14016e094`)**: After `in_joystick_laxisdeadzone` (default `0.05`), the normalized left stick vector `(x, y)` in `[-32767, 32767]` is mapped outward onto a unit square so diagonal full tilts reach magnitude `1.0`.
+2. **Power curve (`0x14016e5cd`–`0x14016e704`)**:
+   - `m = max(|x|, |y|) / 32767.0`
+   - `p = max(8.0 - cl_joymovesensitivity, 1.0)` (cvar `0x1419c8560`, default `4.0`, max `8.0`)
+   - `out_x = clamp((x / 32767.0) * powf(m, p), -1.0, 1.0)`
+   - `out_y = clamp((y / 32767.0) * powf(m, p), -1.0, 1.0)`
+   - Along straight forward deflection `r`, `out_y = r^(p + 1)` (`r^5` at the default `cl_joymovesensitivity "4"`, flattening to `r^2` at `8`).
+3. **Axial snap (`0x14016e71e`–`0x14016e74c`)**: When `|out_y| >= 0.5` and `|out_x| <= 0.2`, `out_x` is zeroed to prevent unintentional sideways drift.
+4. **Input write (`0x140160dea`–`0x140160e38`)**: `out_y` and `out_x` are doubled into `[+0x10]` and `[+0x14]` (`[-2.0, +2.0]`) and passed to `cPlayerMovement::UpdateControls(rcx, 1)`.
+
+### Stick deflection speed table (straight forward)
+
+| Stick Tilt | Default `g_newGamepad "1"` (`cl_joymovesensitivity "4"`, `r^5`) | Max Sensitivity (`cl_joymovesensitivity "8"`, `r^2`) | Classic `g_newGamepad "0"` (`+joyforward`, linear) | Standing / Crouching Equivalent (Default) |
+|---:|---:|---:|---:|---|
+| `50%` | `0.34` u/s | `2.75` u/s | `5.50` u/s | Far slower than standing creep (`5.5` u/s) |
+| `70%` | `1.85` u/s | `5.39` u/s | `7.70` u/s | Slower than `+walkslow` (`2.75` u/s) |
+| `~71%` | `1.94` u/s | **`5.50` u/s** | `7.78` u/s | Creep threshold at max sensitivity (`8`) |
+| `~87%` | **`5.50` u/s** | `8.34` u/s | `9.58` u/s | **Creep (`W + Shift`)** at default sensitivity (`4`) |
+| `90%` | `6.50` u/s | `8.91` u/s | `9.90` u/s | Near keyboard crouch-walk (`6.6` u/s) |
+| `100%` | **`11.00` u/s** | **`11.00` u/s** | **`11.00` u/s** | **Full walk/run speed (`W` / `+walkfast`, `6.6` crouching)** |
+
+### Notes & quirks
+
+- **Footstep stealth equivalence**: `PlayFootstep` (`0x1401a3a6d`–`0x1401a3a89`) computes footstep volume strictly from horizontal speed (`effective_vol = schema_vol + min(-1, int(150 * speed - 1800))`, capped at `-1` once `speed >= 12.0`) rather than reading a creep flag. Gentle stick tilt produces the exact same (or quieter) footstep propagation as `+creepon`; see [Footsteps, surface materials, and AI sound propagation](Research-Footsteps-Materials-and-Sound-Propagation).
+- **Classic analog mode (`g_newGamepad "0"`)**: `+joyforward` (`0x140497a60`) maps axis `[-1.0, +1.0]` linearly via `clamp(-2.0 * axis, -2.0, 2.0)` into `[+0x00]`, putting `5.5` u/s standing creep at `50%` deflection and `11.0` u/s at `100%`.
+- **Optional `+creepon` gamepad bind**: Gamepad defaults in `defaults/dark.bnd` leave `+creepon` unbound (only `joy2 crouch` is bound), though `menu/options_padbinds.rml` exposes `Walk` (`+creepon`). Holding it multiplies analog velocity by `0.5×`, capping full tilt at `5.5` u/s standing (`3.3` u/s crouching).
+- **Maximum speed cap**: Full analog stick deflection caps at `11.0` u/s standing (`u = 2.0`), matching `W` (`+walkfast`); `g_newGamepad` never sets the `2.0×` `+runon` flag (`[+0x4d] = 1`).
+- **Analog lean cancel (`0x1401a3567`, `0x1401a362f`)**: While `g_newGamepad` analog movement is active (`[+0x10] != 0`), horizontal speed exceeding `4.51` u/s automatically clears lean state (`[+0x4e] = 0`).
+
+---
+
 ## See also
 
 - [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-Cfg-Persistence-and-RmlUi-Config)
+- [Footsteps, surface materials, and AI sound propagation](Research-Footsteps-Materials-and-Sound-Propagation)
 - [Mods, KEX packaging, and config paths](Mods)
 - [Subtitles, `.SUB` lookup tables, and `base.kpf` localization](Research-Subtitles-and-Localization)

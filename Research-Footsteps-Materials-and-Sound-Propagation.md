@@ -133,6 +133,7 @@ Both engine hooks needed for *Thief II* noisemaker behavior are already compiled
 - **Vanilla vs. `mods/t1fixed.kpf` & mission overrides**: Every player footstep/landing schema, `AISNDTWK`, and `AIHearStat` entry is identical between `thief.kpf` (`dark.gam`) and `mods/t1fixed.kpf` (`t1fdark.gam`), with zero mission-level `P$AI_SndTyp` overrides on foot or land schemas across `miss1.mis`–`miss17.mis`.
 - **Ladders & ropes**: Climbing schemas (`climb_ladder` at `-400` with `AI_SndTyp` unset, and `climb_rope` at `-700` inheriting `AI_SndTyp = 0` from `WEAPONS`) emit no AI hearing events.
 - **Custom FM materials**: The Dark Engine supports custom `Material` tags declared in `schema/ENVSOUND.SPC`, attached via `P$Material `, and referenced in `schema/FEET.SCH` with `P$AI_SndTyp` (`t1fdark.gam` itself adds `Material WoodLadder` relative to vanilla `dark.gam`).
+- **Controller analog movement & creep**: Because `PlayFootstep` scales volume continuously from horizontal speed without a separate creep toggle, tilting a controller stick gently achieves keyboard creep loudness (`<= 5.5` u/s standing, `<= 3.3` u/s crouching) and can move even slower and quieter. Under the default `g_newGamepad "1"` and `cl_joymovesensitivity "4"`, the left stick follows an `r^5` response curve so the first ~`87%` of stick travel stays at or below `5.5` u/s; see [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-Non-Vanilla-Settings-and-Movement-Binds#controller-analog-movement--creep-g_newgamepad-cplayermovement).
 
 ---
 
