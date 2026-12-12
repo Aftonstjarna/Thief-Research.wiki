@@ -164,6 +164,7 @@ Inherited values across `thief.kpf` (`dark.gam`), grouped by category and sorted
 
 ## See also
 
+- [BreathSim, drowning, body carry, and the Strange Bedfellows raft](Research-BreathSim-Drowning-and-Strange-Bedfellows-Raft)
 - [Detection mechanics and the Ghost achievement](Research-Detection-and-Ghost-Achievement)
 - [Detection triggers, conversations, and creature audit](Research-Detection-Triggers-and-Creatures)
 - [Footsteps, surface materials, and AI sound propagation](Research-Footsteps-Materials-and-Sound-Propagation)

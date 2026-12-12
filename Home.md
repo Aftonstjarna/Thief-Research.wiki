@@ -15,6 +15,7 @@ Encyclopedia of verified engine mechanics, gamesys data, mission audits, and sta
 | Article | Summary |
 |---|---|
 | [AI senses, vision cones, and creature profiles](Research-AI-Senses-and-Creature-Profiles) | `AI_AwareCap`, `AI_Sloth`, `AI_Vision`, `AI_Hearing`, `AI_VisDesc` cones, complete `dark.gam` creature matrix, zombie awareness decay, and vanilla vs. `t1fixed.kpf` burricks. |
+| [BreathSim, drowning, body carry, and the Strange Bedfellows raft](Research-BreathSim-Drowning-and-Strange-Bedfellows-Raft) | `BreathSimUpdateFrame` drowning pipeline, `BreathConfig` / `AirSupply` creature profiles, carrying bodies in water, and *Strange Bedfellows* High Priest & raft mechanics across versions. |
 | [Detection mechanics and the Ghost achievement](Research-Detection-and-Ghost-Achievement) | `DrAchDetected` quest variable lifecycle, `AchPlayerDetected::OnAlertness` disassembly, end-level `Detected?` stat, and Steam `TTDPR_GHOST` gates. |
 | [Detection triggers, conversations, and creature audit](Research-Detection-Triggers-and-Creatures) | Every detection trigger, Bafford front-gate guards, `Abort >= 3` conversations, non-hostile `Creature`s, security cameras, and exemptions across `miss1`–`miss17`. |
 | [Footsteps, surface materials, and AI sound propagation](Research-Footsteps-Materials-and-Sound-Propagation) | `AISNDTWK` / `AIHearStat` thresholds, dynamic speed and landing volume offsets, exact hearing distances by surface material, and `P$Fungus` moss muffling. |

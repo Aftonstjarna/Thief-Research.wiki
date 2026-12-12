@@ -191,6 +191,7 @@ or Moderate (`2`) alerts (`4` = **Never** abort):
 ## See also
 
 - [AI senses, vision cones, and creature profiles](Research-AI-Senses-and-Creature-Profiles)
+- [BreathSim, drowning, body carry, and the Strange Bedfellows raft](Research-BreathSim-Drowning-and-Strange-Bedfellows-Raft)
 - [Detection mechanics and the Ghost achievement](Research-Detection-and-Ghost-Achievement)
 - [Footsteps, surface materials, and AI sound propagation](Research-Footsteps-Materials-and-Sound-Propagation)
 - [Physics bash damage, thrown hammers, and the Holy Symbol](Research-Physics-Bash-Damage-Hammers-and-Holy-Symbol)

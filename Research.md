@@ -13,6 +13,7 @@ Complete categorized catalog of verified disassembly notes, gamesys schemas, mis
 | Article | Scope | Key Sources / Symbols |
 |---|---|---|
 | [AI senses, vision cones, and creature profiles](Research-AI-Senses-and-Creature-Profiles) | `AI_AwareCap`, `AI_Sloth`, `AI_Vision`, `AI_Hearing`, `AI_VisDesc` cones, complete `dark.gam` creature matrix, zombie awareness decay, and vanilla vs. `t1fixed.kpf` burricks | `dark.gam`, `t1fdark.gam`, `0x1403c136f`, `0x140f39d60`, `0x141578d18` |
+| [BreathSim, drowning, body carry, and the Strange Bedfellows raft](Research-BreathSim-Drowning-and-Strange-Bedfellows-Raft) | `BreathSimUpdateFrame` drowning math, `BreathConfig` / `AirSupply` profiles, body carry in water, and *Strange Bedfellows* High Priest & raft audit | `Thief1Remastered.exe`, `miss13-windows-x86_64.dll`, `0x140449cb0`, `LiftBodies.nut` |
 | [Detection mechanics and the Ghost achievement](Research-Detection-and-Ghost-Achievement) | `DrAchDetected` quest variable lifecycle, `AchPlayerDetected::OnAlertness` disassembly, end-level `Detected?` stat, and Steam `TTDPR_GHOST` gates | `gen-windows-x86_64.dll`, `ND-achievement.dml`, `post_stats.rml` |
 | [Detection triggers, conversations, and creature audit](Research-Detection-Triggers-and-Creatures) | All 9 triggering events, Bafford front-gate & *Assassins* alert-lock case studies, `Abort >= 3` conversations, non-hostile `Creature`s, cameras, and exemptions across `miss1`–`miss17` | `t1fdark.gam`, `miss1.mis`–`miss17.mis`, `M-ZombiePossum` |
 | [Footsteps, surface materials, and AI sound propagation](Research-Footsteps-Materials-and-Sound-Propagation) | `AISNDTWK` / `AIHearStat` thresholds, speed and landing volume scaling, exact hearing ranges by material, and `P$Fungus` moss muffling | `Thief1Remastered.exe`, `FEET.SCH`, `0x1403c1a30` |
@@ -60,5 +61,5 @@ All findings across this wiki come from direct inspection of the installed game 
 | Layer | Verified Sources |
 |---|---|
 | **Engine & UI** | `Thief1Remastered.exe`, `base.kpf` (`achievements.json`, `defaults/*`, `menu/*.rml`, `menu/lua/*.lua`, `localization/loc_*.txt`) |
-| **Native Scripts & Movies** | `gen-windows-x86_64.dll` (`cScr_AchPlayerDetected`, `cScr_AchStealHammerDetected`), `miss11-windows-x86_64.dll` (`cScr_HolySymbol`), `movies/*.srt` |
+| **Native Scripts & Movies** | `gen-windows-x86_64.dll` (`cScr_AchPlayerDetected`, `cScr_AchStealHammerDetected`), `miss11-windows-x86_64.dll` (`cScr_HolySymbol`), `miss13-windows-x86_64.dll` (`cScr_Curate`), `movies/*.srt` |
 | **Gamesys & Missions** | `thief.kpf` (`dark.gam`, `miss*.mis`), `thiefee.kpf` (`dbmods/*`, `subtitles/*`, `sq_scripts/*`), `mods/t1fixed.kpf` (`t1fdark.gam`, `miss1.mis`–`miss17.mis`) |
