@@ -7,9 +7,9 @@ Reference for the dormant *System Shock 2 Remastered* / Dark Engine networking s
 | At a Glance | Details |
 |---|---|
 | **Category** | [Engine, Camera, HUD, and Media](Research#engine-camera-hud-and-media) |
-| **Verified Against** | `Thief1Remastered.exe` (`1.1.7314`) |
-| **Key Systems** | `cNetManager`, `GhostLoop`, `kexMultiplayerManager`, `SKYOBJVAR`, `cAIConversation` |
-| **Key Addresses** | `0x1404ac28f`, `0x1404a9831`, `0x14018fdd0`, `0x1403f05c0`, `0x140516c60`, `0x1403d4fc0`, `0x140c65618`, `0x140ca31c0` |
+| **Verified Against** | `Thief1Remastered.exe` (`1.1.7314` / `1.1.7352.0`) |
+| **Key Systems** | `cNetManager`, `GhostLoop`, `kexMultiplayerManager`, `SKYOBJVAR`, `cAIConversation`, `ResDdsReadImage` |
+| **Key Addresses** | `0x1404ac28f`, `0x1404a9831`, `0x14018fdd0`, `0x1403f05c0`, `0x140516c60`, `0x1403d4fc0`, `0x140c65618`, `0x140ca31c0`, `0x1409cda99`, `0x1409cc810`, `0x1400dde4b` |
 
 **Contents:** [Dormant SS2R / Dark Engine multiplayer stack](#dormant-ss2r--dark-engine-multiplayer-stack) · [Base-game bugs & engine quirks (`Thief1Remastered.exe`)](#base-game-bugs--engine-quirks-thief1remasteredexe) · [Thief II "New Sky" renderer (`SKYOBJVAR`–`STAROBJVAR`)](#thief-ii-new-sky-renderer-skyobjvarstarobjvar) · [Official changelogs](#official-changelogs) · [Attribution & notes](#attribution--notes) · [See also](#see-also)
 
@@ -70,6 +70,14 @@ An AI killed by script stays in `AI_Mode = 3` and keeps moving for roughly `4` s
 - **`quick_load`, `zoominsome`, `echo`, and `dump_tagblocks_vals`**: Strings exist in `Thief1Remastered.exe` (`quick_load` internal helper at `0x14043fc00`), yet none are registered console commands.
 - **Custom command flags**: Custom console commands registered against the engine command table must pass flags `-1` (`0xffffffff`), because the command dispatcher bitwise-ANDs command flags against the active context mask.
 
+### Uncompressed 32-bit BGRA `.dds` `swapRB` pointer bug (`0x1409cda99`)
+
+In `ResDdsReadImage` (`0x1409cc560` in `1.1.7352.0`), the uncompressed 32-bit BGRA branch (`pf_flags` `0x41`/`0x40` without FourCC, `bpp == 32`) executes `add rbx, 0x50` inside the mip loop **before** calling `swapRB(rbx)` (`0x1409cc4e0`) at `0x1409cda99`–`0x1409cdae7`. As a result, mip 0 keeps unswapped R/B channels and `swapRB` reads the next uninitialized `grs_bitmap` slot, causing either wrong colors or an access-violation crash (logged at `+0x9cc629` in `1.1.7314`, still unfixed in `1.1.7352.0`). The uncompressed 24-bit BGR path (`0x1409cd3cc`–`0x1409cd3ed`) calls `swapRB` before incrementing `rbx` and is unaffected. Workaround: convert uncompressed 32-bit `.dds` textures to lossless 8-bit RGBA `.png` or compressed BC7/DXT5 `.dds`.
+
+### DXT1 1-bit alpha dropped as opaque (`0x1409cc810`, Vulkan `0x1400dde4b`)
+
+In `1.1.7352.0`, `ResDdsReadImage` (`0x1409cc810`–`0x1409cc849`) forces `flags = 0x500` (opaque, omitting `BMF_TRANS`) for all `DXT1` (`0x122`) `.dds` bitmaps, and the Vulkan format lookup (`0x1400dde4b`) maps `DXT1` (`14`) to `0x83` (`VK_FORMAT_BC1_RGB_UNORM_BLOCK`) instead of `BC1_RGBA_UNORM_BLOCK`. Any DXT1 `.dds` texture relying on 1-bit punch-through alpha blocks (`c0 <= c1`, index 3) renders opaque. Workaround: re-encode alpha-cutout textures as DXT3/DXT5/BC7 `.dds` or 8-bit RGBA `.png`.
+
 ---
 
 ## Thief II "New Sky" renderer (`SKYOBJVAR`–`STAROBJVAR`)
@@ -126,7 +134,7 @@ RVA tables in earlier sections were recorded against launch build `1.1.7314` (`b
   - `mod_path` dynamic buffer: `BuildModsList` (`0x1404a0ec8`–`0x1404a0eec` -> `config_get_raw` `0x14094a010` / `0x140053860`) and `mod_config_save` (`0x1404a11b0`–`0x1404a11dd`) now grow dynamically; the `63`-entry combined path cap remains unchanged.
   - Low Pass Filter: `sound_lowpass_filter` registered at `0x14000e810` (`CVF_ARCHIVE`, default `"0"`, `"Enable low pass filter for digital sound effects"`) and wired in `base.kpf :: menu/options_audio.rml` (`L65`–`L67`, `data-if="snd_driver == 'kexsnd'"`).
   - `gen-windows-x86_64.dll` (`3c627812...`) carries the `150.0f` (`0x718a4`) constant and `mods/t1fixed.kpf` (`d1b59a6d...`) sets `P$StackCoun FireArr = 1`.
-- **Still unfixed in `1.1.7352.0`**: Mods-menu `modimage.png` path loss in `LoadTexture` (`0x1405b221e`–`0x1405b2261` -> `LoadBinaryFromZip` `0x14049e3d0`), and the `mods/thiefee.kpf` (`20f6285c...`) `decoration_handler.nut` arity mismatch (`L106`/`L116`/`L126` vs. `player.nut` `L424`/`L457`/`L472`).
+- **Still unfixed in `1.1.7352.0`**: Mods-menu `modimage.png` path loss in `LoadTexture` (`0x1405b221e`–`0x1405b2261` -> `LoadBinaryFromZip` `0x14049e3d0`), the `mods/thiefee.kpf` (`20f6285c...`) `decoration_handler.nut` arity mismatch (`L106`/`L116`/`L126` vs. `player.nut` `L424`/`L457`/`L472`), the `ResDdsReadImage` uncompressed 32-bit BGRA `swapRB` bug (`0x1409cda99`–`0x1409cdae7`), and the DXT1 1-bit alpha opaque mapping (`0x1409cc810`, Vulkan `0x1400dde4b`).
 
 ---
 

@@ -18,14 +18,20 @@ Reverse-engineering notes, binary addresses, DML/property pitfalls, Squirrel run
 
 | Hazard | Address / Cause | Fix |
 |---|---|---|
-| **Uncompressed 32-bit BGRA `.dds`** | Crash at `+0x9cc629` (`PF_RGB` `0x40`, no FourCC, `bpp == 32`) | Convert `.dds` textures to lossless 8-bit RGBA `.png`. |
+| **Uncompressed 32-bit BGRA `.dds`** | Crash / R/B swap at `+0x9cc629` (`1.1.7314`) / `0x1409cda99` (`1.1.7352.0`: `add rbx, 0x50` before `swapRB` `0x1409cc4e0`) | Convert `.dds` textures to lossless 8-bit RGBA `.png` or compressed BC7/DXT5 `.dds`. |
+| **DXT1 1-bit alpha `.dds`** | `0x1409cc810` sets opaque `flags=0x500`; Vulkan `0x1400dde4b` maps to `VK_FORMAT_BC1_RGB_UNORM_BLOCK` | Re-encode alpha-cutout DXT1 textures as DXT3/DXT5/BC7 `.dds` or 8-bit RGBA `.png`. |
 | **Recursive `SetObjScripts`** | Crash (`0xc0000005`) at `+0x966de0` from `Object.AddMetaProperty` inside `OnBeginScript()` | Defer initial `Object.AddMetaProperty` calls to `OnSim()` (`message().starting` + flag). |
 | **Non-idempotent `.dml` Act/React** | Bare or `+Receptron` / `+StimSource` leaks `ILinkQuery` across mission reloads | Use `++Receptron` and `++StimSource` in `.dml` overlays. |
 | **`cRadiusPropagator` raycast default** | `+0x39ffe0` sets `Flags = 1` (LOS raycast) + Thief II `WaterArrFX` lacks `WaterStim` | Add `++StimSource "WaterArrFX" "WaterStim"` with `"Flags" "[None]"` in `Life` and `Shape`. |
 
-### Uncompressed 32-bit BGRA `.dds` crash (`0x1409cc629`)
-- **Symptom**: Instant crash in `Thief1Remastered.exe` at `+0x9cc629` when loading Thief II `.dds` textures (often shipped via T2Fix / EP2) that use uncompressed 32-bit RGB/BGRA pixel formats (`PF_RGB` `0x40` without FourCC `0x04`, `bpp == 32`).
-- **Fix**: Convert all `.dds` assets to lossless 8-bit RGBA `.png` during FM packaging.
+### Uncompressed 32-bit BGRA `.dds` crash (`0x1409cc629` / `0x1409cda99`)
+- **Symptom**: Color channel swap or instant crash in `Thief1Remastered.exe` when loading `.dds` textures (often shipped in legacy high-res packs or Thief II mods) that use uncompressed 32-bit RGB/BGRA pixel formats (`PF_RGB` `0x40`/`0x41` without FourCC `0x04`, `bpp == 32`).
+- **Root cause (`1.1.7352.0`)**: Inside `ResDdsReadImage`, at `0x1409cda99`–`0x1409cdae7`, the mip loop increments `rbx` by `0x50` before calling `swapRB` (`0x1409cc4e0`), leaving mip 0 with R/B unswapped and reading the next uninitialized `grs_bitmap` slot. The 24-bit BGR path at `0x1409cd3cc`–`0x1409cd3ed` swaps before advancing and avoids this crash.
+- **Fix**: Convert uncompressed 32-bit `.dds` assets to lossless 8-bit RGBA `.png` (or compressed BC7/DXT5 `.dds`) during FM packaging.
+
+### DXT1 1-bit alpha dropped as opaque (`0x1409cc810` / `0x1400dde4b`)
+- **Root cause**: `ResDdsReadImage` (`0x1409cc810`–`0x1409cc849`) assigns opaque `flags = 0x500` (omitting `BMF_TRANS`) to `DXT1` bitmaps, and the Vulkan format lookup (`0x1400dde4b`) maps `DXT1` (`14`) to `VK_FORMAT_BC1_RGB_UNORM_BLOCK` (`0x83`) rather than `BC1_RGBA_UNORM_BLOCK`, making 1-bit punch-through cutouts render solid.
+- **Fix**: Re-encode alpha-cutout DXT1 textures as DXT3/DXT5/BC7 `.dds` or 8-bit RGBA `.png`.
 
 ### Recursive `cScriptMan::SetObjScripts` crash (`0x140966de0`)
 - **Symptom**: Access Violation (`0xc0000005`) at `Thief1Remastered.exe+0x966de0` (`cScriptMan::SetObjScripts`), with dozens of nested recursive `0x140966d03` -> `SendBeginScripts` -> `0x14039037e` (`Object.AddMetaProperty`) frames.
