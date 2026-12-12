@@ -69,7 +69,10 @@ and hides `cHPBar`, `cAirBar`, the light gem, inventory slots, and both
    - `cHPBar` spans `left = x_off + int(eff_w / 640)` to
      `right = x_off + int(eff_w * 275 / 640)`.
    - The light gem occupies `275..365` / `640` (`0x113` and `0x16d` at
-     `0x140422a7b`–`0x140422a84`).
+     `0x140422a7b`–`0x140422a84`). On an `853x480` scaled HUD canvas (`90x28`
+     lightgem rect at `(381, 451)`), the actual Remastered glowing crystal
+     window inside the bezel was measured at `x = 15.5..70.5`, `y = 6.5..19.8`
+     (`x = 39..177`, `y = 19..56` in the `226x80` `ND-lightgem.dds` tile).
 3. **Shield slots & brightness (`cHPBar::Draw`, `0x1404214a0`–`0x140421804`)**:
    - Skips drawing if `m_val <= 0` (`0x1404214bc`); `cStatusBar::Update` clamps
      `m_val <= m_max` (`0x140430aa3`).
@@ -132,7 +135,12 @@ differently:
   (`0x1403121c0` -> `0x140450b40`): takes 5 Squirrel arguments, allocates a
   32-bit `BMT_FLAT32` (`0xa`) GPU texture, clears alpha to `0` when
   `trans_bg != 0` (`0x14045092d`), and sets `BMF_TRANS | BMF_POW2` (`0x62c`) on
-  power-of-two dimensions (`0x1404508a3`–`0x1404508c1`).
+  power-of-two dimensions (`0x1404508a3`–`0x1404508c1`). Because `gr_bitmap`
+  (`0x1404509ae`) does not preserve per-pixel PNG alpha into that copy buffer,
+  passing `trans_bg != 0` with a 32-bit RGBA PNG renders invisible; use
+  `DrawBitmap` in `DrawHUD()` with a companion `.mtl` (`ui_scale <w> <h>`) for
+  transparent RGBA PNG HUD sprites, and reserve `TOverlay` (`trans_bg = false`)
+  for opaque panels or scrims using uniform `UpdateTOverlayAlpha`.
 - **`DarkOverlay.GetBitmap(name, path = "intrface\\")`**
   (`0x140310df0` -> `0x14044fff0`): binds `"Image"` (`0x140c6a660`) resources
   via `IResMan::Bind`. The `Image` resource factory table (file offset
