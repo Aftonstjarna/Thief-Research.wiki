@@ -9,7 +9,7 @@ Dark Project Remastered*.
 | At a Glance | Details |
 |---|---|
 | **Category** | [Mods and Setup](Research#mods-and-setup) |
-| **Scope** | 11 standalone `ae_*` / `ae-mcm` mods, `.kpf` packaging rules, Proton paths |
+| **Scope** | 12 standalone `ae_*` / `ae-mcm` mods, `.kpf` packaging rules, Proton paths |
 | **Config Path** | `.../compatdata/4200960/pfx/drive_c/users/steamuser/Saved Games/Nightdive Studios/Thief Remastered/` |
 
 ---
@@ -24,6 +24,7 @@ Dark Project Remastered*.
 | Director Tools | `mods/ae_dt.kpf` | *Director Tools* v1.0.0 | Video capture and sandbox toolkit providing Godmode, AI Disable, AI Sleep toggle, free-flight Noclip, Zero Gravity, configurable Superspeed (`100%`–`500%`), optional HUD toggle notices, and MCM keyboard/gamepad hotkeys. |
 | Lightgem Crack | `mods/ae_lgc.kpf` | *Lightgem Crack* v1.0.0 | Standalone `IDarkOverlayHandler` drawing a transparent `DarkOverlay.DrawBitmap` crack (`intrface/lg_crack.png` + `intrface/lg_crack.mtl` `ui_scale 90 28`) across the lightgem crystal when `DrAchDetected` is set, with native HUD hiding (`HideInterface` / `inv_enabled`), preview mode, alignment offsets, and MCM support. |
 | Lockpick Toggle | `mods/ae_lpt.kpf` | *Lockpick Toggle* v1.0.0 | Single-key Square ↔ Triangle lockpick toggle (`set lpt_toggle 1`) reading active selection via `DarkUI.InvItem()` and checking owned picks via `Contains` links, with optional `[Lockpick] Square` / `[Lockpick] Triangle` HUD notices (`lpt_notify`) and MCM keyboard/gamepad hotkey support. |
+| Loot Shimmer | `mods/ae_ls.kpf` | *Loot Shimmer* v1.0.0 | Standalone `IDarkOverlayHandler` playing a player-only mono 3D positional shimmer loop (`snd/sfx/ae_lootsp.wav`, `Sound.PlayAtObject` with `schema_id = 0`) on the closest nearby uncollected loot (including chest, footlocker, and NPC belt loot) with native room acoustics and distance attenuation, immediate collection cutoff, optional mute-until-Expert-loot-target mode, and MCM settings. |
 | Mid-Mission Stats | `mods/ae_mms.kpf` | *Mid-Mission Stats* v2.0.1 | Press a hotkey mid-level (`I` by default when unbound, or bound `"set mid_stats_open 1"`) to view live Mission Stats and optional Campaign Stats in a standalone `IDarkOverlayHandler` window with configurable panel opacity, backdrop dimming, and placement. |
 | Mod Configuration Menu (MCM) | `mods/ae-mcm.kpf` + `local/menu/` | *Mod Configuration Menu (MCM)* v1.5.1 | In-game RmlUi Mod Config menu under **Extras** for `cam_user.cfg` settings and `user.bnd` keybinds, persisting overrides in `kexengine.cfg` (`g_region`) via `local/menu/lua/mcm_store.lua`, with **Engine Tweaks** (non-vanilla cvars and creep keybinds documented in [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-Non-Vanilla-Settings-and-Movement-Binds)), live search, **Default Startup FM**, **Advanced: Show Config & Bind Details**, **Always Show Mod Path Limit Banner** (pre-`1.1.2` `255`-char `mod_path` truncation warning), confirmation dialogs, and dynamic `.kpf` `mcm.rml` discovery. |
 | No Enemy Dark Glow | `mods/ae_neg.kpf` | *No Enemy Dark Glow* v1.0 | Replaces `materials/ND-IR_rim.png` with solid black (`#000000`) to remove the unshaded additive Fresnel rim pass on remastered characters and objects in dark rooms. |
