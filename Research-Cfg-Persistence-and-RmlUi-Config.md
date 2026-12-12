@@ -122,7 +122,7 @@ Overriding `local/menu/lua/modscript.lua` lets a menu mod restore saved `set` / 
 
 ### Verified RmlUi Lua bindings, polling, and save slots
 
-*(Initial catalog and menu-polling findings from [IanGleeson/taffer-thief-coop](https://github.com/IanGleeson/taffer-thief-coop); binding strings and save-slot formatter locally verified in `Thief1Remastered.exe` `1.1.7314`.)*
+*(Initial catalog and menu-polling findings by **Harbringer2207** in [taffer-thief-coop](https://github.com/IanGleeson/taffer-thief-coop); binding strings and save-slot formatter locally verified in `Thief1Remastered.exe` `1.1.7314`.)*
 
 - **Standard Lua environment**: `require`, `dofile`, and `loadfile` are enabled (relative paths resolve against the game working directory), while `io` and `os` are `nil`. `doc:CreateElement` returns an owning pointer, so scripts must keep and use the element handle returned by `InsertBefore` / `AppendChild`. Lua runtime errors are written to `kexengine.log` as `[rmlui] WARN` with a traceback.
 - **Verified `kex.*` bindings**: `animate`, `close_dialog`, `close_menu`, `cvar_get`, `cvar_set`, `execute`, `get_document_from_top`, `get_document_path`, `get_document_stack_depth`, `push_menu`, `reload_all_documents`, `right_mouse_back`.

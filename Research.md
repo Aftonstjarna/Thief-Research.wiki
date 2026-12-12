@@ -27,6 +27,7 @@ Complete categorized catalog of verified disassembly notes, gamesys schemas, mis
 
 | Article | Scope | Key Sources / Symbols |
 |---|---|---|
+| [Dormant multiplayer stack, New Sky, and engine bugs](Research-Dormant-Multiplayer-and-Engine-Bugs) | Dormant SS2R / Dark Engine multiplayer gates, ghost timing, AI handoff, engine crashes, mocap velocity, and Thief II New Sky tag blocks | `Thief1Remastered.exe`, `cNetManager`, `GhostLoop`, `SKYOBJVAR` |
 | [First-person camera, vertical pitch, and head-offset mechanics](Research-First-Person-Camera-and-Pitch) | `CameraUpdate`, `PhysPlayerCameraOffset`, `eyeloc` / `.cfg` camera variables, `cPlayerMotion` offset table, and `Physics.PlayerMotionSetOffset` / native hook options | `0x140538930`, `0x1404fa0e0`, `0x140f74010` |
 | [HUD status bars, cHPBar, and DarkOverlay](Research-HUD-HPBar-and-DarkOverlay) | `hide_maxed_hpbar` status in KexDark, `cHPBar` / `cAirBar` descriptors, `shield2.bin` layout, and `DarkOverlay` / `TOverlay` Squirrel rendering rules | `Thief1Remastered.exe`, `thief.kpf`, `IDarkOverlayHandler` |
 | [Remastered character materials, textures, and OG color comparison](Research-Character-Materials-and-Color-Grading) | Measured OG vs. Remaster luminance and saturation breakdown, 6-pass `specular_special` / `env_def` washout math, and `mesh/*.bin` texture inventory | `thief.kpf`, `thiefee.kpf`, `ae_c3.kpf`, `ae_neg.kpf` |

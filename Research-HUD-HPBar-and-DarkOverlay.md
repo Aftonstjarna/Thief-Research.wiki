@@ -98,6 +98,7 @@ and `.str` entries in `thief.kpf`, `thiefee.kpf`, and `base.kpf` confirms
   - Polygon `type = 0x59` (`nv = 3`) uses `24` bytes (`12 + 4 * nv`, no UV
     indices), followed by an `MD_NODE_RAW` (`type = 4`) BSP leaf node listing
     `u16` polygon byte offsets.
+- **KEX depth-buffered `LGMD` v4 polygon layout**: Because the KEX renderer uses a depth buffer, Nightdive's `ThiefEE` exporter and **Harbringer2207**'s [`tools/darkbin.py`](https://github.com/IanGleeson/taffer-thief-mods) write flat (unsorted) polygon lists per sub-object in `LGMD` v4 models rather than BSP trees.
 
 ---
 
@@ -118,8 +119,11 @@ differently:
   item's active flag (`[rbx] = 0` at `0x140451b3a`) after rendering. Any
   overlay handle not passed to `DrawTOverlayItem(handle)` during a frame stays
   hidden on that frame without destroying or recreating the handle.
-- **Handle pool cap**: `CreateTOverlayItem` (`0x140450680`) enforces a fixed
-  maximum of `64` (`0x40`) concurrent items (`0x140450698`).
+- **Handle pool cap & reload persistence**: `CreateTOverlayItem` (`0x140450680`) enforces a fixed maximum of `64` (`0x40`) concurrent items (`0x140450698`). As noted by **Harbringer2207** ([taffer-thief-mods](https://github.com/IanGleeson/taffer-thief-mods)), `TOverlay` handles outlive Squirrel script resets across save loads and mission changes, leaking slots until explicitly freed via `DarkOverlay.DestroyTOverlayItem(h)`.
+- **Per-frame `TOverlay` draw limit (~12–15 layers)**: Only roughly `12`–`15` `TOverlay` layers render in a single frame; layers past that limit are dropped without logging an error ([taffer-thief-mods](https://github.com/IanGleeson/taffer-thief-mods)). Group multi-icon HUD elements (such as a weapon wheel ring) into composite bitmaps when needed.
+- **`BeginTOverlayUpdate` ordering & skipped-frame raw flash**: As measured in-game by **Harbringer2207** ([taffer-thief-mods](https://github.com/IanGleeson/taffer-thief-mods)), `BeginTOverlayUpdate` only succeeds inside `DrawTOverlay()` **before** any `DrawTOverlayItem` call on that frame (calling it elsewhere fails, and redrawing after drawing breaks the pass). In addition, a scaled `TOverlay` layer omitted for one or more frames and later redrawn flashes once at its unscaled raw bitmap size; keep active layers drawn every frame (moved offscreen with `alpha = 0` when hidden).
+- **World-to-screen projection & `DrawLine` / 4K icon limits**: World-to-screen projection only works inside `DrawHUD()`, whereas scaled `TOverlay` layers must draw inside `DrawTOverlay()` ([taffer-thief-mods](https://github.com/IanGleeson/taffer-thief-mods)). `DrawLine` draws 1-pixel hairlines on integer canvas units with no filled shapes, `DrawHUD()` keeps running while paused ([taffer-thief-coop](https://github.com/IanGleeson/taffer-thief-coop)), and high-resolution PNG icons with `.mtl` `"ui_scale <w> <h>"` render cleanly at 4K.
+- **`ShockOverlay` crash**: The `ShockOverlay` Squirrel table binding exists in `Thief1Remastered.exe`, yet calling `ShockOverlay` functions from Squirrel crashes the game ([taffer-thief-mods](https://github.com/IanGleeson/taffer-thief-mods)).
 - **Canvas coordinates**: `TOverlay` scale/offset globals
   (`0x140f8ae20`–`0x140f8ae30`) are `(1.0, 0.0, 0.0, 1.0, 1.0)`, matching 1:1
   canvas pixels returned by `Engine.GetCanvasSize(wRef, hRef)` (`0x1402e53a0`,
@@ -219,6 +223,7 @@ Because `cHPBar` cannot be toggled dynamically via config vars at runtime and
 ## See also
 
 - [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-Cfg-Persistence-and-RmlUi-Config)
+- [Dormant multiplayer stack, New Sky, and engine bugs](Research-Dormant-Multiplayer-and-Engine-Bugs)
 - [First-person camera, vertical pitch, and head-offset mechanics](Research-First-Person-Camera-and-Pitch)
 - [Mods, KEX packaging, and config paths](Mods)
 - [Squirrel runtime, services, and overlay API](Research-Squirrel-Runtime-and-API)

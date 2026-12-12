@@ -74,15 +74,15 @@ All archetypes carrying `P$CanAttach` in `thief.kpf :: dark.gam` (identical in `
 |---|---|---|
 | **`DarkStatInc`** | `0x140441900` | Queries `IQuestData` (`0x14f6f5200`) to add a delta to a named `DrS*` mission quest variable (creating it if absent). |
 | **Knockout & aerial stats** | `0x140416610` | Handles knockout crediting (`DrSKnockout`, *Pleasant Dreams*) and off-ground check (`DrSAerials`, *Aerial Assault*). |
-| **Damage / kill accounting** | `0x14044ad00` | *(Reported in `taffer-thief-coop`)* Tracks mission damage dealt and kill counts before mission-end flush. |
+| **Damage / kill accounting** | `0x14044ad00` | *(Reported by Harbringer2207 in [taffer-thief-coop](https://github.com/IanGleeson/taffer-thief-coop))* Tracks mission damage dealt and kill counts before mission-end flush. |
 | **Achievement unlock gate** | `0x1403860f0` | `cAchievementSrv::UnlockAchievement` (checks campaign and cheat flags). |
-| **Shop & loot quest vars** | `TOTAL_LOOT`, `DrSMoneySpent` | *(Reported in `taffer-thief-coop`)* `TOTAL_LOOT` updates on mission completion (`0x436700`) and is read at shop open (`0x2b0070`); `DrSMoneySpent` writes on clicking Play in loadout (`0x2b1ba0`). |
+| **Shop & loot quest vars** | `TOTAL_LOOT`, `DrSMoneySpent` | *(Reported by Harbringer2207 in [taffer-thief-coop](https://github.com/IanGleeson/taffer-thief-coop) & [taffer-thief-mods](https://github.com/IanGleeson/taffer-thief-mods))* `TOTAL_LOOT` updates on mission completion (`0x436700`) and is read at shop open (`0x2b0070`); `DrSMoneySpent` writes on clicking Play in loadout (`0x2b1ba0`). |
 
 ---
 
 ## Attribution & notes
 
-- Initial hook addresses and symbol discoveries were identified by [IanGleeson/taffer-thief-coop](https://github.com/IanGleeson/taffer-thief-coop).
+- Initial hook addresses and symbol discoveries were identified by **Harbringer2207** in [IanGleeson/taffer-thief-coop](https://github.com/IanGleeson/taffer-thief-coop).
 - The `DARKCOMBAT` bytes, `0x14044a880` backstab math, `0x140441900` stat counter, `0x140416610` knockout/aerial handler, `gen-windows-x86_64.dll` `ShouldStick` (`0x180025d70`) / `OnPhysCollision` (`0x1800262b0`), and `P$CanAttach` table were verified locally against `Thief1Remastered.exe` `1.1.7314`, `gen-windows-x86_64.dll`, `thief.kpf`, and `mods/t1fixed.kpf`.
 
 ---

@@ -144,10 +144,13 @@ KEX-layer assets (`localization/loc_*.txt`, KEX fonts, Vault `vault/*.json`, spl
 - **Priority when multiple `uber_mod_path` KPFs are enabled**: Left-to-right order in `uber_mod_path` takes precedence over the sort order shown in **Extras → Mods**.
 - **Config file to edit**: Put `uber_mod_path` in `cam_mod.ini` (`0x1404a467c`); `cam_user.cfg` is separate.
 - **Extension precedence**: Ensure the FM does not ship a higher-priority extension for the same asset (e.g. `.ogg` vs `.wav`, `.dds`/`.png` vs `.pcx`/`.gif`, or a `.mtl` material override).
+- **Plain subfolders inside `mods/`**: As noted by **Harbringer2207** ([taffer-thief-mods](https://github.com/IanGleeson/taffer-thief-mods)), the Mods menu lists every loose directory in `mods/` as a mod entry; keep companion guides or helper folders outside `mods/`.
+- **`menu/` files inside mod `.kpf` archives**: Ignored by the RmlUi menu loader because menus read from the KEX VFS (`base.kpf` + `-local`), outside `mod_path`.
+- **Deflated `.mis` entries**: While general mod assets use `ZIP_STORED`, KEX reads `ZIP_DEFLATED` `.mis` entries inside `.kpf` archives (~`6:1` compression, tested in [taffer-thief-mods](https://github.com/IanGleeson/taffer-thief-mods)).
 
 ### Mods-menu `modimage.png` thumbnail bug (`LoadTexture` / `LoadBinaryFromZip`)
 
-*(Initially identified by [IanGleeson/taffer-thief-coop](https://github.com/IanGleeson/taffer-thief-coop); disassembly and strings locally verified in `Thief1Remastered.exe` `1.1.7314` and `base.kpf`.)*
+*(Initially identified by **Harbringer2207** in [taffer-thief-coop](https://github.com/IanGleeson/taffer-thief-coop); disassembly and strings locally verified in `Thief1Remastered.exe` `1.1.7314` and `base.kpf`.)*
 
 Local `.kpf` mods in `mods/` never show their `modimage.png` thumbnail in **Extras → Mods**, whereas Steam Workshop mods do:
 
@@ -189,5 +192,6 @@ Because `-fm=name` runs after `MountAllMods()`, the `.kpf` archive is never moun
 ## See also
 
 - [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-Cfg-Persistence-and-RmlUi-Config)
+- [Dormant multiplayer stack, New Sky, and engine bugs](Research-Dormant-Multiplayer-and-Engine-Bugs)
 - [Mods, KEX packaging, and config paths](Mods)
 - [Thief II FM compatibility & KEX engine quirks](Research-Thief2-FM-Compatibility-and-Engine-Quirks)

@@ -29,6 +29,7 @@ Encyclopedia of verified engine mechanics, gamesys data, mission audits, and sta
 
 | Article | Summary |
 |---|---|
+| [Dormant multiplayer stack, New Sky, and engine bugs](Research-Dormant-Multiplayer-and-Engine-Bugs) | Dormant SS2R / Dark Engine networking gates, ghost timing & AI handoff, box-model/conversation crashes, mocap speed scale, and Thief II New Sky tag blocks. |
 | [First-person camera, vertical pitch, and head-offset mechanics](Research-First-Person-Camera-and-Pitch) | `CameraUpdate` and `PhysPlayerCameraOffset` disassembly, `eyeloc` / `.cfg` camera options, `cPlayerMotion` submodel offsets, and neck-pivot modding paths. |
 | [HUD status bars, cHPBar, and DarkOverlay](Research-HUD-HPBar-and-DarkOverlay) | `hide_maxed_hpbar` status, `cHPBar` / `cStatusBar` geometry, `shield2.bin` layout, and `DarkOverlay` / `TOverlay` Squirrel rendering rules. |
 | [Remastered character materials, textures, and OG color comparison](Research-Character-Materials-and-Color-Grading) | Measured OG vs. Remaster character luminance and saturation comparison, `specular_special` / `env_def` material stack analysis, and `mesh/*.bin` texture inventory. |

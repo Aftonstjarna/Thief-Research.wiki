@@ -15,6 +15,7 @@
 
 - [Camera, pitch & head offsets](Research-First-Person-Camera-and-Pitch)
 - [Character materials & grading](Research-Character-Materials-and-Color-Grading)
+- [Dormant multiplayer, New Sky & bugs](Research-Dormant-Multiplayer-and-Engine-Bugs)
 - [HUD, cHPBar & DarkOverlay](Research-HUD-HPBar-and-DarkOverlay)
 - [Subtitles & localization](Research-Subtitles-and-Localization)
 
