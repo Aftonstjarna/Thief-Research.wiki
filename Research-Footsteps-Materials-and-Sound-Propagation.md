@@ -2,16 +2,16 @@
 
 # Footsteps, surface materials, and AI sound propagation
 
-Reference for player footstep and landing schemas, terrain surface materials, dynamic speed/fall volume scaling, and AI hearing distance and alert-pulse formulas in *Thief: The Dark Project Remastered*.
+Reference for player footstep and landing schemas, terrain surface materials, dynamic speed/fall volume scaling, AI hearing distance and alert-pulse formulas, and noisemaker arrow sound/signal dispatch in *Thief: The Dark Project Remastered*.
 
 | At a Glance | Details |
 |---|---|
 | **Category** | [Gameplay, AI, and Stealth](Research#gameplay-ai-and-stealth) |
-| **Verified Against** | `Thief1Remastered.exe`, `thief.kpf` (`dark.gam`, `miss*.mis`), `mods/t1fixed.kpf` (`t1fdark.gam`, `schema/FEET.SCH`, `schema/ENVSOUND.SPC`, `miss1.mis`–`miss17.mis`) |
-| **Key Properties & Chunks** | `P$AI_SndTyp`, `P$SchPlayPa`, `P$Material `, `P$Fungus`, `AISNDTWK`, `AIHearStat` |
-| **Key Addresses** | `0x1401a3a20`, `0x1401a3c31`, `0x1401a4012`, `0x1403be1f0`, `0x1403bf550`, `0x1403c1a30`, `0x1403e7e1e`, `0x14059f9e9`, `0x1405a0ac7`, `0x140c99ec8` |
+| **Verified Against** | `Thief1Remastered.exe`, `gen-windows-x86_64.dll`, `thief.kpf` (`dark.gam`, `miss*.mis`), `mods/t1fixed.kpf` (`t1fdark.gam`, `schema/FEET.SCH`, `schema/ENVSOUND.SPC`, `miss1.mis`–`miss17.mis`), *Thief II* (`Dark.gam`, `gen.osm`, `schema/HITS.SCH`) |
+| **Key Properties & Chunks** | `P$AI_SndTyp`, `P$SchAttFac`, `P$SchPlayPa`, `P$Material `, `P$Fungus`, `AISNDTWK`, `AIHearStat` |
+| **Key Addresses** | `0x1401a3a20`, `0x1401a3c31`, `0x1401a4012`, `0x1403ac740` (`1.1.2`), `0x1403be1f0`, `0x1403bf550`, `0x1403c1a30`, `0x1403e7e1e`, `0x14059cf1a` (`1.1.2`), `0x14059f9e9`, `0x1405a0ac7`, `0x140c99ec8` |
 
-**Contents:** [Sound propagation pipeline (`Thief1Remastered.exe`)](#sound-propagation-pipeline-thief1remasteredexe) · [AI sound types & hearing ratings (`AISNDTWK` & `AIHearStat`)](#ai-sound-types--hearing-ratings-aisndtwk--aihearstat) · [Player footsteps & landings by surface material](#player-footsteps--landings-by-surface-material) · [Common footstep myths vs. binary facts](#common-footstep-myths-vs-binary-facts) · [Notes & mission quirks](#notes--mission-quirks) · [See also](#see-also)
+**Contents:** [Sound propagation pipeline (`Thief1Remastered.exe`)](#sound-propagation-pipeline-thief1remasteredexe) · [AI sound types & hearing ratings (`AISNDTWK` & `AIHearStat`)](#ai-sound-types--hearing-ratings-aisndtwk--aihearstat) · [Player footsteps & landings by surface material](#player-footsteps--landings-by-surface-material) · [Common footstep myths vs. binary facts](#common-footstep-myths-vs-binary-facts) · [Noisemaker arrows (`Thief1Remastered.exe` vs. *Thief II*)](#noisemaker-arrows-thief1remasteredexe-vs-thief-ii) · [Notes & mission quirks](#notes--mission-quirks) · [See also](#see-also)
 
 ---
 
@@ -107,13 +107,24 @@ All values below assume Normal hearing (`AI_Hearing = 3`), sorted alphabetically
 
 ## Noisemaker arrows (`Thief1Remastered.exe` vs. *Thief II*)
 
-*Verified against `Thief1Remastered.exe`, `gen-windows-x86_64.dll`, `thief.kpf` (`dark.gam`), `mods/t1fixed.kpf` (`t1fdark.gam`), and Thief II `Dark.gam` / `gen.osm`.*
+*Verified against `Thief1Remastered.exe` (`1.1.2`), `gen-windows-x86_64.dll`, `thief.kpf` (`dark.gam`), `mods/t1fixed.kpf` (`t1fdark.gam`), and Thief II `Dark.gam` / `gen.osm` / `schema/HITS.SCH`.*
 
-- **`SchAttFac` distance scaling (`0x14059cf1a`)**: The sound propagation setup function reads `P$SchAttFac` (`g_pSchAttFac` at `0x14185bcd0`, default `1.0`) and scales the calculated propagation radius (`mulss xmm1, xmm2` at `0x14059cf1a`). Vanilla `dark.gam` leaves `SchAttFac` unset on `noisemaker` (`-1091`), whereas both `t1fdark.gam` and *Thief II* `Dark.gam` set `SchAttFac = 2.0` (doubling hearing range).
-- **Signal broadcast in `cAI::NotifySound` (`0x1403ac740`)**: `Thief1Remastered.exe` (`cAI` vtable `0x140c96ed0` `+0x138`) inspects the sound schema's `P$AI_SndTyp` signal string (`[rbp+0x4]` at `0x1403ac7e4`) and dispatches `SignalAI` to any AI that hears a schema with a non-empty signal string.
-- **Why vanilla *Thief 1* noisemakers do not pull AIs to the arrow**:
-  - `gen-windows-x86_64.dll` `PlayNoisemaker` (`0x180025880`) plays `noisemaker` via `Sound.PlaySchema(self, "noisemaker", self, 0)` without writing an object ID to `AI_SndType.Signal`, and `dark.gam` has an empty `Signal` string on `noisemaker` (`-1091`) and no `ReactsNoisemakers` script on creatures.
-  - *Thief II* `gen.osm` `PlayNoisemaker` (`0x1002a160`) writes `"noisemaker<arrow_id>"` into `noisemaker`'s `AI_SndType.Signal` right before `Sound.PlaySchemaAtObject(self, schema, self)`, and `ReactsNoisemakers` (`0x1001dc70`, attached to `Animal`, `Beast`, `Undead`, `WorkerBot`, `CombatBot`, and `SpiderBot` in `Dark.gam`) parses `<arrow_id>`, deduplicates per arrow in `NoiseTrack`, and calls `AI.MakeGotoObjLoc(self, arrow, kNormalSpeed, kNormalPriorityAction)`.
+### Engine support in `Thief1Remastered.exe`
+
+Both engine hooks needed for *Thief II* noisemaker behavior are already compiled into `Thief1Remastered.exe`:
+
+- **`SchAttFac` radius scaling (`0x14059cf1a`)**: The sound propagation setup reads `P$SchAttFac` (`g_pSchAttFac` at `0x14185bcd0`, default `1.0`) and multiplies the calculated propagation distance by that factor (`mulss xmm1, xmm2` at `0x14059cf1a`).
+- **Sound-to-signal dispatch (`cAI::NotifySound` `0x1403ac740`)**: `cAI::NotifySound` (`cAI` vtable `0x140c96ed0` `+0x138`) checks `pSoundType->szSignal[0] != 0` at `0x1403ac7e4` and sends `SignalAI` (`0x140ba4f50`) to any AI that hears a schema with a non-empty `AI_SndType.Signal` string.
+
+### Why *Thief 1* and *Thief II* noisemakers behave differently
+
+| Component | *Thief 1* (`dark.gam`) | `T1Fixed` (`t1fdark.gam`) | *Thief II* (`Dark.gam` + `gen.osm`) |
+|---|---|---|---|
+| `noisemaker` `P$AI_SndTyp` | `Type = 3` (`Major anomaly`), `Signal = ""` | `Type = 3`, `Signal = "noisemaker"` | `Type = 3`, `Signal = "noisemaker"` (updated dynamically to `"noisemaker<id>"`) |
+| `noisemaker` `P$SchAttFac` | Unset (`1.0` default) | `2.0` (doubled range) | `2.0` (doubled range) |
+| `noisemaker` sample & `P$SchPlayPa` | `noisemk1`, `Initial Delay = 0` | `noisemk1`, `Initial Delay = 0` | `noisemk4`, `Initial Delay = 1000` ms |
+| `noise` (`-129`) `PlayNoisemaker` | `gen-windows-x86_64.dll` (`0x180025880`) plays `noisemaker` without setting `Signal` | Same native `PlayNoisemaker` | `gen.osm` (`0x1002a000`–`0x1002a404`): `OnPhysCollision` (`0x1002a160`) writes `"noisemaker%d"` to `AI_SndType.Signal`, calls `Sound.PlaySchemaAtObject`, and halts sound/emitter tweq on pickup, non-physical, or schema completion |
+| Creature reaction script | None | None | `ReactsNoisemakers` (`gen.osm` `0x1001dc70`–`0x1001defb`) on `Animal` (includes `Human`), `Beast`, `Undead`, `WorkerBot`, `CombatBot`, and `SpiderBot` (excluding stationary `Cameras` / `Turret`): parses `<id>`, tracks `NoiseTrack`, and calls `AI.MakeGotoObjLoc(self, arrow, kNormalSpeed (1), kNormalPriorityAction (1))` |
 
 ---
 
