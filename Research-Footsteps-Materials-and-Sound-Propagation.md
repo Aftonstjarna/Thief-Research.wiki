@@ -105,6 +105,18 @@ All values below assume Normal hearing (`AI_Hearing = 3`), sorted alphabetically
 
 ---
 
+## Noisemaker arrows (`Thief1Remastered.exe` vs. *Thief II*)
+
+*Verified against `Thief1Remastered.exe`, `gen-windows-x86_64.dll`, `thief.kpf` (`dark.gam`), `mods/t1fixed.kpf` (`t1fdark.gam`), and Thief II `Dark.gam` / `gen.osm`.*
+
+- **`SchAttFac` distance scaling (`0x14059cf1a`)**: The sound propagation setup function reads `P$SchAttFac` (`g_pSchAttFac` at `0x14185bcd0`, default `1.0`) and scales the calculated propagation radius (`mulss xmm1, xmm2` at `0x14059cf1a`). Vanilla `dark.gam` leaves `SchAttFac` unset on `noisemaker` (`-1091`), whereas both `t1fdark.gam` and *Thief II* `Dark.gam` set `SchAttFac = 2.0` (doubling hearing range).
+- **Signal broadcast in `cAI::NotifySound` (`0x1403ac740`)**: `Thief1Remastered.exe` (`cAI` vtable `0x140c96ed0` `+0x138`) inspects the sound schema's `P$AI_SndTyp` signal string (`[rbp+0x4]` at `0x1403ac7e4`) and dispatches `SignalAI` to any AI that hears a schema with a non-empty signal string.
+- **Why vanilla *Thief 1* noisemakers do not pull AIs to the arrow**:
+  - `gen-windows-x86_64.dll` `PlayNoisemaker` (`0x180025880`) plays `noisemaker` via `Sound.PlaySchema(self, "noisemaker", self, 0)` without writing an object ID to `AI_SndType.Signal`, and `dark.gam` has an empty `Signal` string on `noisemaker` (`-1091`) and no `ReactsNoisemakers` script on creatures.
+  - *Thief II* `gen.osm` `PlayNoisemaker` (`0x1002a160`) writes `"noisemaker<arrow_id>"` into `noisemaker`'s `AI_SndType.Signal` right before `Sound.PlaySchemaAtObject(self, schema, self)`, and `ReactsNoisemakers` (`0x1001dc70`, attached to `Animal`, `Beast`, `Undead`, `WorkerBot`, `CombatBot`, and `SpiderBot` in `Dark.gam`) parses `<arrow_id>`, deduplicates per arrow in `NoiseTrack`, and calls `AI.MakeGotoObjLoc(self, arrow, kNormalSpeed, kNormalPriorityAction)`.
+
+---
+
 ## Notes & mission quirks
 
 - **Vanilla vs. `mods/t1fixed.kpf` & mission overrides**: Every player footstep/landing schema, `AISNDTWK`, and `AIHearStat` entry is identical between `thief.kpf` (`dark.gam`) and `mods/t1fixed.kpf` (`t1fdark.gam`), with zero mission-level `P$AI_SndTyp` overrides on foot or land schemas across `miss1.mis`–`miss17.mis`.
