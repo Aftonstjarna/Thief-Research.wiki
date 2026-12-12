@@ -32,7 +32,7 @@ keybinds) and **5** controls that also appear in vanilla Options menus:
 | `enhanced_sky` | `cam_user.cfg` | `menu/options_video.rml` | Grouped with atmosphere options |
 | `+creepon` (`Walk`) | `user.bnd` | `menu/options_kbmbinds.rml`, `options_padbinds.rml`, `options_oummbinds.rml` | Paired next to `creepon` (toggle) and `+walkslow` / `+backslow` |
 
-*(Hotfix #1 `1.1.2` on Dec 11, 2026 added a vanilla **Low Pass Filter** sound option to the Audio options menu; exact `base.kpf` cvar name pending local `1.1.2` update.)*
+*(Hotfix #1 `1.1.2` / `1.1.7352.0` added the vanilla `sound_lowpass_filter` cvar to `base.kpf :: menu/options_audio.rml` lines 65–67 under `$options:lowPassFilter = "Low Pass Filter"`, shown when `snd_driver == 'kexsnd'` and registered at `0x14000e810` in `kexengine.cfg` with `CVF_ARCHIVE`, default `"0"`, range `0.0`–`1.0`.)*
 
 ---
 

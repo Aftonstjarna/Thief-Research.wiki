@@ -137,7 +137,7 @@ KEX-layer assets (`localization/loc_*.txt`, KEX fonts, Vault `vault/*.json`, spl
   2. **Remove** unused mods from the active list in **Extras → Mods** instead of leaving them disabled (`*kpf:/mods/<name>`).
   3. **Use unpacked loose directories in `uber_mod_path`** (Method 1 `./res/` or Method 2A `./ubermods/<mod>/`) for always-on non-MCM mods, which takes zero characters in `mod_path`.
   4. **Delete corrupted trailing fragments** (such as `kpf:/m` or partial mod names) from `mod_path` in `cam_mod.ini` and `cam_user.cfg` if truncation already happened.
-- **Patch status**: **Fixed in Hotfix #1 (`1.1.2`, Dec 11, 2026)** — Nightdive fixed the `256`-character `mod_path` oversight ahead of the originally discussed scheduled patch. Workarounds above still apply to unpatched `1.1.7314` installs and to the separate `63`-entry combined `uber_mod_path` + `mod_path` cap (`1.1.2` binary re-verification pending local Steam update).
+- **Patch status**: **Fixed in Hotfix #1 (`1.1.2` / `1.1.7352.0`, Steam `buildid 27330325`)** — Disassembly confirms `BuildModsList` (`0x1404a0ec8`–`0x1404a0eec`) now passes a dynamically growable buffer (`256`-byte initial SBO capacity grown via `0x140053860` inside `config_get_raw` at `0x14094a010`) instead of a fixed `char[256]` stack buffer, and `mod_config_save` (`0x1404a11b0`–`0x1404a11dd`) writes via a dynamic `kexStr`. The separate `63`-entry combined `uber_mod_path` + `mod_path` cap remains unchanged, and the workarounds above still apply to unpatched `1.1.7314` installs.
 
 ### Other load-order limits
 
@@ -158,6 +158,7 @@ Local `.kpf` mods in `mods/` never show their `modimage.png` thumbnail in **Extr
 2. `kexShock2RmlContainer::LoadTexture` (`0x1405b0b20`) parses the outer URI via `0x14009dcd0` into five `kexStr` fields (`+0x00` scheme, `+0x28` authority, `+0x50` path, `+0x78` query, `+0xa0` fragment).
 3. For `mod://kpf:/mods/<slug>`, the `/` stops the outer authority at `"kpf:"` and puts `"/mods/<slug>"` into `path`. At `0x1405b0d9e`–`0x1405b0dbf`, `LoadTexture` re-parses **only** the authority field (`[rbp+0x538]`), dropping `path`, and passes `"modimage.png"` (`0x140ceef60`) to `LoadBinaryFromZip` (`0x14049cfa0`).
 4. Workshop URIs (`mod://workshop:<id>`) contain no `/`, so `"workshop:<id>"` remains intact in authority and enters the `"workshop"` (`0x140ccf2f8`) branch. Local mods arrive with an empty path `""`, so `LoadBinaryFromZip` formats `"{}{}{}"` (`0x140ccf55c`) with `(basepath, "", ".kpf")` / `".zip"` (`0x140ccfb40`), attempts to open `<game_dir>.kpf`, and fails in `LoadBinaryFromZip_Internal` (`0x14049cc40`).
+5. **Status in Hotfix #1 (`1.1.2` / `1.1.7352.0`)**: Disassembly confirms the bug remains unfixed — `LoadTexture` (`0x1405b221e`–`0x1405b2261` -> `LoadBinaryFromZip` `0x14049e3d0` with `"modimage.png"` at `0x140cf12f0`) still re-parses only authority `[rbp+0x538]` and drops `"/mods/<slug>"`.
 
 ---
 

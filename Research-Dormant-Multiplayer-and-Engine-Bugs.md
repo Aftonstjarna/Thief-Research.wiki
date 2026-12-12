@@ -86,7 +86,7 @@ An AI killed by script stays in `AI_Mode = 3` and keeps moving for roughly `4` s
 
 ## Official changelogs
 
-Binary addresses across this wiki remain verified against launch build `1.1.7314` (`buildid 27108750`) until `1.1.2` is downloaded locally and re-verified.
+RVA tables in earlier sections were recorded against launch build `1.1.7314` (`buildid 27108750`) and shift in `1.1.7352.0`.
 
 ### Hotfix #1 (`1.1.2` — Dec 11, 2026)
 
@@ -118,6 +118,15 @@ Binary addresses across this wiki remain verified against launch build `1.1.7314
 - Fixed the softlock prevention from failing the mission when goals are all completed.
 - Fixed the `WallbuilderPoem` being based on a timer instead of the line's length.
 - Made the talisman available immediately upon saving/loading when the line's cancelled.
+
+#### Local binary verification (`1.1.7352.0`, Steam `buildid 27330325`)
+
+- **`Thief1Remastered.exe`**: Version `1.1.7352.0`, `22,874,112` bytes, SHA-256 `794f41e73f0d978f94ad6b999a14a49d8ffa7af04c073c0ed617ae36a0176c1f` (SteamStub `.bind` PE section removed, ~227 KB smaller than `1.1.7314`).
+- **Fixed items verified locally**:
+  - `mod_path` dynamic buffer: `BuildModsList` (`0x1404a0ec8`–`0x1404a0eec` -> `config_get_raw` `0x14094a010` / `0x140053860`) and `mod_config_save` (`0x1404a11b0`–`0x1404a11dd`) now grow dynamically; the `63`-entry combined path cap remains unchanged.
+  - Low Pass Filter: `sound_lowpass_filter` registered at `0x14000e810` (`CVF_ARCHIVE`, default `"0"`, `"Enable low pass filter for digital sound effects"`) and wired in `base.kpf :: menu/options_audio.rml` (`L65`–`L67`, `data-if="snd_driver == 'kexsnd'"`).
+  - `gen-windows-x86_64.dll` (`3c627812...`) carries the `150.0f` (`0x718a4`) constant and `mods/t1fixed.kpf` (`d1b59a6d...`) sets `P$StackCoun FireArr = 1`.
+- **Still unfixed in `1.1.7352.0`**: Mods-menu `modimage.png` path loss in `LoadTexture` (`0x1405b221e`–`0x1405b2261` -> `LoadBinaryFromZip` `0x14049e3d0`), and the `mods/thiefee.kpf` (`20f6285c...`) `decoration_handler.nut` arity mismatch (`L106`/`L116`/`L126` vs. `player.nut` `L424`/`L457`/`L472`).
 
 ---
 
