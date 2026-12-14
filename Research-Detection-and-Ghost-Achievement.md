@@ -148,7 +148,7 @@ the `ConsRitual` script on `MrCon` (Constantine, `oid 1124`) in
 | Stage / Handler | Offset | Behavior |
 |---|---|---|
 | `OnSim` | `0x18003f1b0` | Initializes script variable `MaxAlertness = 0` on `MrCon` at mission start (`fStarting != 0`). |
-| `OnAlertness` | `0x1800403c0` | Runs on every `Alertness` message received by `MrCon` with no stage or eye filter; if `msg->level > MaxAlertness`, updates `MaxAlertness` permanently (never decreases). |
+| `OnAlertness` | `0x1800403c0` | Fires whenever Constantine's own alert level changes (`sAIAlertnessMsg`), with no stage or eye filter; if `msg->level > MaxAlertness`, updates `MaxAlertness` permanently (never decreases). |
 | Final ritual trigger | `0x18003da00` | Runs when Constantine finishes the final ritual (`State == 4`), right before sending `"TurnOn"` to `CurEye`. Unlocks `TTDPR_THE_REAL_TRICKSTER` (`0x18003dc53`) if all three checks pass: achievements enabled (cheats off, `AchievementSrv` vtable `+0x38` returns `1`), `CurEye == "FakeEye"` (8-byte match against `"FakeEye\0"`), and `MaxAlertness <= 0` (`0x18003dc28`). |
 
 Key differences and caveats compared to `TTDPR_GHOST`:
