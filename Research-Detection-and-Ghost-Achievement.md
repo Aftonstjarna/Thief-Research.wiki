@@ -9,8 +9,8 @@ Both the end-level **Detected?** stat and the Steam **Ghost** achievement
 | At a Glance | Details |
 |---|---|
 | **Category** | [Gameplay, AI, and Stealth](Research#gameplay-ai-and-stealth) |
-| **Verified Against** | `gen-windows-x86_64.dll`, `thiefee.kpf`, `base.kpf` (`achievements.json`, `post_stats.rml`), `t1fixed.kpf` |
-| **Key Symbols** | `DrAchDetected`, `AchPlayerDetected::OnAlertness`, `TTDPR_GHOST`, `AIAwareness` |
+| **Verified Against** | `gen-windows-x86_64.dll`, `miss14-windows-x86_64.dll`, `thiefee.kpf`, `base.kpf` (`achievements.json`, `post_stats.rml`), `t1fixed.kpf` |
+| **Key Symbols** | `DrAchDetected`, `AchPlayerDetected::OnAlertness`, `TTDPR_GHOST`, `AIAwareness`, `ConsRitual`, `MaxAlertness`, `TTDPR_THE_REAL_TRICKSTER` |
 
 **Contents:** [Source of truth: `DrAchDetected`](#source-of-truth-drachdetected) · [Script attachment (`thiefee.kpf`)](#script-attachment-thiefeekpf) · [`cScr_AchPlayerDetected::OnAlertness` (`gen-windows-x86_64.dll`)](#cscr_achplayerdetectedonalertness-gen-windows-x86_64dll) · [End-level stats screen & best stats](#end-level-stats-screen--best-stats) · [Steam `Ghost` achievement (`TTDPR_GHOST`)](#steam-ghost-achievement-ttdpr_ghost) · [Related achievements](#related-achievements) · [Testing note (`win_mission`)](#testing-note-win_mission) · [See also](#see-also)
 
@@ -136,6 +136,26 @@ qualify), knockouts (`DrSKnockout`), kills (`DrSKills`), bodies discovered
   (`thiefee.kpf :: dbmods/miss10.mis/miss10_ach.dml`). It uses the same
   `Alertness >= 3` + `AIAwareness(Player).Level >= 3` check (without
   `NoStatDetect`) and writes to `DrAchStealHammerDetected`.
+
+### The Real Trickster (`TTDPR_THE_REAL_TRICKSTER` — *The Maw of Chaos*, `miss14`)
+
+`TTDPR_THE_REAL_TRICKSTER` (ordinal `14`, `dark_hidden: true` in
+`base.kpf :: achievements.json`, description: *"Swapped the real Eye for the
+fake Eye without making Constantine suspicious"*) is handled directly inside
+the `ConsRitual` script on `MrCon` (Constantine, `oid 1124`) in
+`miss14-windows-x86_64.dll`.
+
+| Stage / Handler | Offset | Behavior |
+|---|---|---|
+| `OnSim` | `0x18003f1b0` | Initializes script variable `MaxAlertness = 0` on `MrCon` at mission start (`fStarting != 0`). |
+| `OnAlertness` | `0x1800403c0` | Runs on every `Alertness` message received by `MrCon` with no stage or eye filter; if `msg->level > MaxAlertness`, updates `MaxAlertness` permanently (never decreases). |
+| Final ritual trigger | `0x18003da00` | Runs when Constantine finishes the final ritual (`State == 4`), right before sending `"TurnOn"` to `CurEye`. Unlocks `TTDPR_THE_REAL_TRICKSTER` (`0x18003dc53`) if all three checks pass: achievements enabled (cheats off, `AchievementSrv` vtable `+0x38` returns `1`), `CurEye == "FakeEye"` (8-byte match against `"FakeEye\0"`), and `MaxAlertness <= 0` (`0x18003dc28`). |
+
+Key differences and caveats compared to `TTDPR_GHOST`:
+
+- **Strict zero-alert threshold**: Unlike `TTDPR_GHOST` (which requires Alert Level `3` plus `AIAwareness(Player).Level >= 3`), `TTDPR_THE_REAL_TRICKSTER` fails if Constantine reaches even **Alert Level `1` (Low)** at any point before activating the Fake Eye. Because `MaxAlertness` is a script variable stored on `MrCon`, reloading a save made before he was alerted restores `MaxAlertness = 0`.
+- **Only Constantine is tracked**: Alerting other creatures in *The Maw of Chaos* only breaks the achievement if it causes Constantine himself to reach Alert Level `1` or higher.
+- **Unlock timing**: The check executes when Constantine reaches `State == 4` and triggers the Fake Eye, so you must keep him at Alert Level `0` both during the swap and while waiting for the ritual to finish.
 
 ### Other achievement & playthrough quest variables
 
