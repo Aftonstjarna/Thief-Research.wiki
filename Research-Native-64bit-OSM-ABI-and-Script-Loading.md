@@ -10,7 +10,7 @@ Reverse-engineering notes and live-verified probe results for native 64-bit Obje
 | **Verified Against** | `Thief1Remastered.exe`, `gen-windows-x86_64.dll`, `nvscript-windows-x86_64.dll`, `testosm-windows-x86_64.dll` |
 | **Key Addresses** | `0x1409be4d0` (`cModuleEnumeratorImp::Open`), `0x1409bda20` (`LoadNativeModule`), `0x140969e20` (`IScriptMan::GetService`), `0x14048d550` / `0x14048eb80` (`darkdbmod`) |
 
-**Contents:** [Exports, entry points & structs](#exports-entry-points--structs) · [COM interfaces & verified script service slots](#com-interfaces--verified-script-service-slots) · [`LoadNativeModule` & the `extracted_osm` bug](#loadnativemodule--the-extracted_osm-bug) · [`darkdbmod` `#script` quirk in `dbmods\*.dml`](#darkdbmod-script-quirk-in-dbmodsdml) · [Live verification & Proton behavior](#live-verification--proton-behavior) · [Steam vs. GOG binary parity & AOB scanning](#steam-vs-gog-binary-parity--aob-scanning) · [See also](#see-also)
+**Contents:** [Exports, entry points & structs](#exports-entry-points--structs) · [COM interfaces & verified script service slots](#com-interfaces--verified-script-service-slots) · [`LoadNativeModule` & the `extracted_osm` bug](#loadnativemodule--the-extracted_osm-bug) · [`darkdbmod` `#script` quirk in `dbmods\*.dml`](#darkdbmod-script-quirk-in-dbmodsdml) · [`DarkActionWheel` vtable hooks (Wheel 2 items)](#darkactionwheel-vtable-hooks-wheel-2-items) · [Live verification & Proton behavior](#live-verification--proton-behavior) · [Steam vs. GOG binary parity & AOB scanning](#steam-vs-gog-binary-parity--aob-scanning) · [See also](#see-also)
 
 ---
 
@@ -87,6 +87,26 @@ During mission/gamesys loading, `darkdbmod` runs two passes: a `#script` depende
 | Wildcard `dbmods\<target>\*.dml` | `0x14048eb80` -> `0x14048d550` (`0x14048f05e` forces `mode = 4`) | Discarded at `0x14048dcf8` unless `FINGERPRINT` or `!FINGERPRINT` matched (`[rsp+0x31] == 1`). |
 
 - **Practical implication for converters and mods**: Always place `#script "<module>"` directives in top-level `<gamesys>.dml`, `miss_all.dml`, or `miss*.mis.dml` (or include a valid `FINGERPRINT` block inside `dbmods\*\*.dml`), or the engine will skip loading the script module before applying the patch.
+
+---
+
+## `DarkActionWheel` vtable hooks (Wheel 2 items)
+
+Custom Wheel 2 (`WHEEL_ITEMS = 2`) entries added through a native OSM (such as `t2wheel-windows-x86_64.dll`) show stale stack counts or archetype-default 3D icons unless the module hooks two `DarkActionWheel` vtable slots to query and render the live inventory instance (`slot->objId`):
+
+| Class / Struct | Offset / Slot | Member / Purpose |
+|---|---|---|
+| `DarkActionWheel` | `+0xb0` | `wheels` array data pointer |
+| `DarkActionWheel` | `+0xbc` | `wheels` count |
+| `DarkActionWheel` | `+0x238` | `active_wheel` (`WHEEL_ITEMS = 2`) |
+| `DarkActionWheel` | `+0x240` / `+0x244` | Hovered slot indices (`hovered0`, `hovered1`) |
+| `DarkActionWheel` vtable | Slot `9` (`+0x48`) | `GetItemCount(aw, wheel_idx, slot_idx) -> int32_t` |
+| `DarkActionWheel` vtable | Slot `13` (`+0x68`) | `RenderSlot3DModel(aw, slot_idx, is_selected, KexStr* arch_name, x, y, alpha)` |
+| `IContainSys` | Slot `23` (`+0xb8`) | `StackCountProp() -> IIntProperty*` |
+| `IIntProperty` | Slot `20` (`+0xa0`) | `Get(prop, obj_id, int32_t* out_val) -> int32_t` |
+
+- **Per-instance stack counts & 3D icons**: Inside `GetItemCount`, query `IContainSys::StackCountProp()` and read `IIntProperty::Get` for `slot->objId`. Inside `RenderSlot3DModel`, call the engine's inventory model setup and render helpers on `slot->objId` and destroy the incoming `KexStr*` `arch_name` before returning.
+- **Freestanding Win64 C DLL notes**: Emit `int _fltused = 1;` whenever functions accept floating-point parameters, resolve `g_contain_sys_ptr` and helper addresses via AOB scanning (so hooks work across both Steam and GOG builds), and restore the original `DarkActionWheel` vtable pointer inside both `ScriptModuleTerm` and `DllMain` (`DLL_PROCESS_DETACH`).
 
 ---
 

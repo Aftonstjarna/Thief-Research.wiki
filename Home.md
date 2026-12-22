@@ -21,7 +21,7 @@ Encyclopedia of verified engine mechanics, gamesys data, mission audits, and sta
 | [Detection triggers, conversations, and creature audit](Research-Detection-Triggers-and-Creatures) | Every detection trigger, Bafford front-gate guards, `Abort >= 3` conversations, non-hostile `Creature`s, security cameras, and exemptions across `miss1`–`miss17`. |
 | [Footsteps, surface materials, and AI sound propagation](Research-Footsteps-Materials-and-Sound-Propagation) | `AISNDTWK` / `AIHearStat` thresholds, `SchAttFac` scaling, dynamic speed and landing volume offsets, exact hearing distances by surface material, `P$Fungus` moss muffling, and *Thief 1* vs. *Thief II* noisemaker arrows. |
 | [Physics bash damage, thrown hammers, and the Holy Symbol](Research-Physics-Bash-Damage-Hammers-and-Holy-Symbol) | `BASH` / `BashFactor` / `BashParams` collision damage math, why regular `Warhammer` / `ShortHammer` props kill Haunts, and `CeremonialHammer` (`cScr_HolySymbol`) disassembly. |
-| [Squirrel cheats, physics control, and AI suppression](Research-Squirrel-Cheats-Physics-and-AI-Control) | Engine context and cheat gates (`[0x140f6da00]`, `0x14f71eb00`, `noclip`, `unfly`, `aiawareofplayer`), Squirrel API quirks, and achievement-safe sandbox patterns (`ae_dt.kpf`). |
+| [Squirrel cheats, physics control, and AI suppression](Research-Squirrel-Cheats-Physics-and-AI-Control) | Engine context and cheat gates (`[0x140f6da00]`, `0x14f71eb00`, `noclip`, `unfly`, `aiawareofplayer`), Squirrel API quirks, `M-DtAiDisabled` metaprop suppression, and save-safe tool suspension (`ae_dt.kpf`). |
 
 ---
 
@@ -43,10 +43,10 @@ Encyclopedia of verified engine mechanics, gamesys data, mission audits, and sta
 |---|---|
 | [Config stores, persistence, RmlUi Lua bindings, and `.cfg` mechanics](Research-Cfg-Persistence-and-RmlUi-Config) | Three config stores, why console `set` skips `cam_user.cfg`, `g_region` startup persistence, RmlUi `Update()` UAF hazards, bare-flag checks, `inv_enabled`, and `highlight_level`. |
 | [FM overrides, mod loading order, and `uber_mod_path`](Research-FM-Overrides-and-Mod-Loading) | `BuildModPaths` priority order, `MountAllMods` / `modinfo.json` limits, `./res`, `uber_mod_path`, and `langhook` overrides, switching FM translations, and `$kexlang` / `<dir>/<lang>/` precedence. |
-| [Native 64-bit OSM ABI & script loading](Research-Native-64bit-OSM-ABI-and-Script-Loading) | Win64 `ScriptModuleInit`, 16-byte `sMultiParm`, `IScriptMan` / `IQuestSrv` / `IDarkUISrv` slots, `LoadNativeModule` `extracted_osm` bug, `dbmods` `#script` quirk, and live Proton verification. |
+| [Native 64-bit OSM ABI & script loading](Research-Native-64bit-OSM-ABI-and-Script-Loading) | Win64 `ScriptModuleInit`, 16-byte `sMultiParm`, `IScriptMan` / `IQuestSrv` / `IDarkUISrv` slots, `LoadNativeModule` `extracted_osm` bug, `dbmods` `#script` quirk, `DarkActionWheel` vtable hooks, and live Proton verification. |
 | [Non-vanilla MCM settings & Thief 2 movement binds](Research-MCM-Non-Vanilla-Settings-and-Movement-Binds) | All 32 config settings and 6 keybinds exposed by `ae-mcm.kpf` outside vanilla menus, the compiled `+walk` / `+runon` / `creepon` alias table, and controller analog movement & creep (`g_newGamepad`, `cl_joymovesensitivity`, `cPlayerMovement`) in `Thief1Remastered.exe`. |
 | [Squirrel runtime, services, and overlay API](Research-Squirrel-Runtime-and-API) | All 42 bound Squirrel services (`DarkUI` / `DrkInv` addresses), `Property` / `sLink` / `cScrMsg` / class-order quirks, `IDarkOverlayHandler` / `TOverlay` rendering, and script packaging rules. |
-| [Thief II FM compatibility & KEX engine quirks](Research-Thief2-FM-Compatibility-and-Engine-Quirks) | 32-bit BGRA `.dds` and recursive `SetObjScripts` crashes, `++Receptron` / radius raycast defaults, `gen-windows-x86_64.dll` vs. `gen.osm`, `TrapMetaProp`, language unshadowing, and FM subtitle pruning. |
+| [Thief II FM compatibility & KEX engine quirks](Research-Thief2-FM-Compatibility-and-Engine-Quirks) | 32-bit BGRA `.dds` and recursive `SetObjScripts` crashes, `++Receptron` / radius raycast defaults, `miss01`–`miss16` `VictoryCheck` shadowing, retail `gen.osm` / `miss8.osm` parity, HD model/particle/automap fixes, language unshadowing, and FM subtitle pruning. |
 
 ---
 

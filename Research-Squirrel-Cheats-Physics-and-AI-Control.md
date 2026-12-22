@@ -80,12 +80,23 @@ Verified against `mods/thiefee.kpf` (`sq_scripts/defines/defines_props.nut`,
   - Leave `MAX_HP` at its original value (`16`–`24`); raising `MAX_HP` to `10000`
     causes Thief's HUD to render hundreds of health shields across the bottom
     bar and pushes the light gem off-screen.
-- **AI Disable**:
-  - Save each AI's existing `AI_Vision`, `AI_Hearing`, and `AI_AlertCap`
-    (`"Max level"`, `"Min level"`, `"Min relax after peak"`), set them all to `0`,
-    call `AI.ClearAlertness(id)`, and destroy `AIAwareness` / `AIAttack` /
-    `AITarget` links targeting `Player` via `sLink(l)` + `Link.Destroy(l)`.
-  - Restore the saved per-AI properties when toggled off.
+- **AI Disable via metaprop (`M-DtAiDisabled`)**:
+  - Define a gamesys metaprop (`M-DtAiDisabled` in `gamesys.dml`) carrying
+    `AI_Vision = Null`, `AI_Hearing = Null`, and `AI_AlertCap = (0) None`, attach
+    it to each AI when AI Disable is active, call `AI.ClearAlertness(id)`, run
+    `Debug.Command("ai_forget_player", "")`, and destroy `AIAwareness` /
+    `AIAttack` / `AITarget` links targeting `Player` via `sLink(l)` +
+    `Link.Destroy(l)`.
+  - Applying a removable metaprop avoids writing zeroed senses directly onto
+    per-AI object properties, which can otherwise remain baked into savegames
+    if the player saves while AI Disable is enabled.
+- **Save-safe tool suspension (`OnDatabaseSave` / `OnDatabasePostSave` / `OnDatabasePostLoad`)**:
+  - Hook `OnDatabaseSave()` on `Player` (`SqRootScript`) to set a suspension
+    flag and strip active tool state (godmode, `M-DtAiDisabled`, AI sleep,
+    noclip, zero-gravity, and speed control) immediately before serialization.
+  - Re-poll and re-apply active toggles in `OnDatabasePostSave()` and
+    `OnDatabasePostLoad()`, and guard `DrawHUD()` / timer polls while suspended
+    so saved games remain clean even if Director Tools is uninstalled later.
 - **Free-flight Noclip**:
   - Combine `Physics.SetGravity(player, 0.0)`, `PhysState.Velocity = vector(0, 0, 0)`,
     and per-frame `Object.Teleport(player, pos, Object.Facing(player))` along

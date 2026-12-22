@@ -8,9 +8,9 @@ Reverse-engineering notes, binary addresses, DML/property pitfalls, Squirrel run
 |---|---|
 | **Category** | [Configuration and Modding](Research#configuration-and-modding) |
 | **Verified Against** | `Thief1Remastered.exe`, `gen-windows-x86_64.dll`, `thiefee.kpf`, `thief.kpf`, `thief_2/gen.osm` |
-| **Key Targets** | `0x1409cc629` (`.dds`), `0x140966de0` (`SetObjScripts`), `++Receptron`, `StdTrap`, `convict`, `NDPlayer` |
+| **Key Targets** | `0x1409cc629` (`.dds`), `0x140966de0` (`SetObjScripts`), `++Receptron`, `StdTrap`, `convict`, `NDPlayer`, `ScrModules`, `swchup.bin`, `GasFlame` |
 
-**Contents:** [Engine crashes & DML hazards](#engine-crashes--dml-hazards) · [Native 64-bit DLLs vs. 32-bit `gen.osm` & Squirrel runtime](#native-64-bit-dlls-vs-32-bit-genosm--squirrel-runtime) · [KEX FM packaging, media & unshadowing rules](#kex-fm-packaging-media--unshadowing-rules) · [See also](#see-also)
+**Contents:** [Engine crashes & DML hazards](#engine-crashes--dml-hazards) · [Native 64-bit DLLs vs. 32-bit `gen.osm` & Squirrel runtime](#native-64-bit-dlls-vs-32-bit-genosm--squirrel-runtime) · [HD model, particle & automap compatibility](#hd-model-particle--automap-compatibility) · [KEX FM packaging, media & unshadowing rules](#kex-fm-packaging-media--unshadowing-rules) · [See also](#see-also)
 
 ---
 
@@ -81,7 +81,16 @@ In Thief II's `dark.gam`, C++ scripts often subclassed another script in 32-bit 
 ### Native AI behavior & `convict` parity
 - `Thief1Remastered.exe` natively registers both `cAIDarkCameraBehaviorSet` (`"DarkCamera"` at `0x1404191d5`) and `cAIDarkTurretBehaviorSet` (`"Turret"` at `0x140419247`).
 - `convict-windows-x86_64.dll` already handles Thief II goal quest variables (`GOAL_REVERSE_`, `GOAL_FINAL_`, `GOAL_BONUS_`, `GOAL_IRREVERSIBLE_`, `GOAL_OPTIONAL_`, `GOAL_SATISFIED_`).
-- `miss11-windows-x86_64.dll` provides `HealingWaterFont` cleanly via `#script "miss11"` in `miss9.mis` and `miss16.mis`. Avoid loading `miss03` (`ExtractionZone` conflict) or `miss05` (`RamirezAlarm`).
+- **Thief 1 `miss01`–`miss16` DLL `VictoryCheck` shadowing & mission `dbmods` `#script` hoisting**: Native 64-bit `miss01-windows-x86_64.dll`–`miss16-windows-x86_64.dll` loaded via Thief II `.mis` `ScrModules` chunks shadow `convict-windows-x86_64.dll` `VictoryCheck` room goals, blocking room-entry objectives such as entering First City Bank. Rewrite colliding `miss01`..`miss16` slots in place inside fixed 128-byte zero-padded `ScrModules` entries (for example `t2_missXX`), re-implement needed scripts such as `ResetLockbox` and `HealingWaterFont` in Squirrel (instead of referencing `#script "miss11"`), and hoist mission `dbmods\<mis>\*.dml` `#script` directives into root `miss*.mis.dml` because `darkdbmod` skips un-fingerprinted `dbmods` `#script` entries at `0x14048dcf8`.
+
+### Retail `gen.osm` / `miss8.osm` parity & consumable quirks
+- **`UseAmmo` native stack consumption (`Potions` / `Mine`)**: Archetypes whose `FrobInfo` `InvAction` includes `UseAmmo` (`Potions` `InvAction = 0x52`, `Mine` `InvAction = 0x43`) already decrement `StackCount` by 1 inside engine `FrobExecute`. Squirrel scripts (`TimedPotion`, `InvisiPotion`, `LoGravPotion`, `FlashMine`) should skip calling a separate stack decrement (otherwise stacks double-consume or display stale counts) and guard on `message().Abort`.
+- **`InvisiPotion` / `Invisible` (`gen.osm`)**: Uses a default `10.0s` duration (`T2GetTimingSec`), sets `AI_Visibility` (`Last update time = now + durMs`, `Level = 0`, `Light rating = 0`, `Movement rating = 0`, `Exposure rating = 0`), destroys `~AIAttack` links on the player, and sets `INVISIBLE = -1`. On `EndPotion`, `Visible`, or `OnEndScript`, it restores `INVISIBLE = 0` and resets `Last update time` to `Engine.SimTime()`.
+- **`MossLump` (`mosslump` `-19` / `mosspad` `-2446`)**: Thief 1 Remastered's native `MossLump` in `gen-windows-x86_64.dll` hooks `PhysMadeNonPhysical`, which never fires on Thief II's `mosslump` because Thief II `dark.gam` sets `PhysType["Remove on Sleep"] = FALSE`. Retail Thief II `gen.osm` (`0x10027160..0x100275fd`) subscribes to `kFellAsleepMsg` (`OnPhysFellAsleep`), spawns `Mosslauncher`, copies `CfgTweqEmit` / `StTweqEmit`, activates the emitter tweq through `tweq_control`, and then sets `PhysType["Remove on Sleep"] = true`.
+- **`TorchLever` / `RotateLever` (`StTweqRotate`)**: Rotate-tweq sconce switches (`miss4`, `miss8`, `miss9`, `miss11`) store animation state in `StTweqRotate` (`AnimS` and `Axis <n>AnimS`, rather than `StTweqRot`). They require `+ObjProp "TorchLever" "Scripts"` with `"Don't Inherit" TRUE` and broadcast `SynchUp` along `~FrobProxy` links.
+- **`WorkerRobot`, `NoticesPlayerBumps`, & `ReactsNoisemakers` (`gen.osm`)**: `WorkerRobot` adds `M-WorkBot-CameraOut` at `kHighAlert`, removes it when dropping from above `kLowAlert` back to `<= kLowAlert`, and loops `TurnAround` for `17.0s` while carrying `M-WorkBot-Searching`. `NoticesPlayerBumps` raises `AI_AlertCap["Min level"]` to `kModerateAlert` for `1.0s` (`Uncap` timer) whenever current `AI_Alertness["Level"]` is below `kModerateAlert`.
+- **Mid-mission metaprop scripts (`Courier::OnBeginScript`)**: Scripts attached mid-mission through a metaprop (such as `M-Courier` added to `ThePagan` in *Trace the Courier*, retail `miss8.osm` vtable slot 8 `0x10006690`) never receive `OnSim()` (`starting`), so initialization such as applying `MostlyFrobInert` to `TheNote` (enabling `ThePagan` to unlock `CemetaryGate`) must run inside `OnBeginScript()`.
+- **Difficulty cleanup vs. player loadout (`T2DiffFix`)**: Mission-start `DiffDestroy` / `DiffPermit` cleanup must skip objects held by `Player` via direct or nested `Contains` links so shop-purchased loadout items remain in inventory.
 
 ### Squirrel API & C++ `userdata` quirks in `Thief1Remastered.exe`
 - **42 bound Squirrel services** are registered around `0xf31000`–`0xf31400` in `.rdata`, including `DrkInv` (`CapabilityControl`, `AddSpeedControl`, `RemoveSpeedControl`), `DrkPowerups` (`TriggerWorldFlash`, `ObjTryDeploy`, `CleanseBlood`), `eEnvSoundLoc` (`kEnvSoundOnObj = 0`, `kEnvSoundAtObjLoc = 1`, `kEnvSoundAmbient = 2`), `Locked.IsLocked`, `Container`, `PGroup`, and `Listener`.
@@ -91,6 +100,18 @@ In Thief II's `dark.gam`, C++ scripts often subclassed another script in 32-bit 
 - **`eContainEvent` constants**: `kContainQueryAdd = 0`, `kContainQueryCombine = 1`, `kContainAdd = 2`, `kContainRemove = 3`, `kContainCombine = 4` (verified against `Lugged` at `thief_2/gen.osm` `0x1002e8e0`). Note `Container.Add` in Remastered takes `(obj, container, flags, combine)` or `(obj, container)`.
 - **Single-use linksets**: `Link.GetAll(...)` returns a single-pass linkset iterator; iterating the same variable twice throws `foreach used multiple times on a linkset instance`. Call `Link.GetAll(...)` fresh per loop or copy links into an array before `Link.Destroy(link)`.
 - **`Phantom` visibility lifecycle (`thief_2/gen.osm` `0x1001d460..0x1001dc40`)**: Thief II phantom creatures (`miss10.mis`, 12 instances) spawn with `HasRefs = FALSE` and `RenderAlpha = 0.0`. `"PhantomBegin"` teleports to `Route` target (or `AI_IdleOrgn` location/facing), sets `HasRefs = true` and `RenderAlpha = 0.0`, and steps `RenderAlpha` by `+0.05` every `0.1s` up to `0.5`; `"PhantomEnd"` steps `-0.05` every `0.1s` back to `0.0` before setting `HasRefs = false`.
+
+---
+
+## HD model, particle & automap compatibility
+
+| Asset / Archetype | Observed Issue | Fix |
+|---|---|---|
+| **Bay doors (`dor18x24.bin`, `dor18x12.bin`)** | Stock Thief II textured quads sit on `Y = 0` coplanar with closed `Blocks Vision` door portals, rendering solid black. | Load `DARKINST.CFG` `resname_base` (`RESPATCH`) or shift the LGMD v4 front/back quads outward to `Y = ±half_y` (`d = -half_y`). |
+| **HD sconces (`obj/newt01.bin`–`newt05.bin`)** | Nightdive HD sconce models face 180° opposite Thief II's wall-mount orientation. | Rotate the LGMD v4 sconce models 180° around Z when Tier 2 HD unshadowing is enabled. |
+| **HD sliding switches (`obj/swchup.bin`)** | Nightdive HD `swchup.bin` slides opposite Thief II's `Sliding On/Off` security switches (`JointPos = 0.7` starts visually off). | Invert `subobj[1]`'s sliding axis and origin (`min_range + max_range - p`, keeping `det = +1`) in LGMD v4. |
+| **`GasFlame` (`-249`) under `mods/thiefee.kpf`** | Inherits `BlendMode 5` (additive) and `RenderType 2` (Unlit) from `TorchFlameYellow` (`-4777`) when `thiefee.kpf` upgrades `TorchFlameYellow` to bitmap disks, rendering untextured white/magenta/red squares. | Attach `T2GasFlameFix` (`+ObjProp "GasFlame" "Scripts"`, `"Don't Inherit" FALSE`) to configure `Particle Render Type = 6` with `bitmap name = "ND-flameprtB"`. |
+| **Automap highlights (`intrface/miss*/english/p*r*.pcx`)** | Legacy 8-bit paletted PCX highlights rely on palette index `0` transparency and corrupt when drawn directly. | Composite room highlights onto opaque page PNGs (or zero palette index `0` RGB and alpha as a fallback). |
 
 ---
 
