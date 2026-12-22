@@ -8,8 +8,8 @@ Reference for `AI_AwareCap`, `AI_Sloth`, `AI_Vision`, `AI_Hearing`, `AI_VisDesc`
 |---|---|
 | **Category** | [Gameplay, AI, and Stealth](Research#gameplay-ai-and-stealth) |
 | **Verified Against** | `Thief1Remastered.exe`, `thief.kpf` (`dark.gam`, `miss*.mis`), `mods/t1fixed.kpf` (`t1fdark.gam`) |
-| **Key Properties** | `AI_AwareCap`, `AI_Sloth`, `AI_Vision`, `AI_Hearing`, `AI_VisDesc`, `AI_Aggression`, `AI_AlertCap` |
-| **Key Addresses** | `0x1403c136f`, `0x140f39d60`, `0x140f39c70`, `0x141578d18`, `0x1403c58b0`, `0x1403c80e6`, `0x1403d9c80` |
+| **Key Properties** | `AI_AwareCap`, `AI_Sloth`, `AI_Vision`, `AI_Hearing`, `AI_VisDesc`, `AI_Aggression`, `AI_AlertCap`, `AI_BlkVis` |
+| **Key Addresses** | `0x1403c136f`, `0x140f39d60`, `0x140f39c70`, `0x141578d18`, `0x1403c58b0`, `0x1403c80e6`, `0x1403d9c80`, `0x14040ce60` / `0x1419d13d0` (Steam `1.1.7352.0`) |
 
 **Contents:** [Core AI sensing & combat properties (`Thief1Remastered.exe`)](#core-ai-sensing--combat-properties-thief1remasteredexe) · [Creature AI property matrix (vanilla `dark.gam`)](#creature-ai-property-matrix-vanilla-darkgam) · [Zombie detection myths vs. binary facts (`ZombieTypes`)](#zombie-detection-myths-vs-binary-facts-zombietypes) · [Burricks (`Burrick`, vanilla vs. `t1fixed.kpf`)](#burricks-burrick-vanilla-vs-t1fixedkpf) · [Notes & mission quirks](#notes--mission-quirks) · [See also](#see-also)
 
@@ -64,6 +64,14 @@ Verified in `cAIBodyResponse` (`0x1403d9c80`–`0x1403da05d`):
 - **Minimum body lighting**: `ComputeObjectLighting(body) > 0.15` (`call 0x14055e810` at `0x1403d9f76` compared against `double 0.15` at `0x140dac478` / `0x1403d9f82`). A body in dim shadow that looks dark to the player can still exceed `0.15` and be spotted within `15` ft.
 - **Occlusion trace (`enhanced_aidetect_trace`)**: `0x14f7205e4` (checked at `0x1403d9f24`–`0x1403d9f6b`) controls raycast occlusion through closed doors and blocking objects; it does not change the `0.15` lighting threshold.
 - **Stat vs. detection**: Spotting a body increments `DrSBodyFound` (`0x140c9e700` at `0x1403da035`) and does not set `DrAchDetected = 1` on its own.
+
+### `AI_BlkVis` (vision-blocking objects)
+
+Verified in Steam `1.1.7352.0` (`Thief1Remastered.exe`, SHA-256 `794f41e73f0d978f94ad6b999a14a49d8ffa7af04c073c0ed617ae36a0176c1f`):
+
+- **Property name string**: `"AI_BlkVis"` is at `0x140f51920` (GOG `1.1.7352.0`: `0x140ecb8c0`).
+- **Concrete-only listener (`0x14040ce60`)**: The live property listener adds or removes entries in the global vision-blocker list `g_AIBlockVisObjs` (`0x1419d13d0`) only for concrete object IDs (`o > 0`). Setting `AI_BlkVis` on an archetype does not populate `g_AIBlockVisObjs`.
+- **Save-clean Squirrel lifecycle**: Mods that apply `AI_BlkVis` dynamically to world props should track which object IDs they modified, remove only mod-owned `AI_BlkVis` properties inside `OnDatabaseSave()` (preserving mission-authored entries), and reapply synchronously in `OnSim()` (`message().starting`), `OnDatabasePostSave()`, and `OnDatabasePostLoad()`. Restoring inside those lifecycle hooks avoids waiting until the next `DrawHUD()` tick, which prevents a brief post-quickload gap where guards can see through cover props.
 
 ---
 

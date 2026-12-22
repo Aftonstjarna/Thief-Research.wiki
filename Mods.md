@@ -9,8 +9,8 @@ Dark Project Remastered*.
 | At a Glance | Details |
 |---|---|
 | **Category** | [Mods and Setup](Research#mods-and-setup) |
-| **Scope** | 13 standalone `ae_*` / `ae-mcm` mods, `.kpf` packaging rules, Proton paths |
-| **Config Path** | `.../compatdata/4200960/pfx/drive_c/users/steamuser/Saved Games/Nightdive Studios/Thief Remastered/` |
+| **Scope** | 13 standalone `ae_*` / `ae-mcm` mods, `.kpf` packaging rules, Proton/Wine/Heroic paths |
+| **Config Path** | Steam Proton: `.../compatdata/4200960/pfx/drive_c/users/steamuser/Saved Games/Nightdive Studios/Thief Remastered/` · GOG/Heroic: `<wine_prefix>/drive_c/users/<username>/Saved Games/Nightdive Studios/Thief Remastered/` |
 
 ---
 
@@ -69,7 +69,7 @@ For the full list of bound Squirrel services (`DarkUI` / `DrkInv`), `Property` /
 
 ---
 
-## Proton config paths & `user.bnd` bindings
+## Linux (Proton / Wine / Heroic) config paths & `user.bnd` bindings
 
 Under Linux/Steam Proton, the active user configuration directory is stored in the
 Steam compatdata prefix:
@@ -81,6 +81,17 @@ Steam compatdata prefix:
   kexengine.cfg
   user.bnd
 ```
+
+For GOG / Heroic installs under Wine or Proton, the config folder is stored in
+that prefix under the Windows username (`<username>` instead of `steamuser`):
+
+```text
+<wine_prefix>/drive_c/users/<username>/Saved Games/Nightdive Studios/Thief Remastered/
+```
+
+- **GOG `-local` flag**: GOG installs launch without `-local` by default. Mods that ship `local/` overrides (such as MCM) require adding `-local` in GOG Galaxy, a standalone GOG shortcut, or Heroic Game Settings.
+- **Heroic cache caveat**: Heroic caches `GamesConfig/1477689565.json` in memory while open, so external `-local` edits take effect only after restarting Heroic or re-saving Game Settings inside Heroic.
+- **Amethyst Mod Manager plugin**: For managing `.kpf` archives and `local/` overrides through Amethyst Mod Manager on Linux or Windows, see [thief-amm-plugin](https://github.com/Aftonstjarna/thief-amm-plugin) (`v1.0.0`).
 
 ### Skipping to the end-level screen without an `End` key
 

@@ -10,7 +10,7 @@ Reverse-engineering notes and live-verified probe results for native 64-bit Obje
 | **Verified Against** | `Thief1Remastered.exe`, `gen-windows-x86_64.dll`, `nvscript-windows-x86_64.dll`, `testosm-windows-x86_64.dll` |
 | **Key Addresses** | `0x1409be4d0` (`cModuleEnumeratorImp::Open`), `0x1409bda20` (`LoadNativeModule`), `0x140969e20` (`IScriptMan::GetService`), `0x14048d550` / `0x14048eb80` (`darkdbmod`) |
 
-**Contents:** [Exports, entry points & structs](#exports-entry-points--structs) · [COM interfaces & verified script service slots](#com-interfaces--verified-script-service-slots) · [`LoadNativeModule` & the `extracted_osm` bug](#loadnativemodule--the-extracted_osm-bug) · [`darkdbmod` `#script` quirk in `dbmods\*.dml`](#darkdbmod-script-quirk-in-dbmodsdml) · [Live verification & Proton behavior](#live-verification--proton-behavior) · [See also](#see-also)
+**Contents:** [Exports, entry points & structs](#exports-entry-points--structs) · [COM interfaces & verified script service slots](#com-interfaces--verified-script-service-slots) · [`LoadNativeModule` & the `extracted_osm` bug](#loadnativemodule--the-extracted_osm-bug) · [`darkdbmod` `#script` quirk in `dbmods\*.dml`](#darkdbmod-script-quirk-in-dbmodsdml) · [Live verification & Proton behavior](#live-verification--proton-behavior) · [Steam vs. GOG binary parity & AOB scanning](#steam-vs-gog-binary-parity--aob-scanning) · [See also](#see-also)
 
 ---
 
@@ -98,6 +98,23 @@ Verified in-game on Linux / Proton with a freestanding zero-import PE32+ probe (
 - **Confirmed call sequence**: `LoadLibrary` -> `DllMain` -> `ScriptModuleInit` -> `IScriptModule` class enumeration -> `TestOsmPing` factory -> `IScript::ReceiveMessage("BeginScript")` -> `IScriptMan::GetService` -> `IQuestSrv::Set("testosm_loaded", 1, 0)`.
 - **Verified output**: `TestOsmCheck` (Squirrel script 1 on the same `TestOsmProbeMarker` object) logged `[TestOsmCheck] OnBeginScript testosm_loaded=1` and `[TestOsmCheck] Timer testosm_loaded=1` cleanly in `darkscript.log` and `kexengine.log` with zero crashes.
 - **Windows Defender Smart App Control (`1.1.2` advisory)**: Nightdive noted alongside Hotfix #1 (`1.1.2`, Dec 11, 2026) that Windows Defender Smart App Control can block dynamic libraries (`*-windows-x86_64.dll`) from loading on Windows.
+
+---
+
+## Steam vs. GOG binary parity & AOB scanning
+
+Both Steam and GOG `1.1.7352.0` builds share identical `ScriptModuleInit`, `squirrel.ini`, and `kernel32.dll` IAT imports, so freestanding native script DLLs load the same way across both stores. Because the GOG executable (`Galaxy64.dll`, `22,303,744` bytes) compiles out Steam Workshop, every internal engine RVA shifts compared to Steam (`steam_api64.dll`, `22,874,112` bytes):
+
+| Symbol | Steam `1.1.7352.0` VA | GOG `1.1.7352.0` VA |
+|---|---|---|
+| `CreaturesUpdateAll` | `0x1400413E0` | `0x140041260` |
+| `GetCreatureDesc` | `0x1400488B0` | `0x140048730` |
+| `CreatureUpdateObjPos` | `0x140045160` | `0x140044FE0` |
+| `wr_cell` | `0x14152B780` | `0x1414A2280` |
+| `wr_num_cells` | `0x14156B740` | `0x1414E2240` |
+| `g_pCreatureProp` | `0x1419D74C0` | `0x14194DF40` |
+
+Native OSMs that hook engine internals should resolve targets with AOB scanning instead of hardcoded Steam RVAs or executable size/SHA-256 checks, and offline verification scripts should validate against both Steam and GOG builds when available.
 
 ---
 

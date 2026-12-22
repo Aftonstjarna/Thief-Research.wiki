@@ -54,7 +54,7 @@ Encyclopedia of verified engine mechanics, gamesys data, mission audits, and sta
 
 | Article | Summary |
 |---|---|
-| [Mods, KEX packaging, and config paths](Mods) | Alphabetical catalog of all 9 standalone `.kpf` mods, Squirrel `IDarkOverlayHandler` notes, Proton config paths, and `user.bnd` mission skip bindings. |
+| [Mods, KEX packaging, and config paths](Mods) | Alphabetical catalog of all 13 standalone `.kpf` mods, Squirrel `IDarkOverlayHandler` notes, Steam Proton & GOG/Heroic config paths, and `user.bnd` mission skip bindings. |
 
 ---
 

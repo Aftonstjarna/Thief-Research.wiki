@@ -7,10 +7,10 @@ Reference for how *Thief: The Dark Project Remastered* (`Thief1Remastered.exe`) 
 | At a Glance | Details |
 |---|---|
 | **Category** | [Configuration and Modding](Research#configuration-and-modding) |
-| **Verified Against** | `Thief1Remastered.exe`, `base.kpf`, `cam_mod.ini` |
+| **Verified Against** | `Thief1Remastered.exe` (Steam & GOG `1.1.7352.0`), `base.kpf`, `cam_mod.ini` |
 | **Key Targets** | `BuildModPaths` (`0x1404a34fb`), `MountAllMods`, `thief.start_game` (`0x1402adae0`), `uber_mod_path`, `mod_path`, `fm.cfg` (`starting_mission`, `mission_map`), `campaigninfo.json`, `modinfo.json` |
 
-**Contents:** [Dark Engine asset search priority (`BuildModPaths`)](#dark-engine-asset-search-priority-buildmodpaths) · [Why normal `.kpf` mods cannot override FM assets on their own](#why-normal-kpf-mods-cannot-override-fm-assets-on-their-own) · [Methods for overriding FM assets](#methods-for-overriding-fm-assets) · [Localization & `$kexlang` fallback (FM translations)](#localization--kexlang-fallback-fm-translations) · [Engine limits & gotchas](#engine-limits--gotchas) · [Launching directly into a Fan Mission on startup (`-fm=name` vs `cam_mod.ini`)](#launching-directly-into-a-fan-mission-on-startup--fmname-vs-cam_modini) · [See also](#see-also)
+**Contents:** [Dark Engine asset search priority (`BuildModPaths`)](#dark-engine-asset-search-priority-buildmodpaths) · [Why normal `.kpf` mods cannot override FM assets on their own](#why-normal-kpf-mods-cannot-override-fm-assets-on-their-own) · [Methods for overriding FM assets](#methods-for-overriding-fm-assets) · [Localization & `$kexlang` fallback (FM translations)](#localization--kexlang-fallback-fm-translations) · [Engine limits & gotchas](#engine-limits--gotchas) · [Launching directly into a Fan Mission on startup (`-fm=name` vs `cam_mod.ini`)](#launching-directly-into-a-fan-mission-on-startup--fmname-vs-cam_modini) · [Steam vs. GOG & Heroic parity (`1.1.7352.0`)](#steam-vs-gog--heroic-parity-1173520) · [See also](#see-also)
 
 ---
 
@@ -205,6 +205,23 @@ Because `-fm=name` runs after `MountAllMods()`, the `.kpf` archive is never moun
   Because `ModManagerInit` reads `fm` before calling `MountAllMods()`, it mounts the `.kpf`, loads any `"mod_hd"` pack from `campaigninfo.json`, and boots straight into that FM. Per-FM shortcuts can use a small wrapper script to write or clear the `fm` line right before launching `Thief1Remastered.exe`.
 - **Extract the FM into a physical folder (`<game_dir>/fms/<folder_name>/`)**:
   Unpacked loose-folder FMs do load via `-fm=<folder_name>`, because `SetCurrentFM` resolves against `./fms/`. However, `g_ActiveFM` remains empty on this path, so KEX features tied to `g_ActiveFM` (such as auto-mounting `"mod_hd"` from `campaigninfo.json`) are skipped.
+
+---
+
+## Steam vs. GOG & Heroic parity (`1.1.7352.0`)
+
+Direct comparison of unmodified Steam and GOG `1.1.7352.0` installs confirms identical mod-loading mechanics alongside a few binary and launcher differences:
+
+| Build | Size (bytes) | SHA-256 | Store / Networking DLL | Notes |
+|---|---:|---|---|---|
+| **Steam `1.1.7352.0`** (`buildid 27330325`) | `22,874,112` | `794f41e73f0d978f94ad6b999a14a49d8ffa7af04c073c0ed617ae36a0176c1f` | `steam_api64.dll` | Includes Steam Workshop support. |
+| **GOG `1.1.7352.0`** (Game ID `1477689565`) | `22,303,744` | `110949757c199592f6d55d486ce6c93a8481723fd99783abdd1a50881ac41680` | `Galaxy64.dll` | Steam Workshop compiled out; all function and global RVAs shift relative to Steam. |
+
+- **Archives & core scripts**: Shipped `.kpf` archives (`base.kpf` differs only in ZIP timestamps), `menu/` RML/Lua files, and script DLL code are identical between Steam and GOG.
+- **Mod loader parity**: `-local`, `GetUserDirectory` (`Saved Games\Nightdive Studios\Thief Remastered`), `ScriptModuleInit`, `squirrel.ini`, and cross-filesystem symlinks under `local/menu/` and `mods/` behave the same way on GOG as on Steam.
+- **Default launch flags**: GOG launches without `-local` by default. Mods shipping `local/` overrides (such as MCM) require adding `-local` in GOG Galaxy, a standalone GOG shortcut, or Heroic Game Settings.
+- **Windows & Wine paths**: Installers checking Windows registry entries should query `SOFTWARE\WOW6432Node\GOG.com\Games\1477689565` and `SOFTWARE\GOG.com\Games\1477689565`. On Linux, non-Steam Wine/GOG prefixes can store user files under `drive_c/users/<user>/Saved Games/Nightdive Studios/Thief Remastered/` instead of `steamuser/`.
+- **Heroic launcher cache caveat**: Heroic keeps `GamesConfig/1477689565.json` cached in memory while open. If an external tool or mod manager adds `-local` to that JSON file while Heroic is running, Heroic continues launching `gogdl` without `-local` until Heroic is restarted or the game's settings are re-saved inside Heroic.
 
 ---
 

@@ -123,6 +123,12 @@ up):
   - For `subModel < 3`, writes `offset` directly into `g_pPlayerMotion->m_SubModOffsets[subModel]` (`+0x1c`) and resets `m_ElapsedTime = 0` (`+0x34`).
   - Leaves `m_TargetSubModOffsets` (`+0x28`) unchanged, and no Squirrel getter (`PlayerMotionGetOffset`) exists.
 
+### `cPlayerMode` height scales & Squirrel crouch detection
+
+- In Steam `1.1.7352.0`, the `cPlayerMode` height scale table at `0x140f2f2c0` stores `[1.0, 1.0, 0.6, 0.6, 0.7, 0.7, 0.5, 0.7]` (`1.0` Stand, `0.6` Crouch, `0.7` Swim, `0.5`/`0.7` Climb).
+- Squirrel does not expose a `GetPlayerMode()` getter (`PlayerMode` and `PlayerModeSimple` are Shock 2 setters).
+- To detect player crouching reliably from Squirrel, compare `Camera.GetPosition().z - Object.Position(player).z` against the `sPlayerMotionInfo` head drops (`-2.03` ft crouching, `-2.50` ft crouch steps, `-2.00` ft crouch-leaning) with hysteresis thresholds, and skip updates while `Camera.IsRemote()` is true.
+
 ---
 
 ## Modding options
