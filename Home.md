@@ -21,7 +21,7 @@ Encyclopedia of verified engine mechanics, gamesys data, mission audits, and sta
 | [Detection triggers, conversations, and creature audit](Research-Detection-Triggers-and-Creatures) | Every detection trigger, Bafford front-gate guards, `Abort >= 3` conversations, non-hostile `Creature`s, security cameras, and exemptions across `miss1`–`miss17`. |
 | [Footsteps, surface materials, and AI sound propagation](Research-Footsteps-Materials-and-Sound-Propagation) | `AISNDTWK` / `AIHearStat` thresholds, `SchAttFac` scaling, dynamic speed and landing volume offsets, exact hearing distances by surface material, `P$Fungus` moss muffling, and *Thief 1* vs. *Thief II* noisemaker arrows. |
 | [Physics bash damage, thrown hammers, and the Holy Symbol](Research-Physics-Bash-Damage-Hammers-and-Holy-Symbol) | `BASH` / `BashFactor` / `BashParams` collision damage math, why regular `Warhammer` / `ShortHammer` props kill Haunts, and `CeremonialHammer` (`cScr_HolySymbol`) disassembly. |
-| [Squirrel cheats, physics control, and AI suppression](Research-Squirrel-Cheats-Physics-and-AI-Control) | Engine context and cheat gates (`[0x140f6da00]`, `0x14f71eb00`, `noclip`, `unfly`, `aiawareofplayer`), Squirrel API quirks, `M-DtAiDisabled` metaprop suppression, and save-safe tool suspension (`ae_dt.kpf`). |
+| [Squirrel cheats, physics control, and AI suppression](Research-Squirrel-Cheats-Physics-and-AI-Control) | Engine context and cheat gates (`[0x140f6da00]`, `0x14f71eb00` / `0x14f721c80`), original Thief / Dark Engine console command compatibility table (FullBright / lighting, cheats, AI, quests), Squirrel API quirks, `M-DtAiDisabled` metaprop suppression, and save-safe tool suspension (`ae_dt.kpf`). |
 
 ---
 
